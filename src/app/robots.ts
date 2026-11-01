@@ -4,7 +4,10 @@
 
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://noosa-site-v2.vercel.app";
+// MSN-3101: canonical host corrected from noosa-site-v2.vercel.app (a
+// different deployment that 301s to mynoosaheads.twainent.workers.dev) to
+// the live Vercel deployment.
+const SITE_URL = "https://mynoosaheads.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {

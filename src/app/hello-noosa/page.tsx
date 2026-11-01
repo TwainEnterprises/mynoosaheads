@@ -13,6 +13,7 @@
 
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import type { MDXComponents } from "mdx/types";
 import { getPostBySlug } from "@/lib/posts";
 import { SPRINT } from "@/data/site";
 import { mdxComponents } from "@/components/mdxComponents";
@@ -25,8 +26,26 @@ export function generateMetadata() {
   return {
     title: post.frontmatter.title,
     description: post.frontmatter.description,
+    // MSN-3101: without this the route inherited the site-wide canonical
+    // "/" and told search engines /hello-noosa and / are the same page.
+    alternates: { canonical: "/hello-noosa" },
   };
 }
+
+/**
+ * MSN-3101 — the page header already renders the post title as the page's
+ * single <h1>, and the MDX body opens with the same title as an <h1>.
+ * Two h1s on one document is a defect (and an accessibility failure). The
+ * MDX heading is demoted to an <h2> for this route only: the shared
+ * mdxComponents map is untouched, so any future post that relies on its
+ * own h1 is unaffected.
+ */
+const MDX_COMPONENTS_NO_SECOND_H1: MDXComponents = {
+  ...mdxComponents,
+  h1: (props) => (
+    <h2 className="font-display text-display-md mt-10 mb-5 text-ink-900" {...props} />
+  ),
+};
 
 export default function HelloNoosaPage() {
   const post = getPostBySlug("hello-noosa");
@@ -90,7 +109,7 @@ export default function HelloNoosaPage() {
 
         <hr className="border-[color:var(--color-surface)] my-8" />
 
-        <MDXRemote source={post.body} components={mdxComponents} />
+        <MDXRemote source={post.body} components={MDX_COMPONENTS_NO_SECOND_H1} />
       </article>
     </div>
   );

@@ -8,7 +8,10 @@
 
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://noosa-site-v2.vercel.app";
+// MSN-3101: canonical host corrected from noosa-site-v2.vercel.app (a
+// different deployment that 301s to mynoosaheads.twainent.workers.dev) to
+// the live Vercel deployment.
+const SITE_URL = "https://mynoosaheads.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -28,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/webcams`, lastModified, changeFrequency: "weekly", priority: 0.7 },
     // Editorial / legal — yearly
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: "monthly", priority: 0.5 },
+    // MSN-3101: /hello-noosa was missing from the sitemap.
+    { url: `${SITE_URL}/hello-noosa`, lastModified, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/contact`, lastModified, changeFrequency: "yearly", priority: 0.3 },

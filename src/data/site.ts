@@ -17,8 +17,17 @@ export const SITE = {
   brandShort: "mynoosaheads",
   tagline: "By the headland, by the bar.",
   domain: "mynoosaheads.com",
-  productionUrl: "https://noosa-site-v2.vercel.app",
-  stagingUrl: "https://noosa-site-v2.vercel.app",
+  /**
+   * MSN-3101: the canonical host is the live Vercel deployment
+   * mynoosaheads.vercel.app. The old value (noosa-site-v2.vercel.app) was
+   * a DIFFERENT deployment that 301s to mynoosaheads.twainent.workers.dev,
+   * so every canonical, metadataBase, sitemap and robots URL on the site
+   * pointed at the wrong place. The apex domain mynoosaheads.com is a
+   * parked GoDaddy lander and is NOT used here — the apex decision is
+   * reserved for the Chairman.
+   */
+  productionUrl: "https://mynoosaheads.vercel.app",
+  stagingUrl: "https://mynoosaheads.vercel.app",
   email: "hello@mynoosaheads.com",
   locale: "en-AU",
   region: "Queensland, Australia",

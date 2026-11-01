@@ -24,8 +24,12 @@ export type V2HeroProps = {
   eyebrow: ReactNode;
   /** First line of the headline. */
   titleLine: string;
-  /** Second line of the headline — rendered in the gold accent colour. */
-  titleLineAccent: string;
+  /**
+   * Second line of the headline — rendered in the gold accent colour.
+   * Optional: a page whose headline is a single line (the brand name on
+   * /about) passes an empty string and no accent line is rendered.
+   */
+  titleLineAccent?: string;
   subtitle: ReactNode;
   flourish?: ReactNode;
   /** Photo caption + Wikimedia credit line (attribution is mandatory). */
@@ -72,10 +76,12 @@ export function V2Hero({
         </p>
         <Heading className="v2-hero__title">
           <span className="v2-hero__title-line">{titleLine}</span>
-          <span className="v2-hero__title-line v2-hero__title-gold">
-            {" "}
-            {titleLineAccent}
-          </span>
+          {titleLineAccent ? (
+            <span className="v2-hero__title-line v2-hero__title-gold">
+              {" "}
+              {titleLineAccent}
+            </span>
+          ) : null}
         </Heading>
         <p className="v2-hero__sub">{subtitle}</p>
         {flourish ? <p className="v2-hero__flourish">{flourish}</p> : null}
