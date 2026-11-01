@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, Caveat } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+/*
+ * MSN-3101 REWORK (Victor B1) — the Vercel Web Analytics tracker is NOT
+ * shipped. It was never live on production, so promoting this build would
+ * have put a new third-party tracker on the public site for the first time,
+ * undisclosed, and in tension with the site's own published /privacy page
+ * ("We do not set any first-party analytics or advertising cookies ... We
+ * do not use ... any third-party tracking pixels"). New third-party
+ * integrations are a reserved Chairman decision, so the tracker is removed
+ * rather than shipped. No substitute tracker, no cookie banner, no consent
+ * mechanism — the released site sets no analytics at all, which is what the
+ * privacy page already says.
+ */
 import "./globals.css";
 /**
  * MSN-3101 phase 1 — v2 shared site chrome (header, nav, footer).
@@ -114,7 +125,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
-          <Analytics />
         </main>
         {/*
          * MSN-2959 / TSK-2959-FIX-3: explicitly wire FOOTER_DISCLOSURE

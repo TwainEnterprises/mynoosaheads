@@ -217,6 +217,10 @@ export const FOOTER_DISCLOSURE = {
       links: [
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" },
+        // MSN-3101 rework (Victor N7): /hello-noosa is in the sitemap but
+        // had no inbound internal link anywhere on the site. One real
+        // internal link is enough to un-orphan it.
+        { label: "Hello, Noosa", href: "/hello-noosa" },
       ],
     },
     {

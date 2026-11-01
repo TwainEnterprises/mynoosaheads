@@ -158,18 +158,24 @@ export default function AboutPage() {
         <div className="v2-container">
           <div className="v2-split">
             <div>
-              <h2 id="what-h" className="v2-h2">
-                What we cover
-              </h2>
-              <div className="v2-prose" style={{ marginTop: "1.5rem" }}>
-                <section aria-labelledby="about-cover-h">
-                  <h3
-                    id="about-cover-h"
-                    className="v2-h3"
+              {/*
+                MSN-3101 REWORK (Victor N4): this band carried an h2
+                "What we cover" immediately followed by an h3
+                "What we cover" — the same words twice on screen. The band
+                level heading is gone and the four section headings are now
+                h2s, so the string appears once and the heading order is
+                h1 -> h2 with no level skipped. No copy was changed: the
+                section heading text is exactly what it was.
+              */}
+              <div className="v2-prose">
+                <section aria-labelledby="what-h">
+                  <h2
+                    id="what-h"
+                    className="v2-h2-sm"
                     style={{ marginBottom: "0.75rem" }}
                   >
                     What we cover
-                  </h3>
+                  </h2>
                   <p>
                     MyNoosaHeads covers Noosa Heads, Noosaville, Tewantin,
                     Sunshine Beach, Peregian, and the western shire villages
@@ -187,13 +193,13 @@ export default function AboutPage() {
                 </section>
 
                 <section aria-labelledby="about-work-h" style={{ marginTop: "2.25rem" }}>
-                  <h3
+                  <h2
                     id="about-work-h"
-                    className="v2-h3"
+                    className="v2-h2-sm"
                     style={{ marginBottom: "0.75rem" }}
                   >
                     How we work
-                  </h3>
+                  </h2>
                   <p>
                     Every claim on this site links to a public source —
                     usually a government page (BOM, QPWS, MSQ, QLD Traffic,
@@ -220,13 +226,13 @@ export default function AboutPage() {
                 </section>
 
                 <section aria-labelledby="about-who-h" style={{ marginTop: "2.25rem" }}>
-                  <h3
+                  <h2
                     id="about-who-h"
-                    className="v2-h3"
+                    className="v2-h2-sm"
                     style={{ marginBottom: "0.75rem" }}
                   >
                     Who writes it
-                  </h3>
+                  </h2>
                   <p>
                     MyNoosaHeads is published by a small Sunshine Coast
                     editorial team with day-to-day ties to the Noosa shire.
@@ -241,13 +247,13 @@ export default function AboutPage() {
                 </section>
 
                 <section aria-labelledby="about-stack-h" style={{ marginTop: "2.25rem" }}>
-                  <h3
+                  <h2
                     id="about-stack-h"
-                    className="v2-h3"
+                    className="v2-h2-sm"
                     style={{ marginBottom: "0.75rem" }}
                   >
                     Hosting and stack
-                  </h3>
+                  </h2>
                   <p>
                     The site is a Next.js 14 application, statically rendered
                     where possible and server-rendered for the live tiles.
