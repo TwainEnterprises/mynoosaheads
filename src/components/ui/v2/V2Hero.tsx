@@ -1,5 +1,5 @@
 /**
- * V2Hero — full-bleed dark hero for the Surf & Weather v2 page.
+ * V2Hero — full-bleed dark hero for the v2 pages.
  *
  * MSN-3100. Structure borrowed from the quality bar (peoplesreserve.com):
  * photo + navy gradient scrim, oversized two-tone display headline, an
@@ -7,6 +7,11 @@
  * from the reference site — the palette, type and imagery are Noosa's.
  *
  * The page's single <h1> lives here and nowhere else.
+ *
+ * MSN-3101: `headingLevel` was added so the hero can be used as a DEMO
+ * inside another page's section (the /styleguide hero sample) without
+ * emitting a second <h1> on the document. Default stays 1 — the page
+ * hero owns the document's single h1.
  */
 
 import Image from "next/image";
@@ -27,6 +32,11 @@ export type V2HeroProps = {
   credit: ReactNode;
   /** Two pill CTAs. */
   actions: ReactNode;
+  /**
+   * Heading level for the hero title. 1 (default) for a page hero, 2 when
+   * the hero is rendered as a sample inside another section.
+   */
+  headingLevel?: 1 | 2;
 };
 
 export function V2Hero({
@@ -39,9 +49,11 @@ export function V2Hero({
   flourish,
   credit,
   actions,
+  headingLevel = 1,
 }: V2HeroProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h1";
   return (
-    <section className="v2-hero" aria-label="Surf and weather introduction">
+    <section className="v2-hero" aria-label="Page introduction">
       <div className="v2-hero__media">
         <Image
           src={imageSrc}
@@ -58,13 +70,13 @@ export function V2Hero({
           <span className="v2-dot" aria-hidden="true" />
           {eyebrow}
         </p>
-        <h1 className="v2-hero__title">
+        <Heading className="v2-hero__title">
           <span className="v2-hero__title-line">{titleLine}</span>
           <span className="v2-hero__title-line v2-hero__title-gold">
             {" "}
             {titleLineAccent}
           </span>
-        </h1>
+        </Heading>
         <p className="v2-hero__sub">{subtitle}</p>
         {flourish ? <p className="v2-hero__flourish">{flourish}</p> : null}
         <div className="v2-hero__actions">{actions}</div>

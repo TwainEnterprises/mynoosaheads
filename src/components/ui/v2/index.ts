@@ -41,3 +41,16 @@ export type { PhotoDimensions } from "./photoDimensions";
 
 export { V2SourceRail, V2RelatedCard } from "./V2SourceRail";
 export type { V2SourceRailProps } from "./V2SourceRail";
+
+export { V2Callout } from "./V2Callout";
+export type { V2CalloutProps } from "./V2Callout";
+
+export { V2Field, V2TextInput, V2TextArea } from "./V2Form";
+export type {
+  V2FieldProps,
+  V2TextInputProps,
+  V2TextAreaProps,
+} from "./V2Form";
+
+export { V2CategoryPage } from "./V2CategoryPage";
+export type { V2CategoryPageProps } from "./V2CategoryPage";

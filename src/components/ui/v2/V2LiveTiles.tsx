@@ -29,6 +29,14 @@ export type V2LiveTilesProps = {
   asOf: string;
   /** Footnote under the band (the bundle's own source note). */
   note?: ReactNode;
+  /**
+   * Accessible name for the tile list. MSN-3101 added this because the
+   * homepage also lists a park-and-road alert tile alongside the five
+   * condition tiles.
+   */
+  label?: string;
+  /** Grid columns at desktop width. 5 (default) suits five tiles. */
+  columns?: 3 | 5;
 };
 
 const STATE_TEXT: Record<LiveDataState, string> = {
@@ -57,14 +65,22 @@ function formatStamp(iso: string): string {
   }).format(d);
 }
 
-export function V2LiveTiles({ specs, asOf, note }: V2LiveTilesProps) {
+export function V2LiveTiles({
+  specs,
+  asOf,
+  note,
+  label = "Live surf, wind, tide and UV conditions",
+  columns = 5,
+}: V2LiveTilesProps) {
   const stamp = formatStamp(asOf);
 
   return (
     <div>
       <ul
-        className="v2-tiles v2-list-reset"
-        aria-label="Live surf, wind, tide and UV conditions"
+        className={
+          "v2-tiles v2-list-reset" + (columns === 3 ? " v2-tiles--3" : "")
+        }
+        aria-label={label}
       >
         {specs.map((spec) => {
           const state = spec.tile.state;
