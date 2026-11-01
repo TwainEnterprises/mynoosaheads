@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CategoryPage } from "@/components/CategoryPage";
+import { V2CategoryPage } from "@/components/ui/v2";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /travel-and-transport — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the eyebrow, headline, subtitle, flourish, all six body
+ * sections with their paragraphs, the five primary sources, the "Check QLD
+ * Traffic before you drive" callout with its QLD Traffic link, the two
+ * related links, the "All sources are public" note and the editorial note
+ * with the report-an-error action are all carried across from the v1 page
+ * verbatim. Only the presentation layer changed.
+ */
 
 export const metadata: Metadata = {
   title: "Travel & transport",
@@ -16,10 +28,11 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <CategoryPage
+    <V2CategoryPage
       slug="travel-and-transport"
       eyebrow="QLD Traffic + Sunshine Coast Airport + Noosa Ferry"
-      title="Travel & transport"
+      titleLine="Travel &"
+      titleLineAccent="transport"
       subtitle="Driving is the easiest way to reach Noosa, but the Bruce Highway can shut in heavy rain and the airport at Maroochydore is the closest commercial option. The Noosa Ferry connects the river end of town to Tewantin."
       flourish="Leave at first light; arrive at low tide."
       primarySources={[
@@ -72,21 +85,21 @@ export default function Page() {
         title: "Check QLD Traffic before you drive",
         body: (
           <>
-            The Bruce Highway closes for flooding, accidents, and the odd
-            planned works. The QLD Traffic site is updated in near real time
-            and is the source of truth.{" "}
-            <a
-              href="https://qldtraffic.qld.gov.au/"
-              className="link text-ocean-700"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              QLD Traffic
-            </a>
-            .
+            <p>
+              The Bruce Highway closes for flooding, accidents, and the odd
+              planned works. The QLD Traffic site is updated in near real time
+              and is the source of truth.{" "}
+              <a
+                href="https://qldtraffic.qld.gov.au/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                QLD Traffic
+              </a>
+              .
+            </p>
           </>
         ),
-        variant: "rainforest",
       }}
       relatedLinks={[
         { label: "Surf & weather", href: "/surf-and-weather", description: "Conditions for the drive." },

@@ -1,18 +1,32 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  Hero,
-  HeroPhoto,
-  Button,
-  Icons,
-  AffiliateBadge,
-} from "@/components/ui";
+import { AffiliateBadge, Icons } from "@/components/ui";
 import { fetchLiveBundle } from "@/lib/live-data";
+import {
+  V2Figure,
+  V2Hero,
+  V2LiveTiles,
+  type V2LiveTileSpec,
+  figureDimensions,
+} from "@/components/ui/v2";
 import { CATEGORY_PHOTOS } from "@/data/photos";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /accommodation — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the hero eyebrow / title / subtitle (including the
+ * inline Affiliate marker and the ACCC Schedule 2 wording) / flourish, the
+ * gallery heading and paragraph with all four photographs and their
+ * captions and Wikimedia credits, the "Disclosure (ACCC Sch 2)" band with
+ * both paragraphs, the five area cards with their pitch, "Best for" line
+ * and the four booking links, each still carrying its Affiliate badge, the
+ * live-tile note, the "Today's conditions" heading and the four live tiles
+ * with their source note are all carried across from the v1 page verbatim.
+ *
+ * AFFILIATE DISCLOSURE: unchanged. The AffiliateBadge component and the
+ * ACCC wording are carried across verbatim — only the surrounding layout is
+ * new.
+ */
 
 export const metadata: Metadata = {
   title: "Accommodation",
@@ -57,234 +71,253 @@ const AREAS = [
     name: "Peregian & Marcus Beach",
     pitch:
       "South past Sunshine Beach. Quieter again; village-square feel; the start of the Coolum stretch.",
-    bestFor: "Slow stays and dog-friendly options (verify with each operator).",
+    bestFor:
+      "Slow stays and dog-friendly options (verify with each operator).",
+  },
+];
+
+const BOOKING_LINKS = [
+  {
+    label: "Booking.com",
+    href: "https://www.booking.com/searchresults.html?ss=Noosa+Heads",
+    programme: "Booking.com",
+    variant: "gold",
+  },
+  {
+    label: "Stayz",
+    href: "https://www.stayz.com.au/holiday-rental-search?query=Noosa+Heads",
+    programme: "Stayz",
+    variant: "outline",
+  },
+  {
+    label: "Airbnb",
+    href: "https://www.airbnb.com.au/s/Noosa-Heads--Australia/homes",
+    programme: "Airbnb",
+    variant: "outline",
+  },
+  {
+    label: "Expedia",
+    href: "https://www.expedia.com.au/Hotels?destination=Noosa+Heads",
+    programme: "Expedia",
+    variant: "outline",
   },
 ];
 
 export default async function AccommodationPage() {
   const live = await fetchLiveBundle();
   const photos = CATEGORY_PHOTOS["accommodation"];
-  const heroCredit = photos
-    ? `Photo: ${photos.hero.author} / Wikimedia Commons · ${photos.hero.licence}`
-    : "";
+  const inlineDims = photos.inline.map((photo) => figureDimensions(photo.url));
+
+  const tileSpecs: V2LiveTileSpec[] = [
+    { label: "Surf", icon: <Icons.Wave size={16} />, tile: live.surf },
+    { label: "Wind", icon: <Icons.WindArrow size={16} />, tile: live.wind },
+    { label: "Tide", icon: <Icons.TideArrow size={16} />, tile: live.tide },
+    { label: "UV", icon: <Icons.Sun size={16} />, tile: live.uv },
+  ];
+
   return (
-    <div className="bg-paper-50">
-      {/* Sprint 1.5: full-bleed hero photo (Hastings Street storefronts) */}
-      {photos?.hero ? (
-        <HeroPhoto
-          src={photos.hero.url}
-          alt={photos.hero.caption}
-          credit={heroCredit}
-          caption={photos.hero.caption}
-        />
-      ) : null}
-      <Hero
+    <div className="v2-root">
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <V2Hero
+        imageSrc={photos.hero.url}
+        imageAlt={photos.hero.caption}
         eyebrow="Where to stay · ACCC-compliant affiliate disclosure"
-        title="Accommodation in Noosa"
+        titleLine="Accommodation"
+        titleLineAccent="in Noosa"
         subtitle={
           <>
             We don’t run a booking engine and we don’t take inventory. The
             listings on this page link out to Booking.com, Stayz, Expedia, or
             Airbnb — with our affiliate tag, where we have one. Every monetised
-            link is marked <span className="chip-ocean">Affiliate</span>{" "}
-            before you click, per the Competition and Consumer Act 2010 (Cth)
-            Schedule 2. The full statement is in the footer.
+            link is marked <span className="v2-chip">Affiliate</span> before you
+            click, per the Competition and Consumer Act 2010 (Cth) Schedule 2.
+            The full statement is in the footer.
           </>
         }
         flourish="Right town, right price, right block."
+        credit={
+          <>
+            {photos.hero.caption} · Photo: {photos.hero.author} / Wikimedia
+            Commons · {photos.hero.licence}
+          </>
+        }
+        actions={
+          <>
+            <a className="v2-btn v2-btn--gold" href="#areas-h">
+              Which part of Noosa?
+              <span className="v2-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+            <a className="v2-btn v2-btn--glass" href="#accc-disclosure-heading">
+              Affiliate disclosure
+            </a>
+          </>
+        }
       />
 
-      {/* ─── Inline photo gallery ─── */}
-      {photos?.inline?.length ? (
-        <section className="container-page py-14 md:py-20" aria-label="Accommodation photo gallery">
-          <p className="eyebrow">A few of the properties</p>
-          <h2 className="mt-1 font-display text-display-md text-ink-900 text-balance">
+      {/* ── Inline photo gallery ─────────────────────────────────────── */}
+      <section
+        className="v2-band v2-band--light"
+        aria-labelledby="gallery-h"
+      >
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill">
+            <span className="v2-dot" aria-hidden="true" />
+            A few of the properties
+          </p>
+          <h2 id="gallery-h" className="v2-h2" style={{ marginTop: "1.25rem" }}>
             Hastings Street, Main Beach, Noosaville
           </h2>
-          <p className="mt-3 lead max-w-3xl">
+          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
             We don’t take inventory. We don’t list every property in the
-            shire. The photo set below is the editorial cross-section we
-            use as the basis for the booking-engine links further down —
-            all CC-licensed photographs from Wikimedia Commons contributors
-            who shoot Noosa specifically.
+            shire. The photo set below is the editorial cross-section we use as
+            the basis for the booking-engine links further down — all
+            CC-licensed photographs from Wikimedia Commons contributors who
+            shoot Noosa specifically.
           </p>
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div className="v2-grid v2-grid--2" style={{ marginTop: "var(--v2-space-xl)" }}>
             {photos.inline.slice(0, 4).map((p, i) => (
-              <figure key={i}>
-                <div className="relative w-full overflow-hidden rounded-2xl border border-paper-200 bg-paper-100">
-                  <Image
-                    src={p.url}
-                    alt={p.caption}
-                    width={1280}
-                    height={720}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-auto"
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    // MSN-2959 / TSK-2959-POLISH-B: Vercel image opt (AVIF/WebP).
-                  />
-                </div>
-                <figcaption className="mt-3 text-caption text-ink-600">
-                  <span className="font-medium text-ink-700">{p.caption}</span>
-                  <br />
-                  <span className="text-ink-600">Photo: {p.author} / Wikimedia Commons · {p.licence}</span>
-                </figcaption>
-              </figure>
+              <V2Figure
+                key={p.url}
+                src={p.url}
+                width={inlineDims[i].width}
+                height={inlineDims[i].height}
+                caption={p.caption}
+                credit={`Photo: ${p.author} / Wikimedia Commons · ${p.licence}`}
+              />
             ))}
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
-      {/* ─── Disclosure band ─── */}
-      <section className="border-t border-paper-200 bg-paper-100" aria-labelledby="accc-disclosure-heading">
-        <div className="container-page py-10 md:py-14">
-          <p className="eyebrow">Disclosure (ACCC Sch 2)</p>
-          <h2 id="accc-disclosure-heading" className="mt-1 font-display text-display-sm text-ink-900 text-balance max-w-3xl">
+      {/* ── Disclosure band ──────────────────────────────────────────── */}
+      <section
+        className="v2-band v2-band--platinum"
+        aria-labelledby="accc-disclosure-heading"
+      >
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill">
+            <span className="v2-dot" aria-hidden="true" />
+            Disclosure (ACCC Sch 2)
+          </p>
+          <h2
+            id="accc-disclosure-heading"
+            className="v2-h2"
+            style={{ marginTop: "1.25rem" }}
+          >
             Affiliate links earn us a small commission — at no cost to you.
           </h2>
-          <div className="mt-5 grid gap-6 md:grid-cols-2 max-w-4xl">
-            <p className="text-body text-ink-800">
-              Some links on this page are affiliate links. If you book or
-              purchase through them, MyNoosaHeads may earn a small commission
-              at no extra cost to you. Affiliate relationships do not influence
-              the editorial copy on this page — we link to the same operators
-              regardless of whether they participate.
-            </p>
-            <p className="text-body text-ink-800">
-              Our position is operator-agnostic: we list the booking engines we
-              trust (Booking.com, Stayz, Expedia, Airbnb), not the operators
-              that pay the highest commission. We do not run a comparison
-              engine, we do not have access to your search criteria, and we
-              do not see or store your booking details.
-            </p>
+          <div className="v2-grid v2-grid--2" style={{ marginTop: "var(--v2-space-xl)" }}>
+            <div className="v2-prose">
+              <p>
+                Some links on this page are affiliate links. If you book or
+                purchase through them, MyNoosaHeads may earn a small commission
+                at no extra cost to you. Affiliate relationships do not influence
+                the editorial copy on this page — we link to the same operators
+                regardless of whether they participate.
+              </p>
+            </div>
+            <div className="v2-prose">
+              <p>
+                Our position is operator-agnostic: we list the booking engines
+                we trust (Booking.com, Stayz, Expedia, Airbnb), not the
+                operators that pay the highest commission. We do not run a
+                comparison engine, we do not have access to your search
+                criteria, and we do not see or store your booking details.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Areas of town ─── */}
-      <section className="container-page py-14 md:py-20" aria-labelledby="areas-h">
-        <p className="eyebrow">Five places to base yourself</p>
-        <h2 id="areas-h" className="mt-1 font-display text-display-md text-ink-900 text-balance">
-          Which part of Noosa fits the trip?
-        </h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {AREAS.map((area) => (
-            <Card key={area.name} as="article">
-              <CardHeader eyebrow="Area" title={area.name} />
-              <CardBody>
-                <p className="text-body-sm text-ink-800">{area.pitch}</p>
-                <p className="mt-3 text-caption text-ink-700">
-                  <span className="font-semibold">Best for: </span>
+      {/* ── Areas of town ────────────────────────────────────────────── */}
+      <section className="v2-band v2-band--light" aria-labelledby="areas-h">
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill">
+            <span className="v2-dot" aria-hidden="true" />
+            Five places to base yourself
+          </p>
+          <h2 id="areas-h" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+            Which part of Noosa fits the trip?
+          </h2>
+          <div className="v2-grid v2-grid--3" style={{ marginTop: "var(--v2-space-xl)" }}>
+            {AREAS.map((area) => (
+              <article key={area.name} className="v2-card">
+                <p className="v2-card__label">Area</p>
+                <h3 className="v2-card__title">{area.name}</h3>
+                <p className="v2-card__body">{area.pitch}</p>
+                <p className="v2-card__body" style={{ marginTop: "0.25rem" }}>
+                  <strong>Best for: </strong>
                   {area.bestFor}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button
-                    href="https://www.booking.com/searchresults.html?ss=Noosa+Heads"
-                    external
-                    size="sm"
-                    trailingIcon={<Icons.External size={12} />}
-                  >
-                    Booking.com
-                    <AffiliateBadge programme="Booking.com" mode="compact" />
-                  </Button>
-                  <Button
-                    href="https://www.stayz.com.au/holiday-rental-search?query=Noosa+Heads"
-                    external
-                    size="sm"
-                    variant="outline"
-                    trailingIcon={<Icons.External size={12} />}
-                  >
-                    Stayz
-                    <AffiliateBadge programme="Stayz" mode="compact" />
-                  </Button>
-                  <Button
-                    href="https://www.airbnb.com.au/s/Noosa-Heads--Australia/homes"
-                    external
-                    size="sm"
-                    variant="outline"
-                    trailingIcon={<Icons.External size={12} />}
-                  >
-                    Airbnb
-                    <AffiliateBadge programme="Airbnb" mode="compact" />
-                  </Button>
-                  <Button
-                    href="https://www.expedia.com.au/Hotels?destination=Noosa+Heads"
-                    external
-                    size="sm"
-                    variant="outline"
-                    trailingIcon={<Icons.External size={12} />}
-                  >
-                    Expedia
-                    <AffiliateBadge programme="Expedia" mode="compact" />
-                  </Button>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "0.5rem",
+                    marginTop: "0.75rem",
+                  }}
+                >
+                  {BOOKING_LINKS.map((link) => (
+                    <a
+                      key={link.label}
+                      className={
+                        "v2-btn v2-btn--sm " +
+                        (link.variant === "gold" ? "v2-btn--gold" : "v2-btn--outline")
+                      }
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.label}
+                      <AffiliateBadge programme={link.programme} mode="compact" />
+                    </a>
+                  ))}
                 </div>
-              </CardBody>
-            </Card>
-          ))}
+              </article>
+            ))}
+          </div>
+          <p className="v2-band__note">
+            Live tiles below refresh every 30 minutes — useful when you’re
+            timing a late check-in or a pre-storm walk on the headland.
+          </p>
         </div>
-        <p className="mt-6 text-caption text-ink-600 max-w-3xl">
-          Live tiles below refresh every 30 minutes — useful when you’re
-          timing a late check-in or a pre-storm walk on the headland.
-        </p>
       </section>
 
-      {/* ─── Inline weather tile ─── */}
-      <section className="border-t border-paper-200 bg-paper-100" aria-labelledby="weather-h">
-        <div className="container-page py-12">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="eyebrow">Today’s conditions</p>
-              <h2 id="weather-h" className="mt-1 font-display text-display-sm text-ink-900">
-                Useful if you’re checking in late
-              </h2>
-            </div>
-            <p className="text-caption text-ink-600">
-              as of{" "}
-              <time dateTime={live.asOf}>
-                {new Date(live.asOf).toLocaleString("en-AU", {
-                  timeZone: "Australia/Brisbane",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  day: "2-digit",
-                  month: "short",
-                })}
-              </time>{" "}
-              AEST
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card variant="surface" as="article">
-              <CardHeader eyebrow="Surf" title="" />
-              <CardBody>
-                <p className="font-display text-display-sm text-ink-900">{live.surf.value}</p>
-                <p className="mt-1 text-caption text-ink-700">{live.surf.secondary}</p>
-              </CardBody>
-            </Card>
-            <Card variant="surface" as="article">
-              <CardHeader eyebrow="Wind" title="" />
-              <CardBody>
-                <p className="font-display text-display-sm text-ink-900">{live.wind.value}</p>
-                <p className="mt-1 text-caption text-ink-700">{live.wind.secondary}</p>
-              </CardBody>
-            </Card>
-            <Card variant="surface" as="article">
-              <CardHeader eyebrow="Tide" title="" />
-              <CardBody>
-                <p className="font-display text-display-sm text-ink-900">{live.tide.value}</p>
-                <p className="mt-1 text-caption text-ink-700">{live.tide.secondary}</p>
-              </CardBody>
-            </Card>
-            <Card variant="surface" as="article">
-              <CardHeader eyebrow="UV" title="" />
-              <CardBody>
-                <p className="font-display text-display-sm text-ink-900">{live.uv.value}</p>
-                <p className="mt-1 text-caption text-ink-700">{live.uv.secondary}</p>
-              </CardBody>
-            </Card>
-          </div>
-          <p className="mt-4 text-caption text-ink-600">
-            Tiles from BOM Capricornia–Hervey Bay + Open-Meteo. {live.sourceNote}
+      {/* ── Inline weather tile ──────────────────────────────────────── */}
+      <section
+        className="v2-band v2-band--dark"
+        aria-labelledby="weather-h"
+      >
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill v2-eyebrow-pill--on-dark">
+            <span className="v2-dot" aria-hidden="true" />
+            Today’s conditions
           </p>
+          <h2 id="weather-h" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+            Useful if you’re checking in late
+          </h2>
+          <p className="v2-band__note" style={{ marginTop: "1rem" }}>
+            as of{" "}
+            <time dateTime={live.asOf}>
+              {new Date(live.asOf).toLocaleString("en-AU", {
+                timeZone: "Australia/Brisbane",
+                hour: "2-digit",
+                minute: "2-digit",
+                day: "2-digit",
+                month: "short",
+              })}
+            </time>{" "}
+            AEST
+          </p>
+          <V2LiveTiles
+            specs={tileSpecs}
+            asOf={live.asOf}
+            columns={4}
+            label="Live surf, wind, tide and UV conditions for Noosa Heads"
+            note={`Tiles from BOM Capricornia–Hervey Bay + Open-Meteo. ${live.sourceNote}`}
+          />
         </div>
       </section>
     </div>

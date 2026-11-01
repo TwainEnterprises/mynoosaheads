@@ -36,7 +36,7 @@ export type V2LiveTilesProps = {
    */
   label?: string;
   /** Grid columns at desktop width. 5 (default) suits five tiles. */
-  columns?: 3 | 5;
+  columns?: 3 | 4 | 5;
 };
 
 const STATE_TEXT: Record<LiveDataState, string> = {
@@ -78,7 +78,8 @@ export function V2LiveTiles({
     <div>
       <ul
         className={
-          "v2-tiles v2-list-reset" + (columns === 3 ? " v2-tiles--3" : "")
+          "v2-tiles v2-list-reset" +
+            (columns === 3 ? " v2-tiles--3" : columns === 4 ? " v2-tiles--4" : "")
         }
         aria-label={label}
       >

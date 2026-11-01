@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CategoryPage } from "@/components/CategoryPage";
+import { V2CategoryPage } from "@/components/ui/v2";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /boats-and-watercraft — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the eyebrow, headline, subtitle, flourish, all four body
+ * sections with their paragraphs and the hire bullets, the four primary
+ * sources, the "If in doubt, don't go out" callout with its MSQ link, the
+ * two related links, the "All sources are public" note and the editorial
+ * note with the report-an-error action are all carried across from the v1
+ * page verbatim. Only the presentation layer changed.
+ */
 
 export const metadata: Metadata = {
   title: "Boats & watercraft",
@@ -16,10 +28,11 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <CategoryPage
+    <V2CategoryPage
       slug="boats-and-watercraft"
       eyebrow="MSQ bar crossings + Noosa Council ramps"
-      title="Boats & watercraft"
+      titleLine="Boats &"
+      titleLineAccent="watercraft"
       subtitle="Crossing the Noosa River bar is a forecast-driven decision. Hire options and public ramp maps live below; the BOM forecast and MSQ bulletin sit in the sidebar."
       flourish="Slack water. Light wind. Outgoing tide."
       primarySources={[
@@ -65,21 +78,21 @@ export default function Page() {
         title: "If in doubt, don’t go out",
         body: (
           <>
-            The bar is the highest-risk boating decision you’ll make around
-            Noosa. If the BOM forecast is southerly over 20 knots or the swell
-            is over 1.5 m, defer.{" "}
-            <a
-              href="https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions"
-              className="link text-ocean-700"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              MSQ bar crossings bulletin
-            </a>
-            .
+            <p>
+              The bar is the highest-risk boating decision you’ll make around
+              Noosa. If the BOM forecast is southerly over 20 knots or the swell
+              is over 1.5 m, defer.{" "}
+              <a
+                href="https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                MSQ bar crossings bulletin
+              </a>
+              .
+            </p>
           </>
         ),
-        variant: "rainforest",
       }}
       relatedLinks={[
         { label: "Surf & weather", href: "/surf-and-weather", description: "BOM + Open-Meteo tiles." },

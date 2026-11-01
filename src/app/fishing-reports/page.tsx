@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CategoryPage } from "@/components/CategoryPage";
+import { V2CategoryPage } from "@/components/ui/v2";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /fishing-reports — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the eyebrow, headline, subtitle, flourish, all five body
+ * sections with their paragraphs, the four primary sources, the "Why we
+ * don't run a live catch feed" callout, the two related links, the "All
+ * sources are public" note and the editorial note with the report-an-error
+ * action are all carried across from the v1 page verbatim. Only the
+ * presentation layer changed.
+ */
 
 export const metadata: Metadata = {
   title: "Fishing reports",
@@ -16,10 +28,11 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <CategoryPage
+    <V2CategoryPage
       slug="fishing-reports"
       eyebrow="Recreational fishing · QLD rules apply"
-      title="Fishing in Noosa"
+      titleLine="Fishing"
+      titleLineAccent="in Noosa"
       subtitle="Recreational fishing in Queensland is governed by a size-and-possession-limit framework administered by the Department of Primary Industries. The BOM tide for Tewantin and the sun-moon data on this page help you pick a window. The rest is up to you — and the fish."
       flourish="A light spin at first light."
       primarySources={[
@@ -66,13 +79,14 @@ export default function Page() {
         title: "Why we don’t run a live catch feed",
         body: (
           <>
-            This page carries the rules, the tides, and the sources. A live
-            weekly species-and-bite-rate feed would be useful; it is not free
-            and it is not in our current scope. We will revisit when a
-            public data source appears.
+            <p>
+              This page carries the rules, the tides, and the sources. A live
+              weekly species-and-bite-rate feed would be useful; it is not free
+              and it is not in our current scope. We will revisit when a
+              public data source appears.
+            </p>
           </>
         ),
-        variant: "ocean",
       }}
       relatedLinks={[
         { label: "Surf & weather", href: "/surf-and-weather", description: "BOM marine forecast." },

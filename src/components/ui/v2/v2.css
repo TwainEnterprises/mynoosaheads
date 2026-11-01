@@ -1613,3 +1613,21 @@
   background-color: var(--v2-platinum);
   color: var(--v2-gold-700);
 }
+
+/* ── Webcam empty-state tile ─────────────────────────────────────────── */
+.v2-cam-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--v2-radius-sm);
+  background-color: var(--v2-platinum);
+  border: 1px solid var(--v2-platinum);
+  color: var(--v2-ink-500);
+}
+@media (min-width: 1024px) {
+  .v2-tiles--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
