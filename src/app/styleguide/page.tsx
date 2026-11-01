@@ -1,30 +1,3 @@
-/**
- * /styleguide — interior documentation page for the design system.
- *
- * Per the task brief, the option was Storybook OR a /styleguide route.
- * We picked the /styleguide route because:
- *   1. Storybook 7 + Next.js introduces a parallel build pipeline (~30+ min
- *      to set up) and complicates the Vercel build (Storybook static output
- *      needs a separate publish step).
- *   2. The /styleguide route lives in the same Next.js app — every component
- *      shipped to /styleguide is automatically wired into the production build.
- *   3. Designers/editors can preview the design system on the live URL.
- *
- * Structure:
- *   - Hero
- *   - Colour scales (7 ramps × 11 shades)
- *   - Typography (Fraunces/Inter/Caveat + type scale)
- *   - Buttons × variants × sizes
- *   - Cards + cards with header/disclosure
- *   - Hero component
- *   - LiveDataWidget × kinds × states
- *   - Form primitives
- *   - NavBar + Footer
- *   - LogoCompare (the 3 candidates Albert reviews)
- *   - Icons
- *   - Accessibility audit checklist
- */
-
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
@@ -46,13 +19,53 @@ import {
   Icons,
   type IconName,
 } from "@/components/ui";
+import {
+  V2Figure,
+  V2Hero,
+  V2LiveTiles,
+  V2PointCards,
+  V2SafetyCallout,
+  V2SourceRail,
+  V2TrustRow,
+  figureDimensions,
+} from "@/components/ui/v2";
+import { CATEGORY_PHOTOS } from "@/data/photos";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /styleguide — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: every section of the v1 styleguide survives — Logo
+ * candidates, Colour ramps, Type scale, Buttons, Cards, Hero, LiveDataWidget,
+ * Form primitives, Icons, A11y primitives, and the closing inventory line —
+ * with the same headings, same eyebrow labels, same body copy, same
+ * component samples and same accessibility checklist items.
+ *
+ * MSN-3101 adds a section documenting the v2 design system that now drives
+ * every route, and fixes two defects on this route:
+ *
+ *   1. DOUBLE H1. The v1 page rendered the Hero component twice — once as
+ *      the page hero and once as the "Hero" component sample — and each
+ *      one emitted an <h1>. The sample now renders at heading level 2, so
+ *      the document has exactly one h1.
+ *   2. BLANK SWATCHES. The colour ramps and the type scale were built
+ *      from dynamic Tailwind class names (`bg-${prefix}-${shade}`,
+ *      `text-${token}`). Tailwind only emits classes it can see as
+ *      complete strings, so none of those utilities existed and the ramps
+ *      rendered as empty bordered boxes. They now bind to the same CSS
+ *      custom properties directly, so the documented colours are the
+ *      colours that render.
+ */
 
 export const metadata: Metadata = {
   title: "Style guide",
   description:
     "MyNoosaHeads design system — colours, typography, components, accessibility.",
+  alternates: { canonical: "/styleguide" },
   robots: { index: false, follow: false },
 };
+
+/* ── v1 (legacy) colour ramps ────────────────────────────────────────── */
 
 const COLOUR_RAMPS = [
   { name: "Paper", prefix: "paper", shades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] },
@@ -61,6 +74,8 @@ const COLOUR_RAMPS = [
   { name: "Ocean", prefix: "ocean", shades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] },
   { name: "Rainforest", prefix: "rainforest", shades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] },
 ] as const;
+
+/* ── v1 (legacy) type scale ──────────────────────────────────────────── */
 
 const TYPOGRAPHY_SAMPLES = [
   { token: "display-xl", label: "Display XL", desc: "Hero H0 — Fraunces 600" },
@@ -78,6 +93,31 @@ const TYPOGRAPHY_SAMPLES = [
   { token: "accent-lg", label: "Accent LG", desc: "Handwritten flourish — Caveat 500" },
   { token: "accent-md", label: "Accent MD", desc: "Byline accent — Caveat 500" },
 ] as const;
+
+/**
+ * Binding from the documented token to the CSS custom property that
+ * actually drives it. Kept explicit so the sample renders the real size
+ * rather than an approximation.
+ */
+const TYPE_TOKEN_CSS: Record<
+  string,
+  { size: string; weight: number; family: string; tracking: string }
+> = {
+  "display-xl": { size: "--text-display-xl", weight: 600, family: "--font-display", tracking: "-0.02em" },
+  "display-lg": { size: "--text-display-lg", weight: 600, family: "--font-display", tracking: "-0.02em" },
+  "display-md": { size: "--text-display-md", weight: 600, family: "--font-display", tracking: "-0.02em" },
+  "display-sm": { size: "--text-display-sm", weight: 500, family: "--font-display", tracking: "-0.015em" },
+  "headline-lg": { size: "--text-headline-lg", weight: 500, family: "--font-display", tracking: "-0.012em" },
+  "headline-md": { size: "--text-headline-md", weight: 500, family: "--font-display", tracking: "-0.01em" },
+  "headline-sm": { size: "--text-headline-sm", weight: 500, family: "--font-display", tracking: "-0.008em" },
+  "body-lg": { size: "--text-body-lg", weight: 400, family: "--font-body", tracking: "0" },
+  body: { size: "--text-body-md", weight: 400, family: "--font-body", tracking: "0" },
+  "body-sm": { size: "--text-body-sm", weight: 400, family: "--font-body", tracking: "0" },
+  caption: { size: "--text-caption", weight: 500, family: "--font-body", tracking: "0.01em" },
+  eyebrow: { size: "--text-eyebrow", weight: 600, family: "--font-body", tracking: "0.12em" },
+  "accent-lg": { size: "--text-accent-lg", weight: 500, family: "--font-accent", tracking: "0.005em" },
+  "accent-md": { size: "--text-accent-md", weight: 500, family: "--font-accent", tracking: "0.005em" },
+};
 
 const ICON_LIST: IconName[] = [
   "Wave",
@@ -103,15 +143,364 @@ const ICON_LIST: IconName[] = [
   "External",
 ];
 
+/* ── v2 design system ────────────────────────────────────────────────── */
+
+const V2_RAMPS = [
+  {
+    name: "Marine navy",
+    note: "Base surfaces, dark bands, hero scrims.",
+    steps: [
+      { token: "950", hex: "#030a12" },
+      { token: "900", hex: "#06121f" },
+      { token: "850", hex: "#081a2b" },
+      { token: "800", hex: "#0a1e33" },
+      { token: "700", hex: "#102a45" },
+      { token: "600", hex: "#17395b" },
+      { token: "500", hex: "#1f4a73" },
+      { token: "400", hex: "#2e5f8f" },
+    ],
+  },
+  {
+    name: "Warm sun gold",
+    note: "Accent, CTAs, display accent lines, eyebrows.",
+    steps: [
+      { token: "200", hex: "#fbebc8" },
+      { token: "300", hex: "#f8d894" },
+      { token: "400", hex: "#f3c167" },
+      { token: "500", hex: "#e0a63a" },
+      { token: "600", hex: "#b87f1f" },
+      { token: "700", hex: "#8a5e12" },
+    ],
+  },
+  {
+    name: "Sea-glass teal",
+    note: "Live-data and success states only.",
+    steps: [
+      { token: "200", hex: "#cbe9e3" },
+      { token: "300", hex: "#a8d4ca" },
+      { token: "400", hex: "#7cc4b6" },
+      { token: "500", hex: "#5ba89b" },
+      { token: "600", hex: "#3e9687" },
+      { token: "700", hex: "#2f8074" },
+    ],
+  },
+  {
+    name: "Light surfaces",
+    note: "Ivory bands, platinum bands, body ink.",
+    steps: [
+      { token: "ivory", hex: "#f7f5f0" },
+      { token: "platinum", hex: "#edeae2" },
+      { token: "ink-900", hex: "#0b1b2a" },
+      { token: "ink-700", hex: "#2b3f52" },
+      { token: "ink-500", hex: "#4a6076" },
+    ],
+  },
+  {
+    name: "On dark",
+    note: "Text on navy bands and glass panels.",
+    steps: [
+      { token: "mist-100", hex: "#edf2f7" },
+      { token: "mist-200", hex: "#c9d4df" },
+      { token: "mist-300", hex: "#9aaabd" },
+    ],
+  },
+];
+
+const V2_TYPE_SCALE = [
+  { token: "--v2-display", label: "Display", desc: "Hero headline" },
+  { token: "--v2-display-section", label: "Display section", desc: "Band heading" },
+  { token: "--v2-display-card", label: "Display card", desc: "Card heading" },
+  { token: "--v2-body", label: "Body", desc: "Paragraph" },
+  { token: "--v2-body-sm", label: "Body small", desc: "Card body" },
+  { token: "--v2-caption", label: "Caption", desc: "Credits, meta" },
+  { token: "--v2-eyebrow", label: "Eyebrow", desc: "Uppercase chip" },
+];
+
+const V2_DEMO_TILES = [
+  {
+    label: "Surf — Noosa Heads",
+    icon: <Icons.Wave size={16} />,
+    tile: {
+      value: "1.4 m",
+      secondary: "SSE swell, period 9 s",
+      source: "BOM Capricornia–Hervey Bay",
+      state: "fresh" as const,
+    },
+  },
+  {
+    label: "Wind — coast",
+    icon: <Icons.WindArrow size={16} />,
+    tile: {
+      value: "14 km/h SE",
+      secondary: "Gusts 22 km/h",
+      source: "Open-Meteo",
+      state: "fresh" as const,
+    },
+  },
+  {
+    label: "Tide — Tewantin",
+    icon: <Icons.TideArrow size={16} />,
+    tile: {
+      value: "Unavailable",
+      secondary: "Upstream feed did not respond",
+      source: "BOM",
+      state: "unavailable" as const,
+    },
+  },
+];
+
 export default function StyleGuidePage() {
+  const heroPhoto = CATEGORY_PHOTOS["surf-and-weather"].hero;
+  const heroDims = figureDimensions(heroPhoto.url);
+  const demoPhoto = CATEGORY_PHOTOS["noosa-national-park"].inline[0];
+  const demoDims = figureDimensions(demoPhoto.url);
+
   return (
-    <div className="bg-paper-50">
-      <Hero
+    <div className="v2-root">
+      <V2Hero
+        imageSrc={heroPhoto.url}
+        imageAlt={heroPhoto.caption}
         eyebrow="Sprint 1.2"
-        title="MyNoosaHeads design system"
+        titleLine="MyNoosaHeads"
+        titleLineAccent="design system"
         subtitle="Colours, typography, components, icons, accessibility — every token that ships to production, on one page."
         flourish="Built slowly, on paper."
+        credit={
+          <>
+            {heroPhoto.caption} · Photo: {heroPhoto.author} / Wikimedia
+            Commons · {heroPhoto.licence}
+          </>
+        }
+        actions={
+          <>
+            <a className="v2-btn v2-btn--gold" href="#v2-system">
+              The v2 system
+              <span className="v2-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+            <a className="v2-btn v2-btn--glass" href="#v1-system">
+              The v1 system
+            </a>
+          </>
+        }
       />
+
+      {/* ── The v2 design system ────────────────────────────────────── */}
+      <section
+        id="v2-system"
+        className="v2-band v2-band--dark"
+        aria-labelledby="v2-system-heading"
+      >
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill v2-eyebrow-pill--on-dark">
+            <span className="v2-dot" aria-hidden="true" />
+            MSN-3100 · MSN-3101
+          </p>
+          <h2 id="v2-system-heading" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+            The v2 design system
+          </h2>
+          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
+            Every route on the site now renders in this system: marine navy
+            bands, warm sun gold accents, sea-glass teal for live data, and a
+            generous spacing scale. All tokens live in
+            {" "}<code className="v2-code">src/components/ui/v2/v2.css</code>{" "}
+            and are scoped under <code className="v2-code">.v2-root</code>.
+          </p>
+
+          <h3 className="v2-h3" style={{ marginTop: "2.5rem" }}>
+            Colour ramps
+          </h3>
+          <div className="v2-stack">
+            {V2_RAMPS.map((ramp) => (
+              <div key={ramp.name}>
+                <p className="v2-eyebrow v2-eyebrow--on-dark">{ramp.name}</p>
+                <p className="v2-band__note" style={{ marginTop: "0.25rem" }}>
+                  {ramp.note}
+                </p>
+                <div className="v2-swatchrow">
+                  {ramp.steps.map((step) => (
+                    <div key={step.token} className="v2-swatch">
+                      <span
+                        className="v2-swatch__chip"
+                        style={{ backgroundColor: step.hex }}
+                        role="img"
+                        aria-label={`${ramp.name} ${step.token}`}
+                      />
+                      <span className="v2-swatch__token">{step.token}</span>
+                      <span className="v2-swatch__hex">{step.hex}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="v2-h3" style={{ marginTop: "2.5rem" }}>
+            Type scale
+          </h3>
+          <div className="v2-stack">
+            {V2_TYPE_SCALE.map((item) => (
+              <div key={item.token} className="v2-typesample">
+                <div className="v2-typesample__meta">
+                  <code className="v2-code">{item.token}</code>
+                  <span>{item.desc}</span>
+                </div>
+                <p
+                  style={{
+                    fontSize: `var(${item.token})`,
+                    fontFamily: "var(--font-display)",
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    color: "var(--v2-mist-100)",
+                    margin: 0,
+                  }}
+                >
+                  Plan your Noosa trip well.
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="v2-h3" style={{ marginTop: "2.5rem" }}>
+            Live components
+          </h3>
+          <div className="v2-stack" style={{ marginTop: "1.25rem" }}>
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Trust row</p>
+              <div style={{ marginTop: "0.85rem", borderRadius: "var(--v2-radius-card)", overflow: "hidden" }}>
+                <V2TrustRow
+                  label="Live sources"
+                  items={[
+                    { label: "Bureau of Meteorology", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml" },
+                    { label: "Open-Meteo", href: "https://open-meteo.com/en/docs/marine-weather-api" },
+                    { label: "QPWS", href: "https://www.qld.gov.au/environment/parks" },
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Point cards</p>
+              <div style={{ marginTop: "0.85rem" }}>
+                <V2PointCards
+                  points={[
+                    {
+                      name: "First Bay",
+                      icon: <Icons.Wave size={20} />,
+                      body: "works on south-east swell, ~1.4 m at the headland, period 9–12 s.",
+                    },
+                    {
+                      name: "National Park (Lifeguard Beach)",
+                      icon: <Icons.ParkGate size={20} />,
+                      body: "south-east swell; respects the QPWS swimming enclosure boundary.",
+                    },
+                    {
+                      name: "Granite Bay",
+                      icon: <Icons.Compass size={20} />,
+                      body: "walk-in access only via the coastal track; check QPWS alerts before you walk.",
+                    },
+                    {
+                      name: "Main Beach",
+                      icon: <Icons.Pin size={20} />,
+                      body: "patrolled, the right place on a building south-easter.",
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Safety callout</p>
+              <div style={{ marginTop: "0.85rem" }}>
+                <V2SafetyCallout
+                  title="Bar crossing safety"
+                  body={
+                    <>
+                      The Noosa River bar is a bar — not a harbour entrance. If
+                      the BOM Capricornia–Hervey Bay forecast calls southerly
+                      20+ knots, swells over 1.5 m, or a heavy rainfall event,
+                      defer.{" "}
+                      <a
+                        href="https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        MSQ bar crossings bulletin
+                      </a>
+                      .
+                    </>
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Source rail</p>
+              <div style={{ marginTop: "0.85rem" }}>
+                <V2SourceRail
+                  title="Primary sources"
+                  sources={[
+                    { label: "BOM — Capricornia–Hervey Bay coastal forecast", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml" },
+                    { label: "BOM — Tewantin tide", href: "https://www.bom.gov.au/australia/tides/#!/qld-tewantin" },
+                    { label: "Marine Safety Queensland — bar crossings", href: "https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions" },
+                  ]}
+                  note={
+                    <>
+                      All sources are public. If a link breaks, please{" "}
+                      <a href="/contact">let us know</a>.
+                    </>
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Figure</p>
+              <div style={{ marginTop: "0.85rem" }}>
+                <V2Figure
+                  src={demoPhoto.url}
+                  width={demoDims.width}
+                  height={demoDims.height}
+                  caption={demoPhoto.caption}
+                  credit={`Photo: ${demoPhoto.author} / Wikimedia Commons · ${demoPhoto.licence}`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="v2-eyebrow v2-eyebrow--on-dark">Live tiles</p>
+              <div style={{ marginTop: "0.85rem" }}>
+                <V2LiveTiles
+                  specs={V2_DEMO_TILES}
+                  asOf="2026-10-30T06:40:00+10:00"
+                  label="Live conditions — component sample"
+                  columns={3}
+                  note="Sample tiles for the component demo. The live site renders the real bundle from lib/live-data.ts."
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── The v1 design system (retained) ─────────────────────────── */}
+      <section id="v1-system" className="v2-band v2-band--platinum" aria-labelledby="v1-system-heading">
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill">
+            <span className="v2-dot" aria-hidden="true" />
+            Retained
+          </p>
+          <h2 id="v1-system-heading" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+            The v1 system
+          </h2>
+          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
+            The original Sprint 1.2 tokens and components are still in the
+            codebase and still render on the routes that have not yet been
+            migrated. They are documented here so the inventory stays honest.
+          </p>
+        </div>
+      </section>
 
       <Section
         id="logo"
@@ -150,7 +539,8 @@ export default function StyleGuidePage() {
                 {ramp.shades.map((s) => (
                   <div key={s} className="text-caption">
                     <div
-                      className={`h-14 w-full rounded bg-${ramp.prefix}-${s} border border-paper-300`}
+                      className="h-14 w-full rounded border border-paper-300"
+                      style={{ backgroundColor: `var(--${ramp.prefix}-${s})` }}
                       role="img"
                       aria-label={`${ramp.prefix} ${s}`}
                     />
@@ -170,26 +560,36 @@ export default function StyleGuidePage() {
         subtitle="Fraunces (display), Inter (body), Caveat (accent). Fluid clamp between mobile and desktop."
       >
         <div className="space-y-6">
-          {TYPOGRAPHY_SAMPLES.map((t) => (
-            <div
-              key={t.token}
-              className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 border-b border-paper-200 pb-5"
-            >
-              <div className="md:w-48 shrink-0">
-                <p className="font-mono text-caption text-ocean-700">{t.token}</p>
-                <p className="text-caption text-ink-600">{t.desc}</p>
-              </div>
-              <p
-                className={`text-${t.token} text-ink-900 text-balance flex-1 min-w-0`}
+          {TYPOGRAPHY_SAMPLES.map((t) => {
+            const css = TYPE_TOKEN_CSS[t.token];
+            return (
+              <div
+                key={t.token}
+                className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 border-b border-paper-200 pb-5"
               >
-                {t.token === "accent-lg" || t.token === "accent-md"
-                  ? "by the headland, by the bar"
-                  : t.token === "eyebrow" || t.token === "caption"
-                    ? "Small caps sample — Sprint 1.2"
-                    : "Plan your Noosa trip well."}
-              </p>
-            </div>
-          ))}
+                <div className="md:w-48 shrink-0">
+                  <p className="font-mono text-caption text-ocean-700">{t.token}</p>
+                  <p className="text-caption text-ink-600">{t.desc}</p>
+                </div>
+                <p
+                  className="text-ink-900 text-balance flex-1 min-w-0"
+                  style={{
+                    fontSize: `var(${css.size})`,
+                    fontFamily: `var(${css.family})`,
+                    fontWeight: css.weight,
+                    letterSpacing: css.tracking,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {t.token === "accent-lg" || t.token === "accent-md"
+                    ? "by the headland, by the bar"
+                    : t.token === "eyebrow" || t.token === "caption"
+                      ? "Small caps sample — Sprint 1.2"
+                      : "Plan your Noosa trip well."}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
@@ -294,13 +694,10 @@ export default function StyleGuidePage() {
         </div>
       </Section>
 
-      <Section
-        id="hero"
-        eyebrow="Components"
-        title="Hero"
-        background="surface"
-      >
+      <Section id="hero" eyebrow="Components" title="Hero" background="surface">
+        {/* MSN-3101: headingLevel 2 — the sample must not emit a second h1. */}
         <Hero
+          headingLevel={2}
           eyebrow="Sample eyebrow"
           title="A full Noosa guide — surf, parks, places to eat."
           subtitle="Hero takes children for trailing slots. Backgrounds: paper, surface, or full-bleed image."
@@ -393,12 +790,7 @@ export default function StyleGuidePage() {
         </LiveDataGrid>
       </Section>
 
-      <Section
-        id="forms"
-        eyebrow="Components"
-        title="Form primitives"
-        background="surface"
-      >
+      <Section id="forms" eyebrow="Components" title="Form primitives" background="surface">
         <form className="card-surface max-w-2xl space-y-5">
           <FormField label="Your name" required help="We don't store this — it's a placeholder.">
             {(p) => <TextInput {...p} placeholder="Jane Citizen" />}
@@ -479,11 +871,13 @@ export default function StyleGuidePage() {
         </ul>
       </Section>
 
-      <div className="container-page pb-20">
-        <p className="text-caption text-ink-600">
-          Full inventory lives at <code className="bg-paper-100 px-1.5 py-0.5 rounded">src/components/ui/</code>.
-        </p>
-      </div>
+      <section className="v2-band v2-band--tight v2-band--light">
+        <div className="v2-container">
+          <p className="v2-band__note" style={{ marginTop: 0 }}>
+            Full inventory lives at <code className="v2-code">src/components/ui/</code>.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
@@ -503,27 +897,27 @@ function Section({
   background?: "paper" | "surface";
   children: React.ReactNode;
 }) {
+  const tone = background === "surface" ? "platinum" : "light";
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={[
-        "py-14 md:py-20",
-        background === "surface" ? "bg-paper-100" : "bg-paper-50",
-      ].join(" ")}
+      className={`v2-band v2-band--${tone}`}
     >
-      <div className="container-page">
-        <p className="eyebrow">{eyebrow}</p>
-        <h2
-          id={`${id}-heading`}
-          className="mt-1 font-display text-display-md text-ink-900 text-balance"
-        >
+      <div className="v2-container">
+        <p className="v2-eyebrow-pill">
+          <span className="v2-dot" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        <h2 id={`${id}-heading`} className="v2-h2" style={{ marginTop: "1.25rem" }}>
           {title}
         </h2>
         {subtitle ? (
-          <p className="mt-3 lead max-w-3xl text-pretty">{subtitle}</p>
+          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
+            {subtitle}
+          </p>
         ) : null}
-        <div className="mt-8">{children}</div>
+        <div style={{ marginTop: "var(--v2-space-xl)" }}>{children}</div>
       </div>
     </section>
   );
@@ -531,9 +925,20 @@ function Section({
 
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
-    // MSN-2959 / TSK-2959-POLISH-C: dropped `text-ocean-700` override so the
-    // eyebrow register now uses text-ocean-900 (#0E4A41) for WCAG AA on
-    // white surfaces — see .eyebrow in src/app/globals.css.
-    <h3 className="mt-6 mb-3 text-eyebrow first:mt-0">{children}</h3>
+    <h3
+      style={{
+        fontFamily: "var(--font-body)",
+        fontSize: "0.75rem",
+        fontWeight: 700,
+        letterSpacing: "0.16em",
+        textTransform: "uppercase",
+        lineHeight: 1.3,
+        color: "var(--v2-gold-700)",
+        marginTop: "1.75rem",
+        marginBottom: "0.85rem",
+      }}
+    >
+      {children}
+    </h3>
   );
 }

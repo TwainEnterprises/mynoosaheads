@@ -22,6 +22,12 @@ export type HeroProps = {
   trailingSlot?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
+  /**
+   * Heading level for the title. 1 (default) for a page hero. MSN-3101 added
+   * this so the /styleguide hero SAMPLE can be rendered inside another
+   * section without emitting a second <h1> on the document.
+   */
+  headingLevel?: 1 | 2;
 };
 
 export function Hero({
@@ -37,8 +43,10 @@ export function Hero({
   trailingSlot,
   actions,
   children,
+  headingLevel = 1,
 }: HeroProps) {
   const isDark = background === "image";
+  const Heading = headingLevel === 2 ? "h2" : "h1";
 
   const inner = (
     <div
@@ -86,7 +94,7 @@ export function Hero({
             {eyebrow}
           </p>
         ) : null}
-        <h1
+        <Heading
           className={[
             "mt-3 font-display",
             fullBleed
@@ -96,7 +104,7 @@ export function Hero({
           ].join(" ")}
         >
           {title}
-        </h1>
+        </Heading>
         {subtitle ? (
           <p
             className={[
