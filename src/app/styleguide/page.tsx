@@ -464,6 +464,7 @@ export default function StyleGuidePage() {
                   height={demoDims.height}
                   caption={demoPhoto.caption}
                   credit={`Photo: ${demoPhoto.author} / Wikimedia Commons · ${demoPhoto.licence}`}
+                  eager
                 />
               </div>
             </div>

@@ -150,6 +150,11 @@ export function V2CategoryPage({
                           credit={creditLine(
                             photos.inline[i % photos.inline.length],
                           )}
+                          /* MSN-3101: eager, matching the MSN-3100 reference
+                           * route. A lazy figure the reader never scrolled to
+                           * stays an empty navy plate in a full-page capture,
+                           * which reads as a broken photograph. */
+                          eager
                         />
                       </div>
                     ) : null}

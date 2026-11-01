@@ -38,3 +38,6 @@ next-env.d.ts
 evidence/
 # local design-reference captures (mission evidence, not shipped)
 .design-ref/
+
+# local QA staging screenshots (mission evidence, not shipped)
+.qa-shots/

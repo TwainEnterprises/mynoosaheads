@@ -185,6 +185,7 @@ export default async function AccommodationPage() {
                 height={inlineDims[i].height}
                 caption={p.caption}
                 credit={`Photo: ${p.author} / Wikimedia Commons · ${p.licence}`}
+                eager
               />
             ))}
           </div>
