@@ -1,205 +1,136 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Hero,
-  Card,
-  CardBody,
-  CardHeader,
-  FormField,
-  TextInput,
-  TextArea,
-  Button,
-  Icons,
-} from "@/components/ui";
+import { V2Hero } from "@/components/ui/v2";
+import { ABOUT_BRAND_IMAGE } from "@/data/photos";
+import { ContactForm } from "./ContactForm";
+import "../../components/ui/v2/v2.css";
 
 /**
- * Contact page — Sprint 1.3.
+ * /contact — MSN-3101 v2 rebuild.
  *
- * Per Tim's directive there is no newsletter field and no email storage.
- * The contact form is a client-side form that simply opens the user's
- * email client with a pre-filled mailto: link; nothing is captured or
- * stored by MyNoosaHeads. The fallback email address is shown for users
- * who prefer to compose their own email.
+ * CONTENT CONTRACT: the hero eyebrow / title / subtitle / flourish, the
+ * "Send a message" section heading, the privacy note, the four fields with
+ * their labels, placeholder and help text, both actions, and the three
+ * aside cards — "What we're good at" (four lines), "Response time" and
+ * "For urgent safety issues" with its Surf Life Saving QLD and 000 links —
+ * are all carried across from the v1 page verbatim. Only the presentation
+ * layer changed.
+ *
+ * MSN-3101: the form itself now lives in ./ContactForm.tsx so this page
+ * can stay a Server Component and publish a correct "/contact" canonical
+ * instead of inheriting the site-wide "/".
  */
 
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Get in touch with MyNoosaHeads — error reports, broken links, coverage suggestions and affiliation enquiries. The form opens your email client; nothing is stored.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact · MyNoosaHeads",
+    description:
+      "Error reports, broken links, coverage suggestions and affiliation enquiries.",
+    url: "/contact",
+    type: "article",
+  },
+};
+
 export default function ContactPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const body = [
-      `From: ${name} <${email}>`,
-      ``,
-      message,
-      ``,
-      `— — —`,
-      `Sent from the MyNoosaHeads contact form.`,
-      `This form does not store any data. It opens your email client.`,
-    ].join("\n");
-    const mailto = `mailto:hello@mynoosaheads.com?subject=${encodeURIComponent(
-      subject || "MyNoosaHeads contact"
-    )}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
-  };
-
   return (
-    <div className="bg-paper-50">
-      <Hero
+    <div className="v2-root">
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <V2Hero
+        imageSrc={ABOUT_BRAND_IMAGE.url}
+        imageAlt={ABOUT_BRAND_IMAGE.caption}
         eyebrow="Contact · no email storage"
-        title="Get in touch"
+        titleLine="Get in"
+        titleLineAccent="touch"
         subtitle="The form below opens your email client with a pre-filled message. Nothing is captured, stored, or sent to a third party — your message never touches our servers."
         flourish="We reply within a few days."
+        credit={
+          <>
+            {ABOUT_BRAND_IMAGE.caption} · Photo: {ABOUT_BRAND_IMAGE.author} /
+            Wikimedia Commons · {ABOUT_BRAND_IMAGE.licence}
+          </>
+        }
+        actions={
+          <>
+            <a className="v2-btn v2-btn--gold" href="#send-a-message">
+              Send a message
+              <span className="v2-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+            <a className="v2-btn v2-btn--glass" href="mailto:hello@mynoosaheads.com">
+              Email direct
+            </a>
+          </>
+        }
       />
 
-      <section className="container-page py-14 md:py-20" aria-labelledby="contact-h">
-        <div className="grid gap-10 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <p className="eyebrow">Send a message</p>
-            <h2 id="contact-h" className="mt-1 font-display text-display-md text-ink-900 text-balance">
-              Use the form, or email direct.
-            </h2>
-            <form
-              onSubmit={handleSubmit}
-              className="mt-6 space-y-5 max-w-2xl"
-              aria-describedby="form-help"
-            >
-              <p id="form-help" className="callout">
-                <strong>Privacy note.</strong> This form does not store any
-                data. When you submit, your email client opens with the
-                message pre-filled; you decide whether to send it. If you
-                prefer, you can email{" "}
-                <a
-                  href="mailto:hello@mynoosaheads.com"
-                  className="link text-ocean-700"
-                >
-                  hello@mynoosaheads.com
-                </a>{" "}
-                directly.
+      {/* ── Form + aside ─────────────────────────────────────────────── */}
+      <section
+        id="send-a-message"
+        className="v2-band v2-band--light"
+        aria-labelledby="contact-h"
+      >
+        <div className="v2-container">
+          <div className="v2-split">
+            <div>
+              <p className="v2-eyebrow-pill">
+                <span className="v2-dot" aria-hidden="true" />
+                Send a message
               </p>
-
-              <FormField id="contact-name" label="Your name" required>
-                {(props) => (
-                  <TextInput
-                    {...props}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    required
-                  />
-                )}
-              </FormField>
-
-              <FormField id="contact-email" label="Email address" required>
-                {(props) => (
-                  <TextInput
-                    {...props}
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
-                    required
-                  />
-                )}
-              </FormField>
-
-              <FormField id="contact-subject" label="Subject">
-                {(props) => (
-                  <TextInput
-                    {...props}
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder="e.g. Correction to the fishing page"
-                  />
-                )}
-              </FormField>
-
-              <FormField
-                id="contact-message"
-                label="Message"
-                required
-                help="Include the page URL if you’re reporting an error."
-              >
-                {(props) => (
-                  <TextArea
-                    {...props}
-                    rows={8}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
-                  />
-                )}
-              </FormField>
-
-              <div className="flex flex-wrap gap-3">
-                <Button type="submit" size="lg">
-                  Open email client
-                </Button>
-                <Button
-                  href="mailto:hello@mynoosaheads.com"
-                  variant="outline"
-                  size="lg"
-                  trailingIcon={<Icons.External size={14} />}
-                >
-                  Email direct
-                </Button>
+              <h2 id="contact-h" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+                Use the form, or email direct.
+              </h2>
+              <div style={{ marginTop: "1.75rem", maxWidth: "40rem" }}>
+                <ContactForm />
               </div>
-            </form>
-          </div>
+            </div>
 
-          <aside className="space-y-6">
-            <Card variant="surface">
-              <CardHeader eyebrow="What we’re good at" title="" />
-              <CardBody>
-                <ul className="space-y-2 text-body-sm text-ink-800 list-disc pl-5">
+            <aside className="v2-split__media">
+              <div className="v2-card">
+                <p className="v2-card__label">What we’re good at</p>
+                <ul className="v2-checklist" style={{ marginTop: "1rem" }}>
                   <li>Error reports on specific pages (include the URL)</li>
                   <li>Outbound links that are broken</li>
                   <li>Suggestions for additional Noosa coverage</li>
                   <li>Affiliation enquiries from local operators</li>
                 </ul>
-              </CardBody>
-            </Card>
-            <Card variant="surface">
-              <CardHeader eyebrow="Response time" title="" />
-              <CardBody>
-                <p className="text-body-sm text-ink-800">
-                  We aim to reply within 3 business days. The site is run
-                  by a small editorial team; complex editorial questions
-                  may take longer.
+              </div>
+
+              <div className="v2-card" style={{ marginTop: "1.25rem" }}>
+                <p className="v2-card__label">Response time</p>
+                <p className="v2-card__body" style={{ marginTop: "0.85rem" }}>
+                  We aim to reply within 3 business days. The site is run by a
+                  small editorial team; complex editorial questions may take
+                  longer.
                 </p>
-              </CardBody>
-            </Card>
-            <Card variant="surface">
-              <CardHeader eyebrow="For urgent safety issues" title="" />
-              <CardBody>
-                <p className="text-body-sm text-ink-800">
-                  MyNoosaHeads is not an emergency service. For an
-                  immediate coastal safety issue, contact the relevant
-                  authority —{" "}
+              </div>
+
+              <div className="v2-card" style={{ marginTop: "1.25rem" }}>
+                <p className="v2-card__label">For urgent safety issues</p>
+                <p className="v2-card__body" style={{ marginTop: "0.85rem" }}>
+                  MyNoosaHeads is not an emergency service. For an immediate
+                  coastal safety issue, contact the relevant authority —{" "}
                   <Link
                     href="https://www.lifesaving.com.au/"
-                    className="link text-ocean-700"
+                    className="v2-prose-link"
                     rel="noopener noreferrer"
                     target="_blank"
                   >
                     Surf Life Saving QLD
                   </Link>{" "}
                   for beach incidents, or{" "}
-                  <a
-                    href="tel:000"
-                    className="link text-ocean-700"
-                  >
+                  <a href="tel:000" className="v2-prose-link">
                     000
                   </a>{" "}
                   for emergencies.
                 </p>
-              </CardBody>
-            </Card>
-          </aside>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </div>
