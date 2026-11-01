@@ -1,25 +1,30 @@
 /**
- * Footer — 5 columns + ACCC disclosure slot.
+ * Footer — MSN-3101 phase 1 (v2 shared chrome).
  *
- * Per Albert's design brief (Live page §2 "Footer"):
+ * CONTENT CONTRACT — nothing here is rewritten. This is a restyle only:
+ *   - the ACCC compliance band paragraph (verbatim, and still the canonical
+ *     disclosure location on every page, still carrying the
+ *     id="affiliate-disclosure" anchor the Legal column links to);
+ *   - all five column headings (Sitemap · Live sources · Editorial · Legal ·
+ *     Local partners) and every link label;
+ *   - the three AU-statute pills (Privacy Act 1988 (Cth) · ACCC Sch 2 ·
+ *     Spam Act 2003);
+ *   - the brand line ("An honest, sourced guide to Noosa Heads. Built slowly,
+ *     on the Sunshine Coast.");
+ *   - the region line and the copyright line;
+ *   - "Built honestly. Sources linked on every page."
+ *
+ * The only structural change is presentation: deep marine navy, gold accents,
+ * glass column cards. The MSN-3100 fix F3 behaviour for the statute pills is
+ * kept — below the lg breakpoint the row may wrap and the pill may shrink so
+ * its text wraps inside the pill; from lg up the row stays on a single line.
+ *
+ * Original brief reference (Albert, Live page §2):
  *   "5 columns: Sitemap · Live sources · Editorial (about, contact, corrections,
  *    image-credits, editorial-policy) · Legal (Privacy, Terms, Affiliate
  *    disclosure per §9.8 — each with ACCC badge) · Local partners (Noosa
  *    Council, Tourism Noosa, Sunshine Coast Council, QPWS).
  *    No newsletter field; social = plain text links."
- *
- * Sprint 1.2 ships the layout + ACCC pill placeholder. Sprint 1.3
- * (TSK-2957-03) wires real outbound links.
- *
- * MSN-2959 / TSK-2959-FIX-3:
- *   - The Legal column now carries the three mandatory AU-statute
- *     pills (Privacy Act 1988, ACCC Sch 2, Spam Act 2003).
- *   - The "Affiliate disclosure" link points at #affiliate-disclosure
- *     (the in-page anchor on the compliance band below).
- *   - The compliance band is rendered as a full-width body paragraph
- *     above the column grid (not as a flourish next to the logo) so it
- *     carries the in-page anchor and is the canonical ACCC disclosure
- *     location per Albert's spec §4.6.
  */
 
 import Link from "next/link";
@@ -105,65 +110,50 @@ export function Footer({
 }: FooterProps) {
   const year = copyrightYear ?? new Date().getFullYear();
   return (
-    <footer className="mt-16 border-t border-paper-300 bg-paper-100">
-      <div className="container-page py-12 md:py-16">
+    <footer className="v2-chrome v2-chrome--footer">
+      <div className="v2-chrome__inner v2-chrome__footer">
         {/* MSN-2959 / TSK-2959-FIX-3: compliance band — the canonical
          * ACCC disclosure location, replacing the deleted
-         * /how-we-make-money dedicated route. Renders above the column
+         * /how-we-make-money dedicated route. Rendered above the column
          * grid so it carries the in-page anchor and is visible on
          * every page. Per Albert's spec §4.6. */}
-        {complianceBand ? (
-          <div
-            id="affiliate-disclosure"
-            className="mb-10 max-w-3xl border-l-2 border-ocean-300 pl-4 text-caption text-ink-700 leading-relaxed"
-          >
-            {complianceBand}
-          </div>
-        ) : null}
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
-          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <Logo mark="2" size="md" />
-            <p className="mt-3 text-body-sm text-ink-700 max-w-xs">
+        <div className="v2-chrome__footer-top">
+          <div className="v2-chrome__footer-brand">
+            <span className="v2-chrome__plate">
+              <Logo mark="2" size="md" />
+            </span>
+            <p className="v2-chrome__footer-tagline">
               An honest, sourced guide to Noosa Heads. Built slowly, on the
               Sunshine Coast.
             </p>
           </div>
+
+          {complianceBand ? (
+            <div id="affiliate-disclosure" className="v2-chrome__disclosure">
+              <p className="v2-chrome__disclosure-text">{complianceBand}</p>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="v2-chrome__footer-cols">
           {columns.map((col) => (
-            <nav
-              key={col.heading}
-              aria-label={col.heading}
-              className="text-body-sm"
-            >
-              {/* MSN-2959 / TSK-2959-POLISH-C (extended): bumped from
-               * text-eucalyptus-700 (#2F8074, contrast 4.39:1 on
-               * bg-paper-100 — just under WCAG AA 4.5:1) to
-               * text-eucalyptus-900 (#0E4A41, contrast ~10:1). The
-               * footer surface is paper-100 (#F4F8F7), not paper-50
-               * (#FFFFFF), so even though the eyebrow class was
-               * bumped in globals.css, the footer h3 headings
-               * (which use `text-eyebrow text-eucalyptus-700`)
-               * needed a direct bump too. Lighthouse color-contrast
-               * audit was failing on 5 of these headings. */}
-              <h3 className="text-eyebrow text-eucalyptus-900">{col.heading}</h3>
-              {/* MSN-3100 rework (Victor QA round 1, F3): the two
-               * widest statute pills (Privacy Act 1988 (Cth) and
-               * Spam Act 2003) could not shrink, so at narrow
-               * viewports the document was 435 px wide against a
-               * 390 px viewport and a horizontal scrollbar appeared
-               * on every route. Below the lg breakpoint the row is
-               * allowed to wrap and the pill is allowed to shrink
-               * (its text wraps inside the pill); from lg up the
-               * original single-line behaviour is kept exactly. */}
-              <ul className="mt-3 space-y-2">
+            <nav key={col.heading} aria-label={col.heading} className="v2-chrome__footer-col">
+              <h3 className="v2-chrome__footer-heading">{col.heading}</h3>
+              <span className="v2-chrome__footer-rule" aria-hidden="true" />
+              {/* MSN-3100 rework (Victor QA round 1, F3): the two widest
+               * statute pills (Privacy Act 1988 (Cth) and Spam Act 2003)
+               * could not shrink, so at narrow viewports the document was
+               * 435 px wide against a 390 px viewport and a horizontal
+               * scrollbar appeared on every route. Below the lg breakpoint
+               * the row is allowed to wrap and the pill is allowed to shrink
+               * (its text wraps inside the pill); from lg up the row stays
+               * on a single line. */}
+              <ul className="v2-chrome__footer-list">
                 {col.links.map((link) => (
-                  <li
-                    key={link.href}
-                    className="flex flex-wrap items-start gap-2 lg:flex-nowrap"
-                  >
+                  <li key={link.href} className="v2-chrome__footer-item">
                     <Link
                       href={link.href}
-                      className="text-ink-700 hover:text-eucalyptus-700 hover:underline underline-offset-4"
+                      className="v2-chrome__footer-link"
                       {...(link.external
                         ? { rel: "noopener noreferrer", target: "_blank" }
                         : {})}
@@ -171,10 +161,7 @@ export function Footer({
                       {link.label}
                     </Link>
                     {link.disclosure ? (
-                      <span
-                        className="pill-disclosure lg:shrink-0"
-                        title={link.disclosure}
-                      >
+                      <span className="v2-chrome__pill" title={link.disclosure}>
                         {link.disclosure}
                       </span>
                     ) : null}
@@ -185,13 +172,11 @@ export function Footer({
           ))}
         </div>
 
-        <hr className="mt-10 border-paper-300" />
-
-        <div className="mt-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <p className="text-caption text-ink-600">
+        <div className="v2-chrome__footer-base">
+          <p className="v2-chrome__footer-copy">
             © {year} MyNoosaHeads. {region}. All rights reserved.
           </p>
-          <p className="text-caption text-ink-600">
+          <p className="v2-chrome__footer-copy">
             Built honestly. Sources linked on every page.
           </p>
         </div>

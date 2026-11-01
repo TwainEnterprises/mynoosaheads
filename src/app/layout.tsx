@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { Fraunces, Inter, Caveat } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+/**
+ * MSN-3101 phase 1 — v2 shared site chrome (header, nav, footer).
+ * Imported here so the chrome stylesheet loads on EVERY route. It is fully
+ * namespaced under .v2-chrome (see the file header), so it cannot leak into
+ * the legacy page bodies that phases 2-4 still own.
+ */
+import "./v2-chrome.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SITE, FOOTER_DISCLOSURE } from "@/data/site";
