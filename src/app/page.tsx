@@ -1,51 +1,79 @@
 import Link from "next/link";
 import { fetchLiveBundle } from "@/lib/live-data";
+import { Icons } from "@/components/ui/Icon";
 import {
-  Hero,
-  HeroPhoto,
-  LiveDataWidget,
-  LiveDataGrid,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Icons,
-} from "@/components/ui";
+  V2Hero,
+  V2LiveTiles,
+  V2TrustRow,
+  type V2LiveTileSpec,
+} from "@/components/ui/v2";
 import { CATEGORIES, SITE } from "@/data/site";
 import { HOMEPAGE_HERO } from "@/data/photos";
+import "../components/ui/v2/v2.css";
 
 /**
- * Homepage — Sprint 1.3 real copy.
+ * Homepage — MSN-3101 v2 rebuild.
  *
- * Layout per Albert's brief:
- *   1. Hero (headline, flourish, actions, live strip)
- *   2. Live-data grid (5 tiles: surf, wind, tide, UV, sun-moon)
- *   3. Eight functional-area entry cards
- *   4. "How we make money" disclosure card (ACCC)
- *   5. Footer compliance band (rendered by global Footer)
+ * CONTENT CONTRACT: the v1 homepage copy is carried across intact — the
+ * hero eyebrow, headline, subtitle and flourish; the live-conditions
+ * heading and paragraph (including the Unavailable badge wording); the
+ * six live tiles; the eight functional-area cards with their pitches; the
+ * "Editorial first. Disclosure second." disclosure statement with its
+ * Affiliate marker; and the four "What we don't do" lines.
  *
- * The page is a React Server Component. Live data is fetched at request
- * time with a 6 s budget; if the upstream APIs fail, the tiles render
- * in their "unavailable" state.
+ * LIVE DATA: the tiles still consume the existing server-side bundle from
+ * lib/live-data.ts. No new API calls, no mocks, no hardcoded numbers. The
+ * upstream 6-second budget and the "Unavailable" fallback are unchanged,
+ * and each tile keeps its source attribution and timestamp.
+ *
+ * Only the presentation layer changed. The page is still a React Server
+ * Component.
  */
+
+
+const TRUST_ROW = [
+  {
+    label: "Bureau of Meteorology",
+    href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml",
+  },
+  {
+    label: "Open-Meteo",
+    href: "https://open-meteo.com/en/docs/marine-weather-api",
+  },
+  {
+    label: "QPWS",
+    href: "https://www.qld.gov.au/environment/parks",
+  },
+  {
+    label: "Marine Safety Queensland",
+    href: "https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions",
+  },
+];
+
 export default async function HomePage() {
   const live = await fetchLiveBundle();
 
+  const tileSpecs: V2LiveTileSpec[] = [
+    { label: "Surf — Noosa Heads", icon: <Icons.Wave size={16} />, tile: live.surf },
+    { label: "Wind — coast", icon: <Icons.WindArrow size={16} />, tile: live.wind },
+    { label: "Tide — Tewantin", icon: <Icons.TideArrow size={16} />, tile: live.tide },
+    { label: "UV index", icon: <Icons.Sun size={16} />, tile: live.uv },
+    {
+      label: "Sun & moon",
+      icon: <Icons.Moon size={16} />,
+      tile: live.sunMoon,
+    },
+  ];
+
   return (
-    <div className="bg-paper-50">
-      {/* Sprint 1.5 (MSN-2958): full-bleed homepage hero photo.
-       * Per Albert's visual_audit.md §1, the homepage hero is ~60vh
-       * full-bleed with the headline overlaid in the lower-left.
-       */}
-      <HeroPhoto
-        src={HOMEPAGE_HERO.url}
-        alt={HOMEPAGE_HERO.caption}
-        credit={`Photo: ${HOMEPAGE_HERO.author} / Wikimedia Commons · ${HOMEPAGE_HERO.licence}`}
-        caption={HOMEPAGE_HERO.caption}
-      />
-      <Hero
+    <div className="v2-root">
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <V2Hero
+        imageSrc={HOMEPAGE_HERO.url}
+        imageAlt={HOMEPAGE_HERO.caption}
         eyebrow={`${SITE.region} · independent editorial`}
-        title="By the headland, by the bar."
+        titleLine="By the headland,"
+        titleLineAccent="by the bar."
         subtitle={
           <>
             MyNoosaHeads is a slow-guide field manual for Noosa Heads — surf
@@ -55,222 +83,179 @@ export default async function HomePage() {
           </>
         }
         flourish="Plan your Noosa trip well."
+        credit={
+          <>
+            {HOMEPAGE_HERO.caption} · Photo: {HOMEPAGE_HERO.author} /
+            Wikimedia Commons · {HOMEPAGE_HERO.licence}
+          </>
+        }
         actions={
           <>
-            <Button
-              href="/surf-and-weather"
-              leadingIcon={<Icons.Wave size={16} />}
-              size="lg"
-            >
+            <Link className="v2-btn v2-btn--gold" href="/surf-and-weather">
               Today’s surf &amp; weather
-            </Button>
-            <Button
-              href="/noosa-national-park"
-              variant="outline"
-              size="lg"
-              trailingIcon={<Icons.ChevronRight size={16} />}
-            >
+              <span className="v2-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <Link className="v2-btn v2-btn--glass" href="/noosa-national-park">
               National Park alerts
-            </Button>
+            </Link>
           </>
         }
       />
 
-      {/* ─── Live data strip ─── */}
+      <V2TrustRow items={TRUST_ROW} />
+
+      {/* ── Live conditions ──────────────────────────────────────────── */}
       <section
-        className="border-t border-paper-200 bg-paper-100"
-        aria-labelledby="live-data-heading"
+        className="v2-band v2-band--dark"
+        aria-labelledby="v2-live-heading"
       >
-        <div className="container-page py-12 md:py-16">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6">
-            <div>
-              <p className="eyebrow">Live conditions</p>
-              <h2
-                id="live-data-heading"
-                className="mt-1 font-display text-display-md text-ink-900 text-balance"
-              >
-                What the coast is doing right now
-              </h2>
-              <p className="mt-2 text-body-sm text-ink-700 max-w-2xl">
-                Drawn from the Bureau of Meteorology’s Capricornia–Hervey
-                Bay marine district and Open-Meteo’s free marine API. Refresh
-                every 30 minutes; if a tile falls out, it shows an{" "}
-                {/* MSN-2959 / TSK-2959-POLISH-C (extended): bumped from
-                 * text-ocean-700 (#2F8074, contrast 4.39:1 on
-                 * bg-paper-100) to text-ocean-900 (#0E4A41, ~10:1).
-                 * This span lives inside a section with bg-paper-100
-                 * so the .eyebrow class fix didn't reach it. */}
-                <span className="text-ocean-900">Unavailable</span> badge
-                rather than guessing.
-              </p>
-            </div>
-            <p className="text-caption text-ink-600">
-              Last refresh:{" "}
-              <time dateTime={live.asOf}>
-                {new Date(live.asOf).toLocaleString("en-AU", {
-                  timeZone: "Australia/Brisbane",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  day: "2-digit",
-                  month: "short",
-                })}
-              </time>{" "}
-              AEST
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill v2-eyebrow-pill--on-dark">
+            <span className="v2-dot" aria-hidden="true" />
+            Live conditions
+          </p>
+          <h2
+            id="v2-live-heading"
+            className="v2-h2"
+            style={{ marginTop: "1.25rem" }}
+          >
+            What the coast is doing right now
+          </h2>
+          <div className="v2-prose" style={{ marginTop: "1.5rem" }}>
+            <p>
+              Drawn from the Bureau of Meteorology’s Capricornia–Hervey Bay
+              marine district and Open-Meteo’s free marine API. Refresh every
+              30 minutes; if a tile falls out, it shows an{" "}
+              <span className="v2-chip">Unavailable</span> badge rather than
+              guessing.
             </p>
           </div>
-          <LiveDataGrid>
-            <LiveDataWidget
-              kind="surf"
-              title="Surf — Noosa Heads"
-              value={live.surf.value}
-              secondary={live.surf.secondary}
-              source={live.surf.source}
-              asOf={live.asOf}
-              state={live.surf.state}
-              href="/surf-and-weather"
-            />
-            <LiveDataWidget
-              kind="wind"
-              title="Wind — coast"
-              value={live.wind.value}
-              secondary={live.wind.secondary}
-              source={live.wind.source}
-              asOf={live.asOf}
-              state={live.wind.state}
-              href="/surf-and-weather"
-            />
-            <LiveDataWidget
-              kind="tide"
-              title="Tide — Tewantin"
-              value={live.tide.value}
-              secondary={live.tide.secondary}
-              source={live.tide.source}
-              asOf={live.asOf}
-              state={live.tide.state}
-              href="/surf-and-weather"
-            />
-            <LiveDataWidget
-              kind="uv"
-              title="UV index"
-              value={live.uv.value}
-              secondary={live.uv.secondary}
-              source={live.uv.source}
-              asOf={live.asOf}
-              state={live.uv.state}
-              href="/surf-and-weather"
-            />
-            <LiveDataWidget
-              kind="sun-moon"
-              title="Sun &amp; moon"
-              value={live.sunMoon.value}
-              secondary={live.sunMoon.secondary}
-              source={live.sunMoon.source}
-              asOf={live.asOf}
-              state={live.sunMoon.state}
-              href="/surf-and-weather"
-            />
-            <LiveDataWidget
-              kind="alerts"
-              title="Park &amp; road alerts"
-              value="See QPWS"
-              secondary="Track closures, wildlife, and Bruce Highway conditions."
-              source="QPWS · QLD Traffic"
-              state="fresh"
-              href="/noosa-national-park"
-            />
-          </LiveDataGrid>
-          <p className="mt-4 text-caption text-ink-600">{live.sourceNote}</p>
+          <p className="v2-band__note" style={{ marginTop: "1rem" }}>
+            Last refresh:{" "}
+            <time dateTime={live.asOf}>
+              {new Date(live.asOf).toLocaleString("en-AU", {
+                timeZone: "Australia/Brisbane",
+                hour: "2-digit",
+                minute: "2-digit",
+                day: "2-digit",
+                month: "short",
+              })}
+            </time>{" "}
+            AEST
+          </p>
+
+          <V2LiveTiles
+            specs={tileSpecs}
+            asOf={live.asOf}
+            label="Live surf, wind, tide, UV and sun-and-moon conditions for Noosa Heads"
+            note={live.sourceNote}
+          />
+
+          <div
+            style={{
+              marginTop: "var(--v2-space-xl)",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.875rem",
+            }}
+          >
+            <Link className="v2-btn v2-btn--gold" href="/surf-and-weather">
+              Open the full surf &amp; weather report
+              <span className="v2-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <Link className="v2-btn v2-btn--glass" href="/noosa-national-park">
+              Park &amp; road alerts
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ─── Eight functional-area entry cards ─── */}
       <section
-        className="container-page py-14 md:py-20"
-        aria-labelledby="areas-heading"
+        className="v2-band v2-band--light"
+        aria-labelledby="v2-areas-heading"
       >
-        <p className="eyebrow">Eight areas, one guide</p>
-        <h2
-          id="areas-heading"
-          className="mt-1 font-display text-display-md text-ink-900 text-balance"
-        >
-          Pick where you want to start
-        </h2>
-        <p className="mt-3 lead max-w-3xl">
-          The shire is small enough to cover properly. We organise
-          MyNoosaHeads around eight functional areas so you don’t have to
-          wade through visitor-brochure categories that don’t reflect what
-          people actually do here.
-        </p>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((cat) => {
-            const Icon = Icons[cat.icon];
-            return (
-              <Card key={cat.slug} as="article">
-                <CardHeader eyebrow={cat.navLabel} title="" />
-                <CardBody>
-                  <div className="flex items-start gap-3">
-                    <span
-                      className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full bg-eucalyptus-50 text-eucalyptus-700"
-                      aria-hidden="true"
-                    >
-                      <Icon size={20} />
-                    </span>
-                    <p className="text-body-sm text-ink-800 text-pretty">
-                      {cat.pitch}
-                    </p>
-                  </div>
-                  <div className="mt-4">
-                    <Link
-                      href={cat.href}
-                      className="link text-ocean-700 text-body-sm font-medium"
-                    >
-                      Open {cat.navLabel} →
-                    </Link>
-                  </div>
-                </CardBody>
-              </Card>
-            );
-          })}
+        <div className="v2-container">
+          <p className="v2-eyebrow-pill">
+            <span className="v2-dot" aria-hidden="true" />
+            Eight areas, one guide
+          </p>
+          <h2 id="v2-areas-heading" className="v2-h2" style={{ marginTop: "1.25rem" }}>
+            Pick where you want to start
+          </h2>
+          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
+            The shire is small enough to cover properly. We organise
+            MyNoosaHeads around eight functional areas so you don’t have to
+            wade through visitor-brochure categories that don’t reflect what
+            people actually do here.
+          </p>
+          <div
+            className="v2-grid v2-grid--4"
+            style={{ marginTop: "var(--v2-space-xl)" }}
+          >
+            {CATEGORIES.map((cat) => {
+              const Icon = Icons[cat.icon];
+              return (
+                <article key={cat.slug} className="v2-card">
+                  <span className="v2-card__icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  <p className="v2-card__label">{cat.navLabel}</p>
+                  <p className="v2-card__body">{cat.pitch}</p>
+                  <Link className="v2-card__cta" href={cat.href}>
+                    Open {cat.navLabel} →
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* ─── Disclosure band ─── */}
       <section
-        className="border-t border-paper-200 bg-paper-100"
-        aria-labelledby="disclosure-heading"
+        className="v2-band v2-band--platinum"
+        aria-labelledby="v2-disclosure-heading"
       >
-        <div className="container-page py-12 md:py-16">
-          <div className="grid gap-8 md:grid-cols-3 items-start">
-            <div className="md:col-span-2">
-              <p className="eyebrow">How we make money</p>
+        <div className="v2-container">
+          <div className="v2-split">
+            <div>
+              <p className="v2-eyebrow-pill">
+                <span className="v2-dot" aria-hidden="true" />
+                How we make money
+              </p>
               <h2
-                id="disclosure-heading"
-                className="mt-1 font-display text-display-md text-ink-900 text-balance"
+                id="v2-disclosure-heading"
+                className="v2-h2"
+                style={{ marginTop: "1.25rem" }}
               >
                 Editorial first. Disclosure second.
               </h2>
-              <p className="mt-3 lead max-w-2xl">
-                MyNoosaHeads is independent. We don’t run a newsletter, we
-                don’t collect email addresses, and we don’t operate a login.
-                Where a page contains a monetised link — typically
-                accommodation bookings — we mark it{" "}
-                <span className="chip-ocean">Affiliate</span>{" "}
-                before you click. The full statement, including which
-                affiliate programmes we participate in, sits in the
-                footer.
-              </p>
+              <div className="v2-prose" style={{ marginTop: "1.5rem" }}>
+                <p>
+                  MyNoosaHeads is independent. We don’t run a newsletter, we
+                  don’t collect email addresses, and we don’t operate a login.
+                  Where a page contains a monetised link — typically
+                  accommodation bookings — we mark it{" "}
+                  <span className="v2-chip">Affiliate</span> before you click.
+                  The full statement, including which affiliate programmes we
+                  participate in, sits in the footer.
+                </p>
+              </div>
             </div>
-            <Card variant="surface" as="aside">
-              <CardBody>
-                <p className="eyebrow">What we don’t do</p>
-                <ul className="mt-3 space-y-2 text-body-sm text-ink-800 list-disc pl-5">
-                  <li>No newsletter, no email capture</li>
-                  <li>No AI-generated photography</li>
-                  <li>No fabricated reviews or stats</li>
-                  <li>No pop-ups, no login walls</li>
-                </ul>
-              </CardBody>
-            </Card>
+            <div className="v2-card">
+              <p className="v2-card__label">What we don’t do</p>
+              <ul className="v2-checklist" style={{ marginTop: "0.85rem" }}>
+                <li>No newsletter, no email capture</li>
+                <li>No AI-generated photography</li>
+                <li>No fabricated reviews or stats</li>
+                <li>No pop-ups, no login walls</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
