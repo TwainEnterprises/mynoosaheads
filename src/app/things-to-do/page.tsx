@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CategoryPage } from "@/components/CategoryPage";
+import { V2CategoryPage } from "@/components/ui/v2";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /things-to-do — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the eyebrow, headline, subtitle, flourish, all five
+ * body sections with their paragraphs and the Hastings Street bullets, the
+ * three primary sources, the "Skip the brochure" callout, the three
+ * related links, the "All sources are public" note and the editorial note
+ * with the report-an-error action are all carried across from the v1 page
+ * verbatim. Only the presentation layer changed.
+ */
 
 export const metadata: Metadata = {
   title: "Things to do",
@@ -16,10 +28,11 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <CategoryPage
+    <V2CategoryPage
       slug="things-to-do"
       eyebrow="What locals actually do"
-      title="Things to do in Noosa"
+      titleLine="Things to do"
+      titleLineAccent="in Noosa"
       subtitle="The brochure leads with whale-watching and jet-skis. We organise around what residents actually do on a Tuesday morning: the headland walk, a coffee on Hastings Street, the river bar at slack tide, and an unhurried dinner."
       flourish="Slow categories for a slow town."
       primarySources={[
@@ -72,13 +85,14 @@ export default function Page() {
         title: "Skip the brochure",
         body: (
           <>
-            Noosa does not need a 12-activity itinerary to be enjoyed. Most
-            locals’ favourite Noosa days involve one outdoor thing, one slow
-            meal, and one walk. Skip the brochure waterfall; do less, more
-            slowly.
+            <p>
+              Noosa does not need a 12-activity itinerary to be enjoyed. Most
+              locals’ favourite Noosa days involve one outdoor thing, one slow
+              meal, and one walk. Skip the brochure waterfall; do less, more
+              slowly.
+            </p>
           </>
         ),
-        variant: "rainforest",
       }}
       relatedLinks={[
         { label: "Surf & weather", href: "/surf-and-weather", description: "Read the wind before the river." },

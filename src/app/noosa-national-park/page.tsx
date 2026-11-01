@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { CategoryPage } from "@/components/CategoryPage";
+import { V2CategoryPage } from "@/components/ui/v2";
+import "../../components/ui/v2/v2.css";
+
+/**
+ * /noosa-national-park — MSN-3101 v2 rebuild.
+ *
+ * CONTENT CONTRACT: the eyebrow, headline, subtitle, flourish, all five
+ * body sections with their paragraphs, the four primary sources, the
+ * "Cultural and conservation notice" callout with its QPWS link, the
+ * three related links, the "All sources are public" note and the
+ * editorial note with the report-an-error action are all carried across
+ * from the v1 page verbatim. Only the presentation layer changed.
+ */
 
 export const metadata: Metadata = {
   title: "Noosa National Park",
@@ -16,10 +28,11 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <CategoryPage
+    <V2CategoryPage
       slug="noosa-national-park"
       eyebrow="Managed by QPWS · alerts checked before every visit"
-      title="Noosa National Park"
+      titleLine="Noosa"
+      titleLineAccent="National Park"
       subtitle="About 4,000 hectares of wallum heath, eucalypt forest, and rocky headland between Noosa Heads and Peregian Beach. The coastal walk is the headline, but the inland tracks are quieter and just as good."
       flourish="Koalas sleep in the tallowwoods. Walk softly."
       primarySources={[
@@ -67,22 +80,22 @@ export default function Page() {
         title: "Cultural and conservation notice",
         body: (
           <>
-            Noosa National Park sits on Jinibara and Kabi Kabi (Gubbi Gubbi)
-            country. Leave the forest as you found it — no bins in the park,
-            so pack out what you bring in. Dogs are not permitted anywhere in
-            the park, on-lead or off. See the{" "}
-            <a
-              href="https://parks.qld.gov.au/find-a-park/national-parks/noosa-national-park"
-              className="link text-ocean-700"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              QPWS Noosa National Park page
-            </a>{" "}
-            for the full rules.
+            <p>
+              Noosa National Park sits on Jinibara and Kabi Kabi (Gubbi Gubbi)
+              country. Leave the forest as you found it — no bins in the park,
+              so pack out what you bring in. Dogs are not permitted anywhere in
+              the park, on-lead or off. See the{" "}
+              <a
+                href="https://parks.qld.gov.au/find-a-park/national-parks/noosa-national-park"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                QPWS Noosa National Park page
+              </a>{" "}
+              for the full rules.
+            </p>
           </>
         ),
-        variant: "rainforest",
       }}
       relatedLinks={[
         { label: "Surf & weather", href: "/surf-and-weather", description: "Live tiles for the headland walk." },
