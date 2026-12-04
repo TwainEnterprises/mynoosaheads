@@ -23,6 +23,10 @@
   /* ── Surfaces ───────────────────────────────────────────────────────── */
   --v3-white: #ffffff;
   --v3-paper: #fafaf8;
+  /* The dropdown and drawer surfaces are tinted a shade away from the page
+     white, so an open menu reads as a panel floating over the page rather
+     than the page simply growing. */
+  --v3-panel: #f1f6f5;
   --v3-wash-100: #fafaf8;
   --v3-wash-200: #f3f3ef;
   --v3-wash-300: #e9ecea;
@@ -1586,9 +1590,10 @@
   right: 0;
   top: 100%;
   z-index: 60;
-  background-color: var(--v3-white);
-  border-bottom: 1px solid var(--v3-line);
-  box-shadow: var(--v3-shadow-lg);
+  background-color: var(--v3-panel);
+  border-top: 1px solid var(--v3-line);
+  border-bottom: 1px solid var(--v3-line-strong);
+  box-shadow: var(--v3-shadow-panel);
 }
 
 .v3-mega[hidden] {
@@ -1672,7 +1677,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
-  border-left: 1px solid var(--v3-line);
+  border-left: 1px solid var(--v3-line-strong);
   padding-left: clamp(1.25rem, 2.5vw, 2rem);
 }
 
@@ -1740,7 +1745,8 @@
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: var(--v3-white);
+  background-color: var(--v3-panel);
+  border-left: 1px solid var(--v3-line-strong);
   display: flex;
   flex-direction: column;
   padding: 1rem var(--v3-gutter) 2rem;
