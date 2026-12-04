@@ -1,145 +1,92 @@
-/**
- * Homepage — MSN-3200 v3 rework.
- *
- * The visitnoosa.com.au pattern, rebuilt on this site's own data:
- *   1. full-bleed photographic hero, one h1, two CTAs, photo credit
- *   2. reserved leaderboard advertising band
- *   3. seasonal / festive callout (school holidays + the events calendar)
- *   4. live conditions strip (the existing server bundle — no new calls)
- *   5. "Discover the hinterland" feature rail
- *   6. the eight functional areas as image cards
- *   7. booking bar + affiliate rail (the monetisation layer)
- *   8. editorial article teasers with a rail ad slot
- *   9. the disclosure band
- *
- * HONESTY RULES
- * -------------
- *  - No invented dates, prices, ratings or partner names.
- *  - The hinterland cards reuse the sourced destination records from
- *    src/data/destinations.ts rather than restating them, and the two
- *    country destinations are rendered text-only because we hold no
- *    honest photograph of them.
- *  - Live numbers come from lib/live-data.ts and are labelled with their
- *    own state (Live / Stale / Unavailable) and source.
- */
-
 import Link from "next/link";
 import Image from "next/image";
 
 import { fetchLiveBundle } from "@/lib/live-data";
-import { AdSlot, AffiliateRail, BookingBar } from "@/components/monetisation";
-import { AFFILIATE_DISCLOSURE } from "@/data/monetisation";
-import { CATEGORIES, SITE } from "@/data/site";
-import { CATEGORY_PHOTOS, type WikimediaPhoto } from "@/data/photos";
-import { DESTINATIONS, DESTINATION_BANDS, DESTINATION_PHOTO_RAIL } from "@/data/destinations";
+import { AdSlot, AffiliateRail } from "@/components/monetisation";
+import { PHOTOS } from "@/data/photo-library";
 import {
-  ArticleCard,
-  ConditionsStrip,
   CTAButton,
+  ConditionsStrip,
   Hero,
-  ImageCard,
-  Pill,
-  RailAside,
-  SectionHeading,
+  LocalNote,
+  PhotoFrame,
+  SectionTitle,
+  TextBlock,
 } from "@/components/ui/v3";
 
-/* ---------------------------------------------------------------------- */
-/* Local helpers                                                           */
-/* ---------------------------------------------------------------------- */
+export const metadata = {
+  title: "Noosa Heads — the bay, the point and the river",
+  description:
+    "What the surf, wind and tide are doing at Noosa Heads today, the walk around the point, the river towns, and where to stay.",
+  alternates: { canonical: "/" },
+};
 
-function creditLine(photo: WikimediaPhoto) {
-  return (
-    <>
-      {photo.caption} · Photo:{" "}
-      <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
-        {photo.author} / Wikimedia Commons
-      </a>{" "}
-      · {photo.licence}
-    </>
-  );
-}
-
-function photoOf(slug: string): WikimediaPhoto {
-  return CATEGORY_PHOTOS[slug].hero;
-}
-
-/** A captioned photograph with no card chrome — the photo rail. */
-function PhotoFigure({ photo, note }: { photo: WikimediaPhoto; note: string }) {
-  return (
-    <figure className="v3-cat__figure">
-      <Image
-        src={photo.url}
-        alt={photo.caption}
-        width={1280}
-        height={800}
-        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
-        className="v3-cat__figure-image"
-      />
-      <figcaption className="v3-cat__figcaption">
-        {note} — {photo.caption} · Photo:{" "}
-        <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
-          {photo.author} / Wikimedia Commons
-        </a>{" "}
-        · {photo.licence}
-      </figcaption>
-    </figure>
-  );
-}
-
-/** A text-only destination card — used where we hold no honest photograph. */
-function DestinationTextCard({
-  eyebrow,
-  name,
-  standfirst,
-  href,
-}: {
-  eyebrow: string;
-  name: string;
-  standfirst: string;
-  href: string;
-}) {
-  return (
-    <article className="v3-card v3-card--flat">
-      <div className="v3-card__body">
-        <p className="v3-eyebrow">{eyebrow}</p>
-        <h3 className="v3-card__title">
-          <Link href={href} className="v3-card__link">
-            {name}
-          </Link>
-        </h3>
-        <p className="v3-card__blurb">{standfirst}</p>
-        <p className="v3-card__cta" aria-hidden="true">
-          Read more<span>→</span>
-        </p>
-      </div>
-    </article>
-  );
-}
-
-/* ---------------------------------------------------------------------- */
-/* Page                                                                    */
-/* ---------------------------------------------------------------------- */
+const MORE = [
+  {
+    label: "Surf & weather",
+    href: "/surf-and-weather",
+    note: "Swell, wind, tide and UV for the headland, refreshed through the day.",
+  },
+  {
+    label: "Noosa National Park",
+    href: "/noosa-national-park",
+    note: "The coastal walk, the inland tracks, and the alerts worth checking first.",
+  },
+  {
+    label: "Things to do",
+    href: "/things-to-do",
+    note: "Hastings Street, the river, the villages and the beaches.",
+  },
+  {
+    label: "Where to stay",
+    href: "/stay",
+    note: "Nine ways to sleep here, and the questions to ask before you pay.",
+  },
+  {
+    label: "Destinations",
+    href: "/destinations",
+    note: "Ten places in one shire, coast to hinterland.",
+  },
+  {
+    label: "What's on",
+    href: "/whats-on",
+    note: "Events, markets and school-holiday weeks, and who holds the real dates.",
+  },
+  {
+    label: "Fishing",
+    href: "/fishing-reports",
+    note: "The rules, the tides and the places worth a cast.",
+  },
+  {
+    label: "Boats & watercraft",
+    href: "/boats-and-watercraft",
+    note: "Ramps, hire and what the bar is doing.",
+  },
+  {
+    label: "Travel & transport",
+    href: "/travel-and-transport",
+    note: "The drive, the airport, the ferry and the local buses.",
+  },
+  {
+    label: "Webcams",
+    href: "/webcams",
+    note: "Public coastal cameras, linked to the people who run them.",
+  },
+];
 
 export default async function HomePage() {
   const live = await fetchLiveBundle();
-
-  const hero = CATEGORY_PHOTOS["surf-and-weather"].hero;
-  const countryBand = DESTINATION_BANDS.find((band) => band.id === "destinations-country");
-  const countryDestinations = DESTINATIONS.filter((destination) =>
-    countryBand ? (countryBand.ids as readonly string[]).includes(destination.id) : false,
-  );
-  const featurePhoto = DESTINATION_PHOTO_RAIL[2];
-  const stripPhotos = DESTINATION_PHOTO_RAIL.filter((entry) => entry !== featurePhoto);
+  const hero = PHOTOS.sunset;
 
   return (
     <div className="v3-root">
-      {/* ── 1. Hero ──────────────────────────────────────────────────── */}
+      {/* ── Hero ──────────────────────────────────────────────────── */}
       <Hero
         image={{ src: hero.url, alt: hero.caption }}
         priority
-        eyebrow={SITE.region + " · independent editorial"}
-        title="Come for the bay. Stay for the headland."
-        lede="Noosa Heads is small enough to learn in a weekend: a patrolled beach, a national park on the point, a river town behind it, and a hinterland half an hour inland. This is the sourced guide to all of it — what the coast is doing today, where to stay, and what is worth your time."
+        kicker="The last of the light on Main Beach"
+        title="Noosa Heads"
+        lede="A patrolled beach, a national park on the point, and a river town ten minutes behind it. Here is what the water is doing today, and where to start."
         actions={
           <>
             <CTAButton href="/plan" variant="on-dark-solid" size="lg" arrow>
@@ -150,386 +97,259 @@ export default async function HomePage() {
             </CTAButton>
           </>
         }
-        credit={creditLine(hero)}
+        credit={
+          <>
+            {hero.caption} Photo:{" "}
+            <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
+              {hero.author} / Wikimedia Commons
+            </a>{" "}
+            · {hero.licence}
+          </>
+        }
       />
 
-      {/* ── 2. Reserved leaderboard advertising ──────────────────────── */}
-      <div className="v3-ad-band">
+      {/* ── Standfirst ────────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
         <div className="v3-container">
-          <AdSlot slot="home-leaderboard" />
-        </div>
-      </div>
-
-      {/* ── 3. Seasonal / festive callout ────────────────────────────── */}
-      <section className="v3-section v3-section--wash" aria-labelledby="v3-seasonal">
-        <div className="v3-container">
-          <div className="v3-callout v3-callout--split">
-            <div>
-              <Pill variant="sea" dot>
-                Seasonal
-              </Pill>
-              <h2 id="v3-seasonal" className="v3-display-md" style={{ marginTop: "1rem" }}>
-                Planning the festive season, or a school-holiday week?
-              </h2>
-              <p className="v3-body" style={{ marginTop: "1rem" }}>
-                School-holiday dates are set by the Queensland Department of
-                Education, not by the shire — and they are the single biggest
-                driver of how busy Noosa gets. Visit Noosa publishes a
-                festive-season guide and school-holiday guides; the shire’s
-                events calendar is where you confirm anything before you
-                travel.
-              </p>
-              <div className="v3-callout__actions">
-                <CTAButton href="/whats-on" variant="primary" arrow>
-                  See what’s on
-                </CTAButton>
-                <CTAButton
-                  href="https://education.qld.gov.au/about-us/calendar/future-dates"
-                  variant="outline"
-                  ariaLabel="Queensland school term dates (opens in a new tab)"
-                >
-                  Queensland school term dates
-                </CTAButton>
-              </div>
-            </div>
-
-            <ul className="v3-callout__list">
-              <li className="v3-callout__item">
-                <span className="v3-callout__tick" aria-hidden="true">
-                  ✓
-                </span>
-                Check the term dates before you book, not after.
-              </li>
-              <li className="v3-callout__item">
-                <span className="v3-callout__tick" aria-hidden="true">
-                  ✓
-                </span>
-                Confirm events with the organiser, not a listing or a social post.
-              </li>
-              <li className="v3-callout__item">
-                <span className="v3-callout__tick" aria-hidden="true">
-                  ✓
-                </span>
-                Assume the peak weeks book out earlier than you think they do.
-              </li>
-            </ul>
-          </div>
-
-          <p className="v3-sources">
-            Sources:{" "}
-            <a
-              className="v3-link"
-              href="https://www.visitnoosa.com.au/whats-on"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Noosa — What’s on
-            </a>{" "}
-            ·{" "}
-            <a
-              className="v3-link"
-              href="https://www.visitnoosa.com.au/noosa-events-calendar"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Noosa — events calendar
-            </a>{" "}
-            ·{" "}
-            <a
-              className="v3-link"
-              href="https://education.qld.gov.au/about-us/calendar/future-dates"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Queensland Department of Education — future school dates
-            </a>
-          </p>
+          <TextBlock width="normal">
+            <p className="v3-lede">
+              Noosa Heads is small enough to learn in a weekend. The beach runs
+              from the surf club at the bottom of Hastings Street up to the
+              national park gate at the top, the headland track starts where the
+              road ends, and the river is a ten-minute drive — or a ferry ride —
+              behind you. We keep the tide table on the bench and the wind in
+              mind, so this page opens with what the water is doing right now and
+              then points you at the walks, the villages and the places to sleep.
+            </p>
+          </TextBlock>
         </div>
       </section>
 
-      {/* ── 4. Live conditions ───────────────────────────────────────── */}
-      <section className="v3-section" aria-labelledby="v3-conditions">
+      {/* ── Today at Noosa ────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
         <div className="v3-container">
-          <SectionHeading
-            id="v3-conditions"
-            eyebrow="Live conditions"
-            title="What the coast is doing right now"
-            lede="Drawn from the Bureau of Meteorology’s Capricornia–Hervey Bay marine district and Open-Meteo’s marine API. If a feed falls over, the tile says Unavailable rather than guessing."
-            more={{ label: "Full surf & weather report", href: "/surf-and-weather" }}
-          />
-          <div style={{ marginTop: "2rem" }}>
+          <SectionTitle kicker="Right now" title="Today at Noosa" />
+          <div style={{ marginTop: "1.75rem" }}>
             <ConditionsStrip bundle={live} />
           </div>
         </div>
       </section>
 
-      {/* ── 5. Discover the hinterland ───────────────────────────────── */}
-      <section className="v3-section v3-section--wash" aria-labelledby="v3-hinterland">
+      {/* ── One advertising position ──────────────────────────────── */}
+      <div className="v3-ad-band v3-ad-band--plain">
         <div className="v3-container">
-          <SectionHeading
-            id="v3-hinterland"
-            eyebrow="Destinations"
-            title="Discover the hinterland"
-            lede={
-              countryBand
-                ? countryBand.standfirst
-                : "The villages behind the coast, the everglades, and the day trips past the shire boundary."
-            }
-            more={{ label: "All ten destinations", href: "/destinations" }}
-          />
-
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
-            <ImageCard
-              image={{ src: featurePhoto.photo.url, alt: featurePhoto.photo.caption }}
-              title="The country behind the coast"
-              href="/destinations"
-              eyebrow="Inland"
-              blurb={featurePhoto.note}
-              ctaLabel="Explore the destinations"
-              aspect="wide"
-              credit={featurePhoto.photo.author + " / Wikimedia Commons · " + featurePhoto.photo.licence}
-              creditHref={featurePhoto.photo.commonsPage}
-            />
-
-            <RailAside>
-              {countryDestinations.map((destination) => (
-                <DestinationTextCard
-                  key={destination.id}
-                  eyebrow={destination.eyebrow}
-                  name={destination.name}
-                  standfirst={destination.standfirst}
-                  href="/destinations"
-                />
-              ))}
-            </RailAside>
-          </div>
-
-          <div className="v3-grid v3-grid--3" style={{ marginTop: "2rem" }}>
-            {stripPhotos.map((entry) => (
-              <PhotoFigure key={entry.photo.url} photo={entry.photo} note={entry.note} />
-            ))}
-          </div>
-
-          <p className="v3-sources">
-            Sources:{" "}
-            <a
-              className="v3-link"
-              href="https://www.visitnoosa.com.au/destinations"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Noosa — Destinations
-            </a>{" "}
-            ·{" "}
-            <a
-              className="v3-link"
-              href="https://www.visitnoosa.com.au/destinations/noosa-country"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Noosa — Noosa Country
-            </a>{" "}
-            ·{" "}
-            <a
-              className="v3-link"
-              href="https://www.visitnoosa.com.au/noosa-surrounds"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Noosa — Noosa Surrounds
-            </a>
-            . The two country destinations are shown without photographs: we
-            hold no honest image of them, and we would rather leave a card
-            text-only than label a picture of somewhere else.
-          </p>
+          <AdSlot slot="home-leaderboard" />
         </div>
-      </section>
+      </div>
 
-      {/* ── 6. The eight functional areas ────────────────────────────── */}
-      <section className="v3-section" aria-labelledby="v3-areas">
+      {/* ── Lead story ────────────────────────────────────────────── */}
+      <section className="v3-section">
         <div className="v3-container">
-          <SectionHeading
-            id="v3-areas"
-            eyebrow="Eight areas, one guide"
-            title="Pick where you want to start"
-            lede="The shire is small enough to cover properly. We organise the guide around the things people actually do here, not the categories a visitor brochure leads with."
-          />
-          <div className="v3-grid v3-grid--4" style={{ marginTop: "2rem" }}>
-            {CATEGORIES.map((category) => {
-              const photo = photoOf(category.slug);
-              return (
-                <ImageCard
-                  key={category.slug}
-                  image={{ src: photo.url, alt: photo.caption }}
-                  title={category.navLabel}
-                  href={category.href}
-                  eyebrow="Guide"
-                  blurb={category.pitch}
-                  ctaLabel={"Open " + category.navLabel}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 7. Booking + affiliate ───────────────────────────────────── */}
-      <section className="v3-section v3-section--wash" aria-labelledby="v3-stay">
-        <div className="v3-container">
-          <SectionHeading
-            id="v3-stay"
-            eyebrow="Stay"
-            title="Plan the base, then the bed"
-            lede="We hold no inventory and quote no prices. The search below hands your dates to a booking partner, and the partner shows you live availability and the real rate."
-            more={{ label: "Read the stay guide", href: "/stay" }}
-          />
-
-          <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
-            <BookingBar />
-
-            <AffiliateRail source="stay" heading="Where to stay in Noosa" />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 8. Editorial teasers + rail advertising ──────────────────── */}
-      <section className="v3-section" aria-labelledby="v3-editorial">
-        <div className="v3-container">
-          <SectionHeading
-            id="v3-editorial"
-            eyebrow="Editorial"
-            title="Plan, play, explore"
-            lede="The longer reads: where to sleep, what to do between events, and the short introduction to the shire."
-            more={{ label: "Everything to see & do", href: "/see-do" }}
-          />
-
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
-            <div className="v3-grid v3-grid--3">
-              <ArticleCard
-                image={{
-                  src: CATEGORY_PHOTOS["accommodation"].inline[2].url,
-                  alt: CATEGORY_PHOTOS["accommodation"].inline[2].caption,
-                }}
-                eyebrow="Stay"
-                title="Where to sleep"
-                href="/stay"
-                standfirst="A resort on Hastings Street and a farm stay in the hills are both Noosa — and a different trip. Choose the village first, then the bed."
-              />
-              <ArticleCard
-                image={{
-                  src: CATEGORY_PHOTOS["things-to-do"].inline[0].url,
-                  alt: CATEGORY_PHOTOS["things-to-do"].inline[0].caption,
-                }}
-                eyebrow="See & Do"
-                title="What to do between events"
-                href="/see-do"
-                standfirst="The beach, the headland, the river and the hills — in the order that suits the weather you have been given."
-              />
-              <ArticleCard
-                image={{
-                  src: CATEGORY_PHOTOS["noosa-national-park"].hero.url,
-                  alt: CATEGORY_PHOTOS["noosa-national-park"].hero.caption,
-                }}
-                eyebrow="Introduction"
-                title="Hello, Noosa"
-                href="/hello-noosa"
-                standfirst="The short introduction to the shire: what it is, how it is laid out, and how to use this guide."
-              />
+          <SectionTitle kicker="On foot" title="The walk around the point" />
+          <div className="v3-lead" style={{ marginTop: "2rem" }}>
+            <PhotoFrame photo={PHOTOS.laguna} ratio="wide" showCredit />
+            <div className="v3-lead__body">
+              <h3 className="v3-lead__title">
+                <Link href="/noosa-national-park" className="v3-lead__link">
+                  Five kilometres of coast, and you can turn back whenever you like
+                </Link>
+              </h3>
+              <p className="v3-body">
+                The track from the surf club to Alexandria Bay runs about 5.3
+                kilometres one way, past Hell’s Gate and the granite headlands,
+                and it is the reason most people come back. Start early: the car
+                park at the end of Park Road is full by nine in summer, and there
+                are toilets at the surf club end only.
+              </p>
+              <p>
+                <Link href="/noosa-national-park" className="v3-lead__more">
+                  Read the national park guide
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </p>
             </div>
-
-            <RailAside>
-              <div className="v3-ad-rail">
-                <AdSlot slot="home-rail" />
-              </div>
-              <div className="v3-panel">
-                <p className="v3-panel__heading">Before you book</p>
-                <ul className="v3-panel__list">
-                  <li className="v3-panel__item">
-                    <Link href="/plan" className="v3-link">
-                      Getting here and getting around
-                    </Link>
-                  </li>
-                  <li className="v3-panel__item">
-                    <Link href="/whats-on" className="v3-link">
-                      Events, markets and school holidays
-                    </Link>
-                  </li>
-                  <li className="v3-panel__item">
-                    <Link href="/travel-and-transport" className="v3-link">
-                      Road conditions, the airport and the ferry
-                    </Link>
-                  </li>
-                </ul>
-                <p className="v3-panel__note">{AFFILIATE_DISCLOSURE}</p>
-              </div>
-            </RailAside>
           </div>
         </div>
       </section>
 
-      {/* ── 9. Disclosure band ───────────────────────────────────────── */}
-      <section className="v3-section v3-section--ink" aria-labelledby="v3-disclosure">
+      {/* ── Two smaller stories, two different shapes ─────────────── */}
+      <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <div className="v3-rail v3-rail--feature">
-            <div>
-              <SectionHeading
-                id="v3-disclosure"
-                onDark
-                eyebrow="How we make money"
-                title="Editorial first. Disclosure second."
-                lede={AFFILIATE_DISCLOSURE}
-              />
-              <p className="v3-body" style={{ marginTop: "1.25rem", color: "var(--v3-on-dark-muted)" }}>
-                MyNoosaHeads is independent. We don’t run a newsletter, we don’t
-                collect email addresses, and we don’t operate a login. Where a
-                page carries a monetised link we label it before you click, and
-                the full statement sits in the footer of every page.
+            <article className="v3-story">
+              <PhotoFrame photo={PHOTOS.hastings} ratio="photo" showCredit />
+              <h3 className="v3-story__title">
+                <Link href="/things-to-do" className="v3-story__link">
+                  Hastings Street, end to end
+                </Link>
+              </h3>
+              <p className="v3-body-sm">
+                It runs from the surf club to the park gate — four hundred metres
+                of cafés, restaurants and shops, and the only street in town where
+                you can walk to the beach in thongs. Go once slowly and you will
+                end up back for dinner.
               </p>
-              <div className="v3-callout__actions">
-                <CTAButton href="/terms" variant="on-dark-solid">
-                  Read the terms
-                </CTAButton>
-                <CTAButton href="/privacy" variant="on-dark">
-                  Privacy
-                </CTAButton>
-              </div>
-            </div>
+              <p className="v3-story__more" aria-hidden="true">
+                <Link href="/things-to-do" className="v3-story__link">
+                  Things to do
+                </Link>
+              </p>
+            </article>
 
-            <div className="v3-card v3-card--on-dark">
-              <div className="v3-card__body">
-                <p className="v3-eyebrow v3-eyebrow--on-dark">What we don’t do</p>
-                <ul className="v3-callout__list" style={{ marginTop: "0.75rem" }}>
-                  <li className="v3-callout__item" style={{ color: "var(--v3-on-dark-muted)" }}>
-                    <span className="v3-callout__tick" aria-hidden="true">
-                      ✓
-                    </span>
-                    No newsletter, no email capture
-                  </li>
-                  <li className="v3-callout__item" style={{ color: "var(--v3-on-dark-muted)" }}>
-                    <span className="v3-callout__tick" aria-hidden="true">
-                      ✓
-                    </span>
-                    No AI-generated photography
-                  </li>
-                  <li className="v3-callout__item" style={{ color: "var(--v3-on-dark-muted)" }}>
-                    <span className="v3-callout__tick" aria-hidden="true">
-                      ✓
-                    </span>
-                    No fabricated reviews, prices or stats
-                  </li>
-                  <li className="v3-callout__item" style={{ color: "var(--v3-on-dark-muted)" }}>
-                    <span className="v3-callout__tick" aria-hidden="true">
-                      ✓
-                    </span>
-                    No pop-ups, no login walls
-                  </li>
-                </ul>
-              </div>
+            <div className="v3-rail__aside">
+              <article className="v3-story v3-story--side">
+                <h3 className="v3-story__title">
+                  <Link href="/destinations" className="v3-story__link">
+                    The river, for when the surf is blown out
+                  </Link>
+                </h3>
+                <p className="v3-body-sm">
+                  Gympie Terrace at Noosaville, the ferry across from Tewantin,
+                  and a flat cycle path along the water. When the south-easterly
+                  is up, the river is where the day goes.
+                </p>
+                <p className="v3-story__more" aria-hidden="true">
+                  <Link href="/destinations" className="v3-story__link">
+                    The river towns
+                  </Link>
+                </p>
+              </article>
+
+              <article className="v3-story v3-story--side">
+                <h3 className="v3-story__title">
+                  <Link href="/fishing-reports" className="v3-story__link">
+                    A light spin at first light
+                  </Link>
+                </h3>
+                <p className="v3-body-sm">
+                  Flathead and bream on the sand flats, whiting on the grass beds,
+                  tailor in the gutters on a run-out tide. The rules are the part
+                  worth reading before you cast.
+                </p>
+                <p className="v3-story__more" aria-hidden="true">
+                  <Link href="/fishing-reports" className="v3-story__link">
+                    Fishing reports
+                  </Link>
+                </p>
+              </article>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── Partner picks ─────────────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Partner picks"
+            title="Where to stay"
+            intro={
+              <p>
+                We hold no beds and quote no prices. These are the listings we
+                send people to; each one opens someone else’s page, where you can
+                see the real rate and what is actually left.
+              </p>
+            }
+          />
+          <div style={{ marginTop: "2rem" }}>
+            <AffiliateRail category="stay" heading="A few places to start" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Out on the water, and up into the hills ───────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle kicker="Off the beach" title="Out on the water" />
+          <div className="v3-lead" style={{ marginTop: "2rem" }}>
+            <div className="v3-lead__body">
+              <h3 className="v3-lead__title">
+                <Link href="/boats-and-watercraft" className="v3-lead__link">
+                  The river is the calmer half of Noosa
+                </Link>
+              </h3>
+              <p className="v3-body">
+                Houseboats leave from Tewantin, kayaks and paddleboards hire out
+                of Noosaville, and the bar is a forecast-driven decision rather
+                than a routine one. If you have never crossed it, go with someone
+                who has.
+              </p>
+              <p>
+                <Link href="/boats-and-watercraft" className="v3-lead__more">
+                  Boats, ramps and the bar
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </p>
+            </div>
+            <PhotoFrame photo={PHOTOS.riverBoats} ratio="photo" showCredit />
+          </div>
+
+          <div style={{ marginTop: "clamp(2.5rem, 5vw, 4rem)" }}>
+            <SectionTitle kicker="Half an hour inland" title="The hinterland run" />
+            <div className="v3-strip" style={{ marginTop: "1.75rem" }}>
+              {[PHOTOS.tinbeerwah, PHOTOS.cooroy, PHOTOS.tewantinMain].map((photo) => (
+                <div className="v3-strip__item" key={photo.url}>
+                  <Image
+                    src={photo.url}
+                    alt={photo.caption}
+                    fill
+                    sizes="(min-width: 900px) 30vw, 92vw"
+                  />
+                </div>
+              ))}
+              <p className="v3-strip__note">
+                Mount Tinbeerwah, the Cooroy Hotel and the main street at Tewantin.
+                Photographs: {PHOTOS.tinbeerwah.author} ({PHOTOS.tinbeerwah.licence}),{" "}
+                {PHOTOS.cooroy.author} ({PHOTOS.cooroy.licence}) and{" "}
+                {PHOTOS.tewantinMain.author} ({PHOTOS.tewantinMain.licence}) /
+                Wikimedia Commons.
+              </p>
+            </div>
+            <TextBlock width="normal">
+              <p style={{ marginTop: "1.5rem" }}>
+                When the coast is under a southerly, the hills behind it are
+                cooler and quieter. Pomona, Cooran and Kin Kin each have a pub, a
+                café or two and a main street you can cross without looking. The
+                climb up Mount Cooroora is the one to ask about before you drive.
+              </p>
+            </TextBlock>
+            <p style={{ marginTop: "1.25rem" }}>
+              <Link href="/destinations" className="v3-lead__more">
+                Every destination
+                <span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── From the editors ──────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <LocalNote by="From the editors">
+            We would rather leave a gap than guess. Where we don’t know the price,
+            the hour or the name, we point you at the people who do — and if a
+            feed falls over, the table says so instead of inventing a number.
+          </LocalNote>
+        </div>
+      </section>
+
+      {/* ── More from Noosa ───────────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="Keep reading" title="More from Noosa" />
+          <ul className="v3-index" style={{ marginTop: "2rem" }}>
+            {MORE.map((item) => (
+              <li className="v3-index__item" key={item.href}>
+                <Link href={item.href} className="v3-index__link">
+                  {item.label}
+                </Link>
+                <p className="v3-index__note">{item.note}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
   );
 }
-

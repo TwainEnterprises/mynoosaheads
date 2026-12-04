@@ -1,31 +1,32 @@
 /**
- * MSN-3200 v3 — <Hero />.
+ * <Hero /> — a full-bleed photograph, a line of handwriting, a capitals
+ * title and at most two buttons. The hero owns the page's single <h1>.
  *
- * Full-bleed photography, a short warm headline, two calls to action and
- * a credit line. The hero owns the page's single <h1>.
- *
- * variant="full"  — the homepage hero (~70vh)
- * variant="short" — a category or hub hero
- * variant="plain" — no photograph; a wash with the same type scale
+ * variant="full"   the front page
+ * variant="short"  a section or hub page
+ * variant="plain"  no photograph: the same type on white
  */
 
 import type { ReactNode } from "react";
 import Image from "next/image";
 
-import { cx } from "./Pill";
+import { cx } from "./cx";
 
 export type HeroVariant = "full" | "short" | "plain";
 
 export type HeroProps = {
   title: ReactNode;
   image?: { src: string; alt: string };
+  /** Handwritten line above the title. */
+  kicker?: string;
+  /** Small capitals label. Use sparingly. */
   eyebrow?: string;
   lede?: ReactNode;
   actions?: ReactNode;
-  /** Photo credit line — required whenever a photograph is shown. */
+  /** Photo credit — required whenever a photograph is shown. */
   credit?: ReactNode;
   variant?: HeroVariant;
-  /** Above-the-fold image: loads eagerly with fetchpriority. */
+  /** Above-the-fold image: loads eagerly. */
   priority?: boolean;
   className?: string;
 };
@@ -33,6 +34,7 @@ export type HeroProps = {
 export function Hero({
   title,
   image,
+  kicker,
   eyebrow,
   lede,
   actions,
@@ -62,11 +64,12 @@ export function Hero({
             sizes="100vw"
             className="v3-hero__image"
           />
-          <div className="v3-hero__scrim" aria-hidden="true" />
         </div>
       ) : null}
+      {image && !plain ? <div className="v3-hero__scrim" aria-hidden="true" /> : null}
 
       <div className="v3-hero__inner">
+        {kicker ? <p className="v3-hero__kicker">{kicker}</p> : null}
         {eyebrow ? (
           <p className={cx("v3-eyebrow", !plain && "v3-eyebrow--on-dark")}>{eyebrow}</p>
         ) : null}
@@ -78,4 +81,3 @@ export function Hero({
     </section>
   );
 }
-

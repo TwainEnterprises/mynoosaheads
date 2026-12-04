@@ -1,235 +1,178 @@
-// src/app/hello-noosa/page.tsx — the MDX route, rebuilt in the v2 design
-// system (MSN-3101).
-//
-// Demonstrates the full MDX pipeline:
-//   1. content/posts/hello-noosa.mdx is the canonical MDX file
-//   2. lib/posts.ts loads it, parses frontmatter (gray-matter), computes
-//      reading time (reading-time)
-//   3. next-mdx-remote/rsc renders the MDX body server-side with our
-//      custom mdxComponents map
-//
-// MSN-3101 changes:
-//   * The page body now renders in the v2 design system (v2-root, v2 bands,
-//     v2 prose) instead of the v1 Tailwind shell.
-//   * DOUBLE h1 FIXED. The page header renders the post title as the
-//     document's single <h1>, and the MDX body opens with the same title as
-//     an <h1>. The MDX heading is demoted to an <h2> for this route only —
-//     the shared mdxComponents map is untouched, so any future post that
-//     relies on its own h1 is unaffected.
-//   * REWORK (Victor B2): the h1 count was right but the title still printed
-//     TWICE (the h1, and an h2 with the identical string 40px below it).
-//     The duplicated opening heading is now stripped from the rendered MDX
-//     body, so the title appears exactly ONCE on the page.
-//   * The route now publishes its own canonical (/hello-noosa) instead of
-//     inheriting the site-wide "/".
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import type { MDXComponents } from "mdx/types";
-import { getPostBySlug } from "@/lib/posts";
-import { SPRINT } from "@/data/site";
-import { mdxComponents } from "@/components/mdxComponents";
-import "../../components/ui/v2/v2.css";
 
-export const dynamic = "force-static";
+import { PHOTOS } from "@/data/photo-library";
+import {
+  Breadcrumbs,
+  Hero,
+  LocalNote,
+  PhotoFrame,
+  SectionTitle,
+  TextBlock,
+} from "@/components/ui/v3";
 
-export function generateMetadata() {
-  const post = getPostBySlug("hello-noosa");
-  if (!post) return { title: "Not found" };
-  return {
-    title: post.frontmatter.title,
-    description: post.frontmatter.description,
-    alternates: { canonical: "/hello-noosa" },
-  };
-}
-
-/**
- * The page's own component map: the shared v1 map, re-pointed at the v2
- * type styles, and with h1 demoted to h2 so the document keeps exactly one
- * h1 even if a future post body opens with its own heading.
- */
-const MDX_COMPONENTS_V2: MDXComponents = {
-  ...mdxComponents,
-  h1: (props) => <h2 className="v2-h2-sm" {...props} />,
-  h2: (props) => (
-    <h2
-      className="v2-h2-sm"
-      style={{ marginTop: "2.25rem", marginBottom: "0.85rem" }}
-      {...props}
-    />
-  ),
-  h3: (props) => (
-    <h3
-      className="v2-h3"
-      style={{ marginTop: "1.75rem", marginBottom: "0.75rem" }}
-      {...props}
-    />
-  ),
-  p: (props) => <p {...props} />,
-  ul: (props) => <ul {...props} />,
-  ol: (props) => <ol {...props} />,
-  li: (props) => <li {...props} />,
-  blockquote: (props) => (
-    <blockquote
-      style={{
-        margin: "0 0 1.15rem",
-        paddingLeft: "1.15rem",
-        borderLeft: "3px solid var(--v2-gold-500)",
-        fontStyle: "italic",
-        color: "var(--v2-ink-700)",
-      }}
-      {...props}
-    />
-  ),
-  code: (props) => (
-    <code
-      className="v2-code"
-      style={{ margin: "0 0.15rem" }}
-      {...props}
-    />
-  ),
-  pre: (props) => (
-    <pre
-      className="v2-code"
-      style={{
-        display: "block",
-        overflowX: "auto",
-        padding: "1rem",
-        marginBottom: "1.15rem",
-      }}
-      {...props}
-    />
-  ),
-  hr: (props) => (
-    <hr
-      style={{
-        border: "none",
-        borderTop: "1px solid var(--v2-platinum)",
-        margin: "2rem 0",
-      }}
-      {...props}
-    />
-  ),
+export const metadata: Metadata = {
+  title: "Hello, Noosa",
+  description:
+    "The short introduction to the shire: what it is, how it is laid out, when to come, and how to use this guide.",
+  alternates: { canonical: "/hello-noosa" },
+  openGraph: {
+    title: "Hello, Noosa · My Noosa Heads",
+    description: "What the shire is, and how it is laid out.",
+    url: "/hello-noosa",
+    type: "article",
+  },
 };
 
+const LAYOUT = [
+  {
+    name: "The coast",
+    body: "Noosa Heads is the headland itself: Hastings Street, Main Beach, the surf club and the national park gate. Sunshine Beach, Peregian and Marcus Beach run south along the same sand.",
+  },
+  {
+    name: "The river",
+    body: "Noosaville sits on the south bank with Gympie Terrace along the water; Tewantin is upstream, where the ramps and the houseboats are. The ferry ties the three together.",
+  },
+  {
+    name: "The hills",
+    body: "Pomona, Cooran, Kin Kin and Cooroy are half an hour inland. Cooler, quieter, and the place to go when the coast is under a southerly.",
+  },
+];
+
+const SEASONS = [
+  {
+    name: "Summer",
+    body: "Warm water, long days, school holidays and the busiest weeks of the year. Book early, and expect the car parks to fill by mid-morning.",
+  },
+  {
+    name: "Autumn",
+    body: "The water is still warm and the crowds thin out. The best month for a quiet week, in our view.",
+  },
+  {
+    name: "Winter",
+    body: "Clear mornings, light south-easterlies and the most reliable surf of the year. Whales pass the headland from June.",
+  },
+  {
+    name: "Spring",
+    body: "Warming up, with the whales heading south again and the hinterland green after the rain.",
+  },
+];
+
 export default function HelloNoosaPage() {
-  const post = getPostBySlug("hello-noosa");
-  if (!post) {
-    return (
-      <div className="v2-root">
-        <section className="v2-band v2-band--light">
-          <div className="v2-container">
-            <h1 className="v2-h2">Post not found</h1>
-            <div className="v2-prose" style={{ marginTop: "1.5rem" }}>
-              <p>
-                The hello-noosa MDX file is missing from content/posts/.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  const { frontmatter, readingMinutes } = post;
-  const tags = frontmatter.tags ?? [];
-
-  /*
-   * MSN-3101 REWORK (Victor B2) — the post title was rendered TWICE: once
-   * as this page's <h1>, and again as the opening heading of the MDX body,
-   * which carries the same title. The heading level was already correct (one
-   * h1), but the visible duplication is a defect on a public page.
-   *
-   * Fix: the title is printed ONCE, in the page <h1> below. The duplicated
-   * opening heading is stripped from the MDX source at render time, so the
-   * post body starts at its first paragraph. Nothing is hidden with CSS and
-   * nothing is left as a screen-reader-only copy: the string appears in the
-   * document exactly once.
-   *
-   * The canonical MDX file in content/posts/ is untouched — the title line
-   * stays in the source, and the page still has exactly one h1.
-   */
-  const bodyWithoutDuplicateTitle = post.body.replace(/^\s*#\s+[^\n]*\n+/, "");
+  const hero = PHOTOS.sunset;
 
   return (
-    <div className="v2-root">
-      <section className="v2-band v2-band--light" aria-labelledby="post-title">
-        <div className="v2-container">
-          <Link
-            href="/"
-            className="v2-eyebrow-pill"
-            style={{ textDecoration: "none" }}
-          >
-            <span aria-hidden="true">←</span> Back to home
-          </Link>
+    <div className="v3-root">
+      <Hero
+        variant="short"
+        image={{ src: hero.url, alt: hero.caption }}
+        priority
+        kicker="The short introduction"
+        title="Hello, Noosa"
+        lede="A bay, a headland, a river and a set of hills behind them. Once you know which of those you are looking at, the rest of the shire makes sense."
+        credit={
+          <>
+            {hero.caption} Photo:{" "}
+            <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
+              {hero.author} / Wikimedia Commons
+            </a>{" "}
+            · {hero.licence}
+          </>
+        }
+      />
 
-          <header style={{ marginTop: "1.75rem", marginBottom: "2.25rem" }}>
-            <p className="v2-eyebrow v2-eyebrow--gold">
-              {SPRINT.id} · {SPRINT.title}
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Hello, Noosa" }]} />
+
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <TextBlock width="narrow">
+            <p className="v3-lede">
+              Noosa is not one town. It is a string of villages around a river
+              mouth, with a national park on the point and farmland behind. People
+              who arrive expecting a resort strip are usually surprised by how
+              quickly they are walking through bush or standing on a quiet river
+              bank.
             </p>
-            <h1 id="post-title" className="v2-h2" style={{ marginTop: "0.75rem" }}>
-              {frontmatter.title}
-            </h1>
-            {frontmatter.description ? (
-              <p className="v2-lead" style={{ marginTop: "1rem" }}>
-                {frontmatter.description}
-              </p>
-            ) : null}
-            <div
-              style={{
-                marginTop: "1.25rem",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: "0.75rem 1.25rem",
-                fontFamily: "var(--font-body)",
-                fontSize: "0.8125rem",
-                color: "var(--v2-ink-500)",
-              }}
-            >
-              {frontmatter.date ? <span>{frontmatter.date}</span> : null}
-              {frontmatter.date ? <span aria-hidden="true">·</span> : null}
-              <span>{readingMinutes} min read</span>
-              {tags.length > 0 ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                    {tags.map((tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          borderRadius: "999px",
-                          backgroundColor: "var(--v2-platinum)",
-                          padding: "0.15rem 0.6rem",
-                          fontSize: "0.625rem",
-                          textTransform: "uppercase",
-                          letterSpacing: "0.12em",
-                          fontWeight: 600,
-                          color: "var(--v2-ink-700)",
-                        }}
-                      >
-                        {tag}
-                      </span>
-                    ))}
+          </TextBlock>
+        </div>
+      </section>
+
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="How it is laid out" title="Three parts of one shire" />
+          <div className="v3-lead" style={{ marginTop: "2rem" }}>
+            <ol className="v3-numbered">
+              {LAYOUT.map((item, index) => (
+                <li className="v3-numbered__item" key={item.name}>
+                  <span className="v3-numbered__num" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </>
-              ) : null}
+                  <div>
+                    <h3 className="v3-numbered__title">{item.name}</h3>
+                    <p className="v3-numbered__body">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <PhotoFrame photo={PHOTOS.riverTown} ratio="photo" showCredit />
+          </div>
+        </div>
+      </section>
+
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle kicker="When to come" title="The shape of the year" />
+          <div className="v3-strip v3-strip--even" style={{ marginTop: "2rem" }}>
+            {SEASONS.map((season) => (
+              <article key={season.name} className="v3-story v3-story--side">
+                <h3 className="v3-story__title">{season.name}</h3>
+                <p className="v3-body-sm">{season.body}</p>
+              </article>
+            ))}
+          </div>
+          <TextBlock width="normal">
+            <p style={{ marginTop: "2rem" }}>
+              School-holiday dates are set by the Queensland Department of
+              Education, and they are the single biggest driver of how busy the
+              coast gets. Check them before you book rather than after. The shire
+              events calendar is where you confirm anything you have read about.
+            </p>
+          </TextBlock>
+        </div>
+      </section>
+
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="How to use this guide" title="Start with the water" />
+          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
+            <TextBlock width="normal">
+              <p>
+                Open the surf and weather page first. The wind decides whether the
+                day belongs to the points, the open beach or the river, and
+                everything else follows from that. From there, the national park
+                page is the walk, the destinations page is the map, and the stay
+                guide is the base.
+              </p>
+              <p>
+                We keep the numbers and the rules separate from the writing. Where
+                a figure could change — a tide, a closure, a fare — we link the
+                authority that publishes it instead of copying it down and letting
+                it go stale.
+              </p>
+              <p style={{ marginTop: "1.25rem" }}>
+                <Link href="/surf-and-weather" className="v3-lead__more">
+                  Today’s surf &amp; weather
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </p>
+            </TextBlock>
+            <div className="v3-rail__aside">
+              <LocalNote by="From the editors">
+                You can do the headland, the beach and a long lunch in one day.
+                Most people try to fit in too much and remember the traffic.
+              </LocalNote>
+              <PhotoFrame photo={PHOTOS.hastingsLights} ratio="photo" showCredit />
             </div>
-          </header>
-
-          <hr
-            style={{
-              border: "none",
-              borderTop: "1px solid var(--v2-platinum)",
-              margin: "0 0 2rem",
-            }}
-          />
-
-          <div className="v2-prose">
-            <MDXRemote
-              source={bodyWithoutDuplicateTitle}
-              components={MDX_COMPONENTS_V2}
-            />
           </div>
         </div>
       </section>

@@ -1,7 +1,5 @@
 /**
- * MSN-3200 — ad-network loader helpers (v3 rework).
- *
- * OWNER: dexter (monetisation lane).
+ * Advertising loader helpers.
  *
  * ── ENVIRONMENT VARIABLES ──────────────────────────────────────────────────
  * Both are optional. With neither set, the site loads NO advertising script,
@@ -26,7 +24,7 @@
  *
  * Set them in .env.local for development and in the Vercel project
  * environment for preview/production. They are NEXT_PUBLIC_* so they are
- * inlined at build time — changing them requires a redeploy.
+ * fixed when the site is published — changing them requires a redeploy.
  *
  * ── WHY NOTHING HERE TOUCHES window DURING RENDER ─────────────────────────
  * Every helper is safe to call during server rendering. Browser-only work
@@ -54,7 +52,7 @@ let cachedSlotIds: Partial<Record<AdSlotName, string>> | null = null;
 /**
  * The validated AdSense publisher id, or "" when advertising is off.
  * Reads process.env.NEXT_PUBLIC_* with a static member access so Next.js can
- * inline the value at build time.
+ * inline the value when the site is published.
  */
 export function getAdClientId(): string {
   if (cachedClientId !== null) return cachedClientId;

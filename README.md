@@ -189,28 +189,38 @@ https://docs.google.com/document/d/1uhgrrsZjayHMPiJGB7_NHsq3N__SV-lD/edit
 # Sprint 1.3 — content migration shipped 2026-08-27
 # Sprint 1.1 — auto-deploy verified 2026-08-27T11:06:39Z
 
-## MSN-3200 — v3 rework: visitnoosa-style + monetisation (in progress)
+## MSN-3200 — the guide, rebuilt (design + revenue)
 
-Branch: `feat/MSN-3200-visitnoosa-rework` (base `9d8d9e9`).
+Branch: `feat/MSN-3200-visitnoosa-rework`.
 
-The site is being reworked to the look, feel and feature set of
-[visitnoosa.com.au](https://www.visitnoosa.com.au/): full-bleed photographic
-hero, grouped mega-menu navigation, card/rail editorial layout, and new
-information-architecture hubs (`/stay`, `/see-do`, `/destinations`,
-`/whats-on`, `/plan`).
+The site was rebuilt to look like a local guide rather than a template: white
+ground, a script accent, letterspaced headings, breadcrumb bars, real
+photography, and deliberately varied page shapes instead of one repeated card
+grid. See [visitnoosa.com.au/destinations/noosa-heads](https://www.visitnoosa.com.au/destinations/noosa-heads)
+for the reference look.
 
-A commercial layer is being added alongside it:
+- **Photographs** — `src/data/photo-library.ts` holds 24 verified Wikimedia
+  Commons photographs of Noosa, Hastings Street, Peregian, Sunshine Beach,
+  Tewantin, the river, the national park and the hinterland, each with its
+  author and licence. Every one was fetched and checked; no page renders an
+  empty image box.
+- **Design system** — `src/app/v3-chrome.css` plus the primitives in
+  `src/components/ui/v3` (hero, section title, breadcrumbs, photo frame,
+  margin note, text block, conditions table).
+- **Content** — the hubs `/stay`, `/see-do`, `/destinations`, `/whats-on`
+  and `/plan`, written as a local guide would write them, with sources
+  named and no invented prices, ratings or opening hours.
 
-- **Display advertising** — reserved, CLS-free ad slots (leaderboard,
-  in-article, rails, footer band). Ads are **off** unless
-  `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is set, so the default build ships no
-  tracker and the privacy page stays truthful.
-- **Affiliate partnerships** — accommodation/lettings and activities, via
+### Making money from it
+
+- **Display advertising** — reserved, CLS-free ad slots. Ads stay **off**
+  unless `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is set, so the default build ships
+  no tracker and the privacy page stays true.
+- **Affiliate partnerships** — accommodation and activities, via
   `src/components/monetisation` (`AffiliateRail`, `BookingBar`,
-  `SponsoredCard`) with a visible ACCC-style disclosure on every surface
-  and `rel="sponsored nofollow noopener"` on outbound links.
-- Partner records are **placeholders** until Tim signs real agreements. No
-  invented prices, ratings or availability appear anywhere.
+  `SponsoredCard`), with a visible ACCC-style disclosure and
+  `rel="sponsored nofollow noopener"` on outbound links. Partner records are
+  placeholders until real agreements are signed.
 
-Operations, env vars, ad-network slot mapping and the partner-signing
-procedure: [docs/MONETISATION.md](./docs/MONETISATION.md).
+Operations, env vars, ad-slot mapping and the partner-signing procedure:
+[docs/MONETISATION.md](./docs/MONETISATION.md).

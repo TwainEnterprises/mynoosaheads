@@ -1,29 +1,18 @@
 /**
- * MSN-3200 v3 — mega-menu navigation model.
+ * The navigation model. SiteHeader.tsx and the section finder are the only
+ * consumers.
  *
- * OWNER: albert (design-system + chrome lane). SiteHeader.tsx and the
- * quick-find dialog are the only consumers.
+ * Five top-level groups — Destinations, Stay, See & Do, Plan, What's On —
+ * each opening a panel of grouped columns plus one short feature. Every
+ * column link points at a route that exists in src/app.
  *
- * SHAPE
- * -----
- * Five top-level groups, mirroring the Visit Noosa information
- * architecture (Destinations / Stay / See & Do / Plan / What's On), each
- * opening a panel of grouped columns plus one feature card. Every column
- * link points at a route that exists in src/app — the eight functional
- * areas, the editorial/legal pages, and the five v3 hubs
- * (/stay, /see-do, /destinations, /whats-on, /plan) that the content lane
- * is adding in this same branch.
- *
- * No link in this file points at a page that does not exist. If you add
- * one, run the route check in the lane report before shipping.
- *
- * AU English. Descriptions are plain sentences, not marketing copy.
+ * Australian English. Descriptions are plain sentences, not marketing copy.
  */
 
 export type NavLink = {
   label: string;
   href: string;
-  /** One short line under the label in the mega panel. */
+  /** One short line under the label in the panel. */
   description?: string;
   /** Outbound link — rendered with target/rel and an "opens in a new tab" name. */
   external?: boolean;
@@ -55,7 +44,7 @@ export type NavGroup = {
 };
 
 /* ---------------------------------------------------------------------- */
-/* Mega menu                                                              */
+/* The menu                                                               */
 /* -------------------------------------------------------------------- */
 
 export const MEGA_MENU: NavGroup[] = [
@@ -63,7 +52,8 @@ export const MEGA_MENU: NavGroup[] = [
     id: "destinations",
     label: "Destinations",
     href: "/destinations",
-    summary: "The headland, the river towns and the hinterland — where each place is and what it suits.",
+    summary:
+      "The headland, the river towns and the hills behind them — where each place is and who it suits.",
     columns: [
       {
         heading: "On the coast",
@@ -76,12 +66,12 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Noosa National Park",
             href: "/noosa-national-park",
-            description: "Tracks, wildlife and QPWS alerts before you walk.",
+            description: "The coastal walk, the inland tracks and current alerts.",
           },
           {
             label: "Webcams",
             href: "/webcams",
-            description: "Council and surf-life-saving cameras around the shire.",
+            description: "Public cameras around the shire, linked to their operators.",
           },
         ],
       },
@@ -91,7 +81,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Boats & watercraft",
             href: "/boats-and-watercraft",
-            description: "Hire, ramps and the bar-crossing bulletin.",
+            description: "Ramps, hire and the bar-crossing bulletin.",
           },
           {
             label: "Fishing reports",
@@ -101,7 +91,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Travel & transport",
             href: "/travel-and-transport",
-            description: "Bruce Highway, Sunshine Coast Airport and the ferry.",
+            description: "The Bruce Highway, the airport and the ferry.",
           },
         ],
       },
@@ -111,7 +101,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Surf & weather",
             href: "/surf-and-weather",
-            description: "Live swell, wind, tide and UV for the headland.",
+            description: "Swell, wind, tide and UV for the headland.",
           },
           {
             label: "Plan your trip",
@@ -133,7 +123,8 @@ export const MEGA_MENU: NavGroup[] = [
     id: "stay",
     label: "Stay",
     href: "/stay",
-    summary: "Where to sleep, what to ask before you book, and what each base costs you in travel.",
+    summary:
+      "Where to sleep, what to ask before you book, and what each base costs you in driving.",
     columns: [
       {
         heading: "Where to sleep",
@@ -146,7 +137,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "The stay guide",
             href: "/stay",
-            description: "Eight ways to sleep here, and the questions worth asking.",
+            description: "Nine ways to sleep here, and the questions worth asking.",
           },
         ],
       },
@@ -156,7 +147,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Plan your trip",
             href: "/plan",
-            description: "Getting here, getting around and the practical FAQs.",
+            description: "Getting here, getting around and the practical questions.",
           },
           {
             label: "Travel & transport",
@@ -184,7 +175,7 @@ export const MEGA_MENU: NavGroup[] = [
     feature: {
       eyebrow: "Stay",
       title: "Pick the base, then the bed",
-      body: "A resort on Hastings Street and a farm stay in the hills are both Noosa — and a different trip. Choose the village first.",
+      body: "A resort on Hastings Street and a farm stay in the hills are both Noosa, and they are different trips. Choose the village first.",
       href: "/stay",
       cta: "Read the stay guide",
     },
@@ -206,12 +197,12 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Boats & watercraft",
             href: "/boats-and-watercraft",
-            description: "Hire options, public ramps and bar crossings.",
+            description: "Hire, public ramps and bar crossings.",
           },
           {
             label: "Fishing reports",
             href: "/fishing-reports",
-            description: "Where the fish are and what the rules say.",
+            description: "Where to cast and what the rules say.",
           },
         ],
       },
@@ -306,7 +297,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Contact",
             href: "/contact",
-            description: "Report an error or a broken link.",
+            description: "Tell us about an error or a broken link.",
           },
           {
             label: "Hello, Noosa",
@@ -328,7 +319,8 @@ export const MEGA_MENU: NavGroup[] = [
     id: "whats-on",
     label: "What's On",
     href: "/whats-on",
-    summary: "Events, markets and school holidays — the pattern of the year, and the link that has the real dates.",
+    summary:
+      "Events, markets and school holidays — the pattern of the year, and the link that has the real dates.",
     columns: [
       {
         heading: "The calendar",
@@ -351,7 +343,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "Surf & weather",
             href: "/surf-and-weather",
-            description: "Live swell, wind, tide and UV.",
+            description: "Swell, wind, tide and UV.",
           },
           {
             label: "Webcams",
@@ -361,7 +353,7 @@ export const MEGA_MENU: NavGroup[] = [
         ],
       },
       {
-        heading: "Editorial",
+        heading: "Reading",
         links: [
           {
             label: "Hello, Noosa",
@@ -371,7 +363,7 @@ export const MEGA_MENU: NavGroup[] = [
           {
             label: "About",
             href: "/about",
-            description: "How this guide is made and paid for.",
+            description: "Who writes this guide and how it is paid for.",
           },
         ],
       },
@@ -387,14 +379,12 @@ export const MEGA_MENU: NavGroup[] = [
 ];
 
 /* ---------------------------------------------------------------------- */
-/* Utility bar (the strip above the wordmark row)                          */
+/* Utility links (shown in the mobile drawer)                              */
 /* -------------------------------------------------------------------- */
 
 /**
- * The utility strip is deliberately short: two live-conditions links, one
- * alerts link, and the plan CTA. There is no phone number — this site
- * publishes no telephone line, and inventing one would be a fabricated
- * fact. The contact address is the real one from src/data/site.ts.
+ * Three links for the drawer, where there is room for them. There is no
+ * phone number: this site publishes no telephone line.
  */
 export const UTILITY_BAR = {
   links: [
@@ -405,20 +395,19 @@ export const UTILITY_BAR = {
   cta: { label: "Plan your trip", href: "/plan" },
 } as const;
 
-/** The header's primary call to action. Points at a route that exists today. */
+/** The header's one button. */
 export const HEADER_CTA = {
-  label: "Book a stay",
-  href: "/accommodation",
+  label: "Where to stay",
+  href: "/stay",
 } as const;
 
 /* ---------------------------------------------------------------------- */
-/* Quick find — a real, honest search over the site's own navigation       */
+/* Section finder                                                         */
 /* -------------------------------------------------------------------- */
 
 /**
- * The site has no search index, so the search button opens a filter over
- * this list rather than pretending to search page content. It is labelled
- * as a section finder in the dialog, never as full-text search.
+ * The site has no search index, so the finder filters this list rather than
+ * pretending to search page text. The dialog says so.
  */
 const EXTRA_FIND_LINKS: NavLink[] = [
   { label: "Privacy", href: "/privacy", description: "What we collect, and what we do not." },
@@ -451,7 +440,7 @@ export const QUICK_FIND: NavLink[] = (() => {
 })();
 
 /* ---------------------------------------------------------------------- */
-/* Footer "Explore" column (the five hubs, kept next to the sitemap)       */
+/* Footer "Explore" column                                                */
 /* -------------------------------------------------------------------- */
 
 export const FOOTER_EXPLORE: NavLink[] = [
@@ -463,21 +452,21 @@ export const FOOTER_EXPLORE: NavLink[] = [
 ];
 
 /* ---------------------------------------------------------------------- */
-/* Helpers                                                                 */
+/* Helpers                                                                */
 /* -------------------------------------------------------------------- */
 
 /**
  * Active-state test for a nav link. Exact match, or a child of the route.
- * `/` is only active on the homepage itself.
+ * "/" is only active on the homepage itself.
  */
 export function isActivePath(pathname: string | null | undefined, href: string): boolean {
   if (!pathname) return false;
   if (href === "/") return pathname === "/";
   if (pathname === href) return true;
-  return pathname.startsWith(`${href}/`);
+  return pathname.startsWith(href + "/");
 }
 
-/** Every internal href this file ships — used by the lane's route check. */
+/** Every internal href this file ships. */
 export const NAV_INTERNAL_HREFS: string[] = Array.from(
   new Set(
     [
@@ -491,7 +480,9 @@ export const NAV_INTERNAL_HREFS: string[] = Array.from(
       HEADER_CTA.href,
       ...EXTRA_FIND_LINKS.map((link) => link.href),
       ...FOOTER_EXPLORE.map((link) => link.href),
-    ].filter((href) => !href.startsWith("http") && !href.startsWith("#") && !href.startsWith("mailto:")),
+    ].filter(
+      (href) =>
+        !href.startsWith("http") && !href.startsWith("#") && !href.startsWith("mailto:"),
+    ),
   ),
 );
-

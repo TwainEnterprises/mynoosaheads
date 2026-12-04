@@ -1,15 +1,9 @@
 /**
- * Site constants — single source of truth for nav, footers, disclosure,
- * and category content seeds. Sprint 1.3 content migration.
+ * Site constants — the single source of truth for the brand, the footer
+ * and the eight areas the guide is organised around.
  *
- * Architecture: this file owns the static content. The category pages
- * (`src/app/<route>/page.tsx`) import NAV, FOOTER_DISCLOSURE, and
- * CATEGORIES below so a single edit re-flows the whole site. Live data
- * is fetched server-side at build/request time via lib/live-data.ts and
- * never baked into this file.
- *
- * AU English throughout. No fabricated metrics. Every category points at
- * an authoritative external source where applicable.
+ * Live data is fetched server-side from lib/live-data.ts and is never baked
+ * into this file. Australian English throughout, and no invented facts.
  */
 
 export const SITE = {
@@ -18,13 +12,8 @@ export const SITE = {
   tagline: "By the headland, by the bar.",
   domain: "mynoosaheads.com",
   /**
-   * MSN-3101: the canonical host is the live Vercel deployment
-   * mynoosaheads.vercel.app. The old value (noosa-site-v2.vercel.app) was
-   * a DIFFERENT deployment that 301s to mynoosaheads.twainent.workers.dev,
-   * so every canonical, metadataBase, sitemap and robots URL on the site
-   * pointed at the wrong place. The apex domain mynoosaheads.com is a
-   * parked GoDaddy lander and is NOT used here — the apex decision is
-   * reserved for the Chairman.
+   * The canonical host is the live deployment. The apex domain
+   * mynoosaheads.com is a parked lander and is not used here.
    */
   productionUrl: "https://mynoosaheads.vercel.app",
   stagingUrl: "https://mynoosaheads.vercel.app",
@@ -32,41 +21,31 @@ export const SITE = {
   locale: "en-AU",
   region: "Queensland, Australia",
   established: 2026,
-  /** AU Editor/Owner persona — used in editorial bylines. */
   editor: {
-    name: "The MyNoosaHeads editors",
+    name: "The My Noosa Heads editors",
     role: "Coastal editorial team",
     location: "Noosa Heads, Queensland",
   },
 } as const;
 
-export const SPRINT = {
-  id: "Sprint 1.3",
-  title: "Content + base pages",
-  parentMission: "MSN-2957 — mynoosaheads.com Sprint 1 (Foundation)",
-} as const;
-
 /**
- * Primary navigation — order is editorial. Surf & weather first (the
- * highest-frequency page a local opens each morning), then National Park
- * (alerts + tracks), then the consumer categories. No newsletter link,
- * no login, no social. Per chairman directive 2026-08-27.
+ * The eight areas, in the order a person needs them: what the coast is
+ * doing, the park on the point, then the practical questions.
  */
 export const NAV = [
-  { label: "Surf & weather", href: "/surf-and-weather", description: "Live BOM + Open-Meteo tiles, tide, UV." },
-  { label: "National Park", href: "/noosa-national-park", description: "Tracks, wildlife, QPWS alerts." },
-  { label: "Accommodation", href: "/accommodation", description: "Booking, Stayz, Airbnb, Expedia." },
-  { label: "Things to do", href: "/things-to-do", description: "Day-by-day ideas across the shire." },
-  { label: "Fishing", href: "/fishing-reports", description: "Weekly report, tides, solunar." },
-  { label: "Boats", href: "/boats-and-watercraft", description: "Hire, ramps, river bar crossings." },
-  { label: "Travel", href: "/travel-and-transport", description: "Bruce Highway, airport, ferry." },
-  { label: "Webcams", href: "/webcams", description: "Council cams + SLSQ flags." },
+  { label: "Surf & weather", href: "/surf-and-weather", description: "Swell, wind, tide and UV, updated through the day." },
+  { label: "National Park", href: "/noosa-national-park", description: "The coastal walk, the inland tracks and current alerts." },
+  { label: "Accommodation", href: "/accommodation", description: "Which part of town to base yourself in." },
+  { label: "Things to do", href: "/things-to-do", description: "Hastings Street, the river, the villages, the beaches." },
+  { label: "Fishing", href: "/fishing-reports", description: "Tides, the rules and where to cast." },
+  { label: "Boats", href: "/boats-and-watercraft", description: "Ramps, hire and the bar." },
+  { label: "Travel", href: "/travel-and-transport", description: "The drive, the airport, the ferry and the buses." },
+  { label: "Webcams", href: "/webcams", description: "Public feeds worth checking before you leave the house." },
 ] as const;
 
 /**
- * Eight functional-area landing pages — used by the homepage entry grid
- * and by the dynamic /[category] route stub. Each entry owns its hero,
- * short pitch, icon, and source list.
+ * The eight areas as content records: a short pitch for the homepage and
+ * the sources each page leans on.
  */
 export const CATEGORIES = [
   {
@@ -74,9 +53,9 @@ export const CATEGORIES = [
     href: "/surf-and-weather",
     navLabel: "Surf & weather",
     icon: "Wave" as const,
-    pitch: "Today's swell, wind, tide, and UV — from BOM Capricornia–Hervey Bay and Open-Meteo Marine.",
+    pitch: "What the swell, the wind and the tide are doing at the headland right now.",
     longDescription:
-      "The Noosa bar opens on an outgoing tide with a south-east wind under 15 km/h. We pull the marine forecast from the Bureau of Meteorology's Capricornia–Hervey Bay district and Open-Meteo's free marine API, so the tiles on this page update themselves every 30 minutes without a human pushing them.",
+      "The Noosa bar opens on an outgoing tide with a south-east wind under 15 km/h. We pull the marine numbers from the Bureau of Meteorology's Capricornia–Hervey Bay district and Open-Meteo's marine API, so the table on the page updates itself without anyone pushing it by hand.",
     primarySources: [
       { label: "BOM Capricornia–Hervey Bay", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml" },
       { label: "Open-Meteo Marine Weather API", href: "https://open-meteo.com/en/docs/marine-weather-api" },
@@ -88,9 +67,9 @@ export const CATEGORIES = [
     href: "/noosa-national-park",
     navLabel: "Noosa National Park",
     icon: "ParkGate" as const,
-    pitch: "Coastal walk, Tanglewood track, wildlife sightings — QPWS alerts on top.",
+    pitch: "The coastal walk, the quieter inland tracks, and the alerts to check first.",
     longDescription:
-      "Noosa National Park covers about 4,000 hectares between Noosa Heads and Peregian Beach. The park is managed by the Queensland Parks and Wildlife Service. We link directly to QPWS alerts and conditions pages so you can check before you drive.",
+      "Noosa National Park covers about 4,000 hectares between Noosa Heads and Peregian Beach and is managed by the Queensland Parks and Wildlife Service. We link straight to the QPWS alerts and conditions pages so you can check before you drive.",
     primarySources: [
       { label: "QPWS — Noosa National Park", href: "https://parks.qld.gov.au/find-a-park/national-parks/noosa-national-park" },
       { label: "QPWS park alerts", href: "https://parks.qld.gov.au/park-alerts" },
@@ -101,13 +80,13 @@ export const CATEGORIES = [
     href: "/accommodation",
     navLabel: "Accommodation",
     icon: "Compass" as const,
-    pitch: "Hotels, apartments, holiday houses. Booking, Stayz, Airbnb, Expedia.",
+    pitch: "Five places to base yourself, and what each one costs you in driving.",
     longDescription:
-      "We don't take inventory. Each booking option links out to Booking.com, Stayz, Expedia, or Airbnb with our affiliate tag. Per ACCC Schedule 2, every monetised link is labelled before you click; the full disclosure is in the footer.",
+      "We hold no inventory and quote no prices. The search hands your dates to a booking partner, and the partner shows you live availability and the real rate. Every monetised link is labelled before you click; the full statement is in the footer.",
     primarySources: [
-      { label: "Booking.com affiliate disclosure", href: "https://www.booking.com/affiliate-program/v2/index.html" },
-      { label: "Stayz affiliate program", href: "https://www.stayz.com.au/affiliates" },
-      { label: "Airbnb affiliate program", href: "https://news.airbnb.com/en-us/airbnb-affiliate-program/" },
+      { label: "Booking.com affiliate programme", href: "https://www.booking.com/affiliate-program/v2/index.html" },
+      { label: "Stayz affiliate programme", href: "https://www.stayz.com.au/affiliates" },
+      { label: "Airbnb affiliate programme", href: "https://news.airbnb.com/en-us/airbnb-affiliate-program/" },
       { label: "Expedia Partner Solutions", href: "https://www.expediapartnercentral.com/" },
     ],
   },
@@ -116,11 +95,11 @@ export const CATEGORIES = [
     href: "/things-to-do",
     navLabel: "Things to do",
     icon: "Eucalyptus" as const,
-    pitch: "Day-by-day ideas across the shire — coast, river, hinterland.",
+    pitch: "The headland, the river and the villages, in the order the weather allows.",
     longDescription:
-      "Categories are organised around the things locals actually do, not what the visitor brochure leads with. Hastings Street, the Noosa River, the hinterland villages (Pomona, Cooran, Kin Kin), and the surf beaches — each with its own weather and tide cues.",
+      "We organise the guide around what people actually do here: Hastings Street, the Noosa River, the hinterland villages at Pomona, Cooran and Kin Kin, and the surf beaches. Each has its own weather and tide cues.",
     primarySources: [
-      { label: "Tourism Noosa (industry body)", href: "https://www.visitnoosa.com.au/" },
+      { label: "Tourism Noosa", href: "https://www.visitnoosa.com.au/" },
       { label: "Noosa Council — About Noosa", href: "https://www.noosa.qld.gov.au/Community/About-Noosa" },
     ],
   },
@@ -129,9 +108,9 @@ export const CATEGORIES = [
     href: "/fishing-reports",
     navLabel: "Fishing reports",
     icon: "Fish" as const,
-    pitch: "Weekly insight, tide tables, solunar times.",
+    pitch: "The rules, the tides and the places worth a cast.",
     longDescription:
-      "Recreational fishing in Queensland is governed by a possession-limit and size-limit framework. We publish the current Noosa-region rules, point at the QLD Government's recreational fishing page, and link the BOM tide for Tewantin. Live fish-catch data is not free and is deferred to Sprint 2.",
+      "Recreational fishing in Queensland runs on a size-and-possession-limit framework. We publish the current Noosa-region rules, point at the Queensland Government's recreational fishing page, and link the BOM tide for Tewantin.",
     primarySources: [
       { label: "QLD recreational fishing rules", href: "https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing" },
       { label: "BOM Tewantin tide", href: "https://www.bom.gov.au/australia/tides/#!/qld-tewantin" },
@@ -142,9 +121,9 @@ export const CATEGORIES = [
     href: "/boats-and-watercraft",
     navLabel: "Boats & watercraft",
     icon: "Boat" as const,
-    pitch: "Hire options, Noosa River bar, public ramps.",
+    pitch: "Hire, public ramps, and what the bar is doing today.",
     longDescription:
-      "Crossing the Noosa River bar is a forecast-driven decision. We link Marine Safety Queensland's bar-crossing bulletin, Noosa Council's ramp map, and the hire operators that operate from the Noosaville and Tewantin precincts. Hire prices are operator-set; check the live page before booking.",
+      "Crossing the Noosa River bar is a forecast-driven decision. We link Marine Safety Queensland's bar-crossing bulletin, Noosa Council's ramp information, and the hire operators working out of Noosaville and Tewantin. Hire prices are set by the operator; check their page before you book.",
     primarySources: [
       { label: "MSQ bar crossings", href: "https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions" },
       { label: "Noosa Council — Parks and Facilities", href: "https://www.noosa.qld.gov.au/Services-and-Facilities/Parks-and-Facilities" },
@@ -155,9 +134,9 @@ export const CATEGORIES = [
     href: "/travel-and-transport",
     navLabel: "Travel & transport",
     icon: "Compass" as const,
-    pitch: "Bruce Highway conditions, Sunshine Coast Airport, ferry.",
+    pitch: "The Bruce Highway, the airport, the ferry and the local buses.",
     longDescription:
-      "Driving to Noosa means the Bruce Highway (M1) and the Eumundi–Noosa road network. Live road closures come from qldtraffic.qld.gov.au; Sunshine Coast Airport arrivals are pulled from the airport's official feed. The Noosa Ferry connects Noosa Heads to Noosaville along the river.",
+      "Driving to Noosa means the Bruce Highway and the Eumundi–Noosa road network. Live closures come from qldtraffic.qld.gov.au; Sunshine Coast Airport publishes its own arrivals. The Noosa Ferry connects Noosa Heads, Noosaville and Tewantin along the river.",
     primarySources: [
       { label: "QLD Traffic", href: "https://qldtraffic.qld.gov.au/" },
       { label: "Sunshine Coast Airport", href: "https://www.sunshinecoastairport.com.au/" },
@@ -169,28 +148,26 @@ export const CATEGORIES = [
     href: "/webcams",
     navLabel: "Webcams",
     icon: "Camera" as const,
-    pitch: "Council + SLSQ cams. We don't scrape; we link.",
+    pitch: "Public coastal cameras, linked to the people who run them.",
     longDescription:
-      "The Sunshine Coast Council maintains a small set of public coastal webcams; Surf Life Saving Queensland publishes patrol flags and webcam stills. Where a feed is embeddable with attribution, we embed. Where the operator requires a link-out, we link.",
+      "Sunshine Coast Council maintains a small set of public coastal cameras and Surf Life Saving Queensland publishes patrol flags and stills. Where a feed can be embedded with attribution we embed it; where the operator wants a link-out, we link.",
     primarySources: [
-      { label: "Surf Life Saving QLD webcams", href: "https://www.lifesaving.com.au/" },
-      { label: "Beachsafe.org.au", href: "https://beachsafe.org.au/" },
+      { label: "Surf Life Saving QLD", href: "https://www.lifesaving.com.au/" },
+      { label: "Beachsafe", href: "https://beachsafe.org.au/" },
     ],
   },
 ] as const;
 
 /**
- * Footer disclosure — five columns per Albert's design brief. Every
- * monetised link carries an ACCC pill per Competition and Consumer Act
- * 2010 Schedule 2. Every legal link carries the relevant statute pill.
+ * Footer columns. Every monetised link carries a disclosure label, and
+ * every legal link carries the statute it answers to.
  *
- * Per Tim's directive (2026-08-27) there is no newsletter field anywhere
- * on the site.
+ * There is no newsletter field anywhere on the site.
  */
 export const FOOTER_DISCLOSURE = {
   columns: [
     {
-      heading: "Sitemap",
+      heading: "The guide",
       links: [
         { label: "Surf & weather", href: "/surf-and-weather" },
         { label: "National Park", href: "/noosa-national-park" },
@@ -203,23 +180,20 @@ export const FOOTER_DISCLOSURE = {
       ],
     },
     {
-      heading: "Live sources",
+      heading: "Where we look",
       links: [
         { label: "BOM Capricornia–Hervey Bay", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml", external: true },
         { label: "Open-Meteo", href: "https://open-meteo.com/", external: true },
         { label: "QLD Traffic", href: "https://qldtraffic.qld.gov.au/", external: true },
         { label: "Surf Life Saving QLD", href: "https://www.lifesaving.com.au/", external: true },
-        { label: "Beachsafe.org.au", href: "https://beachsafe.org.au/", external: true },
+        { label: "Beachsafe", href: "https://beachsafe.org.au/", external: true },
       ],
     },
     {
-      heading: "Editorial",
+      heading: "About us",
       links: [
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" },
-        // MSN-3101 rework (Victor N7): /hello-noosa is in the sitemap but
-        // had no inbound internal link anywhere on the site. One real
-        // internal link is enough to un-orphan it.
         { label: "Hello, Noosa", href: "/hello-noosa" },
       ],
     },
@@ -232,7 +206,7 @@ export const FOOTER_DISCLOSURE = {
       ],
     },
     {
-      heading: "Local partners",
+      heading: "Local bodies",
       links: [
         { label: "Noosa Council", href: "https://www.noosa.qld.gov.au/", external: true },
         { label: "Tourism Noosa", href: "https://www.visitnoosa.com.au/", external: true },
@@ -242,36 +216,22 @@ export const FOOTER_DISCLOSURE = {
     },
   ],
   /**
-   * MSN-2959 / TSK-2959-FIX-3 — 97-word compliance band (replaces the
-   * deleted /how-we-make-money dedicated route). Rendered in the
-   * Footer on every page. Per Albert's spec §4.6: the new disclosure
-   * is more transparent than the old dedicated page because it shows
-   * on every page, not one route most visitors would never find.
-   *
-   * Carries the in-page anchor id="affiliate-disclosure" so the
-   * Footer's "Affiliate disclosure" link (#affiliate-disclosure)
-   * scrolls here. Statutory pills (Privacy Act 1988, ACCC Sch 2,
-   * Spam Act 2003) sit in the Legal column above.
+   * The longer statement, shown in the footer of every page rather than on
+   * a route most visitors would never find. The block carries
+   * id="affiliate-disclosure" so the Legal column link scrolls here.
    */
   complianceBand:
-    "MyNoosaHeads is independent. We don’t run a newsletter, collect email addresses, or operate a login. Some links on this site are affiliate links — if you book or purchase through them, we may earn a small commission at no extra cost to you. We participate in the Booking.com, Stayz, Expedia, and Airbnb affiliate programmes; affiliate relationships do not influence our editorial copy. Full statement of which programmes and our editorial firewall: see the Affiliate disclosure item in the Legal column below, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
+    "My Noosa Heads is independent. We don’t run a newsletter, collect email addresses, or operate a login. Some links on this site are affiliate links — if you book or buy through them, we may earn a small commission at no extra cost to you. We take part in the Booking.com, Stayz, Expedia and Airbnb affiliate programmes, and those relationships do not change what we write. The full statement sits under the Legal column, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
   region: "AU · en-AU · Queensland, Australia",
   copyrightYear: 2026,
 } as const;
 
 /**
- * Affiliate programme disclosure — the canonical disclosure pill text
- * shown on any monetised link per ACCC Schedule 2 (Australian Consumer
- * Law). See the footer for the full statement.
- *
- * MSN-2959 / TSK-2959-FIX-3: pill text renamed from "Sponsored · ACCC
- * Sch 2" to "Affiliate" per Albert's spec §4.5. The noun "Affiliate"
- * is the more accurate legal term (paid sponsorship ≠ affiliate
- * commission). The programme name and the statute are surfaced via
- * the link element's `title` attribute on the AffiliateBadge.
+ * The short label that sits next to any monetised link, per the Australian
+ * Consumer Law.
  */
 export const ACCC_DISCLOSURE = {
   pill: "Affiliate",
   body:
-    "Some links on this page are affiliate links. If you book or purchase through them, MyNoosaHeads may earn a small commission at no extra cost to you. Affiliate relationships do not influence the editorial content. See the footer for the full statement, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
+    "Some links on this page are affiliate links. If you book or buy through them, My Noosa Heads may earn a small commission at no extra cost to you. Affiliate relationships do not influence the editorial content. See the footer for the full statement, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
 } as const;

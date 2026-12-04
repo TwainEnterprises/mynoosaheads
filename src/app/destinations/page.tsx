@@ -1,357 +1,433 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+
 import { AdSlot, AffiliateRail } from "@/components/monetisation";
-import { AFFILIATE_DISCLOSURE } from "@/data/monetisation";
+import type { LibraryPhoto } from "@/data/photo-library";
+import {
+  Breadcrumbs,
+  LocalNote,
+  PhotoFrame,
+  SectionTitle,
+  TextBlock,
+} from "@/components/ui/v3";
 import {
   DESTINATIONS,
+  DESTINATIONS_BAY_PHOTO,
+  DESTINATIONS_COAST,
+  DESTINATIONS_COAST_NOTE,
+  DESTINATIONS_COUNTRY,
+  DESTINATIONS_COUNTRY_NOTE,
+  DESTINATIONS_COUNTRY_PHOTOS,
+  DESTINATIONS_DUSK_NOTE,
+  DESTINATIONS_DUSK_PHOTO,
   DESTINATIONS_HERO,
-  DESTINATIONS_INTRO,
+  DESTINATIONS_QUOTE,
   DESTINATIONS_RELATED,
+  DESTINATIONS_RIVER,
+  DESTINATIONS_RIVER_NOTE,
   DESTINATIONS_SOURCES,
-  DESTINATION_BANDS,
-  DESTINATION_PHOTO_RAIL,
-  type Destination,
+  DESTINATIONS_STANDFIRST,
+  DESTINATIONS_TOWN_PHOTOS,
 } from "@/data/destinations";
 
-/**
- * /destinations — MSN-3200 v3 destinations hub.
- *
- * Ten places in three bands. Where we hold no honest photograph of a place,
- * the card is text-only rather than borrowing an image of somewhere else —
- * the photo rail at the foot of the page carries the remaining pictures with
- * captions that describe exactly what they show.
- */
-
 export const metadata: Metadata = {
-  title: "Noosa destinations: the villages and districts",
+  title: "Noosa's villages, coast to hinterland",
   description:
-    "Noosa Heads, Hastings Street, Noosa Junction, Noosaville, Peregian Beach, Sunshine Beach, the other beaches, Tewantin, Noosa Country and Noosa Surrounds — what each is and who it suits.",
+    "Ten places in one shire: the headland and Hastings Street, the river towns, the beach villages to the south, and the hinterland half an hour inland.",
   alternates: { canonical: "/destinations" },
   openGraph: {
-    title: "Noosa destinations · MyNoosaHeads",
+    title: "Noosa's villages · My Noosa Heads",
     description:
-      "Ten places in one shire: the headland, the river towns, the beach villages, the hinterland and the day trips beyond.",
+      "Noosa is a string of villages rather than a town. Here is what each one is, and who it suits.",
     url: "/destinations",
     type: "article",
   },
 };
 
-const DESTINATION_BY_ID: Record<string, Destination> = Object.fromEntries(
-  DESTINATIONS.map((destination) => [destination.id, destination])
-);
+/* ---------------------------------------------------------------------- */
+/* Page furniture                                                          */
+/* ---------------------------------------------------------------------- */
 
-const EXTERNAL_LINK_CLASS =
-  "underline decoration-ocean-300 underline-offset-4 transition hover:text-ocean-700 hover:decoration-ocean-600";
-
-function credit(photo: { author: string; licence: string }) {
-  return "Photo: " + photo.author + " / Wikimedia Commons · " + photo.licence;
-}
-
-function DestinationCard({ destination }: { destination: Destination }) {
+function PageHero({
+  photo,
+  kicker,
+  title,
+  lede,
+}: {
+  photo: LibraryPhoto;
+  kicker: string;
+  title: string;
+  lede: string;
+}) {
   return (
-    <article
-      id={destination.id}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-paper-200 bg-paper-50"
-    >
-      {destination.photo ? (
-        <figure>
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-paper-100">
-            <Image
-              src={destination.photo.url}
-              alt={destination.photo.caption}
-              fill
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <figcaption className="px-5 pt-3 text-caption text-ink-600">
-            {destination.photo.caption} · {credit(destination.photo)}
-          </figcaption>
-        </figure>
-      ) : null}
-      <div className="flex flex-1 flex-col p-5 md:p-6">
-        <p className="text-eyebrow uppercase text-ocean-900">{destination.eyebrow}</p>
-        <h3 className="mt-2 font-display text-display-sm text-balance text-ink-900">
-          {destination.name}
-        </h3>
-        <p className="mt-3 text-body-lg text-ink-800">{destination.standfirst}</p>
-        <div className="mt-4 space-y-3 text-body-sm text-ink-700">
-          {destination.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <div className="mt-5 rounded-xl border border-paper-200 bg-paper-100 p-4">
-          <h4 className="font-display text-headline-md text-ink-900">Worth knowing</h4>
-          <ul className="mt-2 space-y-2 text-body-sm text-ink-700">
-            {destination.notes.map((note) => (
-              <li key={note} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-eucalyptus-500"
-                />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="mt-5 text-body-sm text-ink-700">
-          Check it here:{" "}
-          <a
-            href={destination.check.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={EXTERNAL_LINK_CLASS}
-          >
-            {destination.check.label}
-          </a>
+    <header className="v3-hero">
+      <div className="v3-hero__media">
+        <Image
+          src={photo.url}
+          alt={photo.caption}
+          fill
+          priority
+          sizes="100vw"
+          className="v3-hero__image"
+        />
+      </div>
+      <div className="v3-hero__scrim" aria-hidden="true" />
+      <div className="v3-hero__inner">
+        <p
+          className="v3-flourish v3-flourish--on-dark"
+          style={{ fontSize: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)" }}
+        >
+          {kicker}
+        </p>
+        <h1
+          className="v3-hero__title"
+          style={{
+            fontFamily: "var(--v3-body)",
+            fontWeight: 500,
+            textTransform: "uppercase",
+            letterSpacing: "0.18em",
+            fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem)",
+            lineHeight: 1.14,
+            maxWidth: "24ch",
+          }}
+        >
+          {title}
+        </h1>
+        <p className="v3-hero__lede">{lede}</p>
+        <p className="v3-hero__credit">
+          {photo.caption} · Photo:{" "}
+          <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
+            {photo.author} / Wikimedia Commons
+          </a>{" "}
+          · {photo.licence}
         </p>
       </div>
-    </article>
+    </header>
   );
 }
 
+function PullQuote({ text, source }: { text: string; source: string }) {
+  return (
+    <figure
+      style={{
+        margin: 0,
+        borderLeft: "2px solid var(--v3-brand-300)",
+        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
+      }}
+    >
+      <blockquote
+        style={{
+          margin: 0,
+          fontFamily: "var(--v3-display)",
+          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
+          lineHeight: 1.35,
+          color: "var(--v3-ink-900)",
+          maxWidth: "38ch",
+        }}
+      >
+        {text}
+      </blockquote>
+      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
+        {source}
+      </figcaption>
+    </figure>
+  );
+}
+
+function LinkIndex({
+  items,
+}: {
+  items: { label: string; href: string; note: string; external?: boolean }[];
+}) {
+  return (
+    <ul
+      style={{
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+        display: "grid",
+        gap: "1.5rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
+      }}
+    >
+      {items.map((item) => (
+        <li
+          key={item.href + item.label}
+          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
+        >
+          {item.external ? (
+            <a
+              className="v3-link"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <Link className="v3-link" href={item.href}>
+              {item.label}
+            </Link>
+          )}
+          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
+            {item.note}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The ten places, as a plain index with the official page for each. */
+function DestinationIndex() {
+  return (
+    <ul
+      style={{
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+        display: "grid",
+        gap: "1.75rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
+      }}
+    >
+      {DESTINATIONS.map((destination) => (
+        <li
+          key={destination.id}
+          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "1rem" }}
+        >
+          <p className="v3-eyebrow">{destination.eyebrow}</p>
+          <h3 className="v3-display-sm" style={{ marginTop: "0.35rem" }}>
+            {destination.name}
+          </h3>
+          <p className="v3-body-sm" style={{ marginTop: "0.5rem" }}>
+            {destination.standfirst}
+          </p>
+          <p style={{ marginTop: "0.75rem" }}>
+            <a
+              className="v3-link"
+              href={destination.check.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {destination.check.label}
+            </a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Page                                                                    */
+/* ---------------------------------------------------------------------- */
+
 export default function DestinationsPage() {
   return (
-    <div className="bg-paper-50">
-      {/* Hero */}
-      <section
-        className="relative overflow-hidden bg-ink-950"
-        aria-labelledby="destinations-hero-title"
-      >
-        <div className="relative min-h-[70vh] w-full">
-          <Image
-            src={DESTINATIONS_HERO.url}
-            alt={DESTINATIONS_HERO.caption}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[rgba(5,15,13,0.92)] via-[rgba(10,31,27,0.55)] to-[rgba(10,31,27,0.12)]"
-            aria-hidden="true"
-          />
-          <div className="relative mx-auto flex min-h-[70vh] w-full max-w-container-7xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 lg:px-10 lg:pb-20">
-            <p className="text-eyebrow uppercase text-paper-200">{DESTINATIONS_INTRO.eyebrow}</p>
-            <h1
-              id="destinations-hero-title"
-              className="mt-3 max-w-3xl font-display text-display-xl text-balance text-paper-50"
-            >
-              {DESTINATIONS_INTRO.title}
-            </h1>
-            <p className="mt-5 max-w-2xl text-body-lg text-paper-100">
-              {DESTINATIONS_INTRO.standfirst}
+    <div className="v3-root">
+      <PageHero
+        photo={DESTINATIONS_HERO}
+        kicker="Ten places, one shire"
+        title="The villages of Noosa"
+        lede="The headland and its beach, the river towns behind it, the beach villages to the south, and a hinterland half an hour inland."
+      />
+
+      <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
+        <Breadcrumbs
+          items={[{ label: "Home", href: "/" }, { label: "Destinations" }]}
+        />
+      </div>
+
+      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <TextBlock width="narrow">
+            <p className="v3-lede">{DESTINATIONS_STANDFIRST[0]}</p>
+            <p className="v3-body" style={{ marginTop: "1rem" }}>
+              {DESTINATIONS_STANDFIRST[1]}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#destinations-coast"
-                className="inline-flex items-center justify-center rounded-pill bg-eucalyptus-500 px-6 py-3 text-sm font-medium text-ink-900 transition hover:bg-eucalyptus-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eucalyptus-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
-              >
-                Start on the coast
-              </a>
-              <Link
-                href="/stay"
-                className="inline-flex items-center justify-center rounded-pill border border-[rgba(237,244,247,0.7)] px-6 py-3 text-sm font-medium text-paper-50 transition hover:bg-[rgba(255,255,255,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper-200 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
-              >
-                Where to sleep
-              </Link>
+          </TextBlock>
+        </div>
+      </section>
+
+      {/* ── 1. The bay, one wide photograph ───────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <SectionTitle kicker="The whole thing in one frame" title="THE BAY" />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoFrame photo={DESTINATIONS_BAY_PHOTO} ratio="wide" showCredit />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. The coast ──────────────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="Where the sea is" title="THE COAST" />
+          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
+            <TextBlock width="normal">
+              <p className="v3-body">{DESTINATIONS_COAST[0]}</p>
+              <p className="v3-body" style={{ marginTop: "1rem" }}>
+                {DESTINATIONS_COAST[1]}
+              </p>
+            </TextBlock>
+            <div>
+              <LocalNote by={DESTINATIONS_COAST_NOTE.by}>
+                {DESTINATIONS_COAST_NOTE.text}
+              </LocalNote>
             </div>
-            <p className="mt-8 max-w-3xl text-caption text-paper-200">
-              {DESTINATIONS_HERO.caption} · {credit(DESTINATIONS_HERO)}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. The river towns, two-up ─────────────────────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle kicker="Behind the beach" title="THE RIVER AND THE TOWN" />
+          <TextBlock width="normal">
+            <p className="v3-body" style={{ marginTop: "1.5rem" }}>
+              {DESTINATIONS_RIVER[0]}
             </p>
+            <p className="v3-body" style={{ marginTop: "1rem" }}>
+              {DESTINATIONS_RIVER[1]}
+            </p>
+          </TextBlock>
+          <div className="v3-grid v3-grid--2" style={{ marginTop: "2.5rem" }}>
+            <PhotoFrame photo={DESTINATIONS_TOWN_PHOTOS[0]} ratio="photo" showCredit />
+            <PhotoFrame photo={DESTINATIONS_TOWN_PHOTOS[1]} ratio="photo" showCredit />
           </div>
+          <TextBlock width="narrow">
+            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+              {DESTINATIONS_RIVER_NOTE}
+            </p>
+          </TextBlock>
         </div>
       </section>
 
-      {/* Intro and jump links */}
-      <section className="py-12 md:py-16" aria-labelledby="destinations-intro-h">
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="destinations-intro-h" className="sr-only">
-            About the Noosa region
-          </h2>
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="space-y-4 text-body-lg text-ink-700 lg:col-span-7">
-              {DESTINATIONS_INTRO.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <nav className="lg:col-span-5" aria-label={DESTINATIONS_INTRO.jumpLabel}>
-              <p className="text-eyebrow uppercase text-ocean-900">
-                {DESTINATIONS_INTRO.jumpLabel}
+      {/* ── 4. The country ────────────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Half an hour inland"
+            title="THE COUNTRY BEHIND THE COAST"
+          />
+          <TextBlock width="normal">
+            <p className="v3-body" style={{ marginTop: "1.5rem" }}>
+              {DESTINATIONS_COUNTRY[0]}
+            </p>
+            <p className="v3-body" style={{ marginTop: "1rem" }}>
+              {DESTINATIONS_COUNTRY[1]}
+            </p>
+          </TextBlock>
+          <div className="v3-grid v3-grid--2" style={{ marginTop: "2.5rem" }}>
+            <PhotoFrame
+              photo={DESTINATIONS_COUNTRY_PHOTOS[0]}
+              ratio="photo"
+              showCredit
+            />
+            <PhotoFrame
+              photo={DESTINATIONS_COUNTRY_PHOTOS[1]}
+              ratio="photo"
+              showCredit
+            />
+          </div>
+          <TextBlock width="narrow">
+            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+              {DESTINATIONS_COUNTRY_NOTE}
+            </p>
+          </TextBlock>
+        </div>
+      </section>
+
+      {/* ── 5. Pull quote ──────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <PullQuote text={DESTINATIONS_QUOTE.text} source={DESTINATIONS_QUOTE.source} />
+        </div>
+      </section>
+
+      {/* ── 6. The ten places, as a plain index ───────────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="One by one"
+            title="THE TEN PLACES"
+            intro={
+              <p className="v3-body">
+                Each line links to the official page for that village, which is
+                where the current detail lives.
               </p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {DESTINATIONS.map((destination) => (
-                  <li key={destination.id}>
-                    <a
-                      href={"#" + destination.id}
-                      className="inline-flex items-center rounded-pill border border-paper-200 bg-paper-50 px-3.5 py-1.5 text-xs font-medium text-ink-700 transition hover:border-eucalyptus-300 hover:text-ocean-900"
-                    >
-                      {destination.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-          <div className="mt-10">
-            <AdSlot slot="section-leaderboard" />
+            }
+          />
+          <div style={{ marginTop: "2.5rem" }}>
+            <DestinationIndex />
           </div>
         </div>
       </section>
 
-      {/* Ten destinations, three bands */}
-      {DESTINATION_BANDS.map((band) => (
-        <section
-          key={band.id}
-          id={band.id}
-          aria-labelledby={band.id + "-h"}
-          className="border-t border-paper-200 py-14 md:py-20"
-        >
-          <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-            <h2 id={band.id + "-h"} className="font-display text-display-md text-ink-900">
-              {band.title}
-            </h2>
-            <p className="mt-3 max-w-2xl text-body-lg text-ink-700">{band.standfirst}</p>
-            <ul className="mt-10 grid gap-6 lg:grid-cols-2">
-              {band.ids.map((id) => {
-                const destination = DESTINATION_BY_ID[id];
-                if (!destination) return null;
-                return (
-                  <li key={destination.id}>
-                    <DestinationCard destination={destination} />
-                  </li>
-                );
-              })}
-            </ul>
-            {band.id === "destinations-river" ? (
-              <div className="mt-10">
-                <AdSlot slot="destinations-inline" />
-              </div>
-            ) : null}
-          </div>
-        </section>
-      ))}
-
-      {/* Photo rail */}
-      <section
-        className="border-t border-paper-200 bg-paper-100 py-14 md:py-20"
-        aria-labelledby="destinations-photos-h"
-      >
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="destinations-photos-h" className="font-display text-display-md text-ink-900">
-            Around the shire
-          </h2>
-          <p className="mt-3 max-w-2xl text-body-lg text-ink-700">
-            Four more photographs from the shire. Each caption describes what is actually in the
-            frame — we would rather show you less than label a picture of the wrong place.
-          </p>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {DESTINATION_PHOTO_RAIL.map((item) => (
-              <li key={item.photo.url}>
-                <figure>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-paper-200 bg-paper-50">
-                    <Image
-                      src={item.photo.url}
-                      alt={item.photo.caption}
-                      fill
-                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <figcaption className="mt-3 text-caption text-ink-600">
-                    <span className="font-medium text-ink-700">{item.photo.caption}</span>{" "}
-                    <span>{credit(item.photo)}</span>
-                    <span className="mt-1 block text-ink-600">{item.note}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
+      {/* ── 7. Closing photograph ──────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <PhotoFrame photo={DESTINATIONS_DUSK_PHOTO} ratio="wide" showCredit />
+          <TextBlock width="narrow">
+            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+              {DESTINATIONS_DUSK_NOTE}
+            </p>
+          </TextBlock>
         </div>
       </section>
 
-      {/* Monetisation band */}
-      <section
-        className="border-y border-paper-200 py-14 md:py-20"
-        aria-labelledby="destinations-book-h"
-      >
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <h2 id="destinations-book-h" className="font-display text-display-md text-ink-900">
-                Once you have picked a village
-              </h2>
-              <p className="mt-3 max-w-2xl text-body text-ink-700">
-                The village decides the kind of stay you get. When you have chosen one, the
-                accommodation partners below are the ones we link out to — they set their own
-                rates, minimum stays and terms.
+      {/* ── 8. Partner picks and the native slot ───────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Partner picks"
+            title="WHERE TO BASE YOURSELF"
+            intro={
+              <p className="v3-body">
+                Once the village is chosen, these are the listings we send
+                people to. We hold no rooms and set no prices.
               </p>
-              <div className="mt-6">
-                <AffiliateRail category="stay" heading="Places to stay" />
-              </div>
-              <p className="mt-6 rounded-2xl border border-ocean-200 bg-ocean-50 p-4 text-body-sm text-ink-800">
-                {AFFILIATE_DISCLOSURE}
-              </p>
-            </div>
-            <div className="lg:col-span-4">
-              <AdSlot slot="footer-leaderboard" />
+            }
+          />
+          <div style={{ marginTop: "2rem" }}>
+            <AdSlot slot="destinations-inline" />
+          </div>
+          <div style={{ marginTop: "2.5rem" }}>
+            <AffiliateRail category="stay" heading="Rooms, apartments and houses" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 9. Sources and further reading ─────────────────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle kicker="Check it yourself" title="WHERE THESE FACTS COME FROM" />
+          <div style={{ marginTop: "2rem" }}>
+            <LinkIndex
+              items={DESTINATIONS_SOURCES.map((source) => ({
+                label: source.label,
+                href: source.href,
+                note: "Opens in a new tab.",
+                external: true,
+              }))}
+            />
+          </div>
+
+          <div style={{ marginTop: "3.5rem" }}>
+            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
+            <div style={{ marginTop: "1.75rem" }}>
+              <LinkIndex
+                items={DESTINATIONS_RELATED.map((item) => ({
+                  label: item.label,
+                  href: item.href,
+                  note: item.description,
+                }))}
+              />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Sources */}
-      <section className="py-14 md:py-16" aria-labelledby="destinations-sources-h">
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="destinations-sources-h" className="font-display text-display-sm text-ink-900">
-            Sources
-          </h2>
-          <p className="mt-3 max-w-3xl text-body-sm text-ink-700">
-            Place descriptions, market recurrence and dog-beach boundaries come from Visit Noosa
-            and Noosa Shire Council; park information from the Queensland Parks and Wildlife
-            Service; K’Gari’s World Heritage listing from UNESCO; rail and bus information from
-            Queensland Rail and Translink. All checked on 4 December 2026.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {DESTINATIONS_SOURCES.map((source) => (
-              <li key={source.href}>
-                <a
-                  href={source.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={"text-body-sm text-ocean-700 " + EXTERNAL_LINK_CLASS}
-                >
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Related */}
-      <section
-        className="border-t border-paper-200 py-14 md:py-20"
-        aria-labelledby="destinations-related-h"
-      >
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="destinations-related-h" className="font-display text-display-md text-ink-900">
-            More from the guide
-          </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {DESTINATIONS_RELATED.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="block h-full rounded-2xl border border-paper-200 bg-paper-50 p-5 transition hover:border-eucalyptus-300 hover:shadow-sm"
-                >
-                  <h3 className="font-display text-headline-lg text-ink-900">{item.label}</h3>
-                  <p className="mt-2 text-body-sm text-ink-700">{item.description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </div>

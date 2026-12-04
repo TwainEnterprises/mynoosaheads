@@ -1,307 +1,416 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+
 import { AdSlot, AffiliateRail } from "@/components/monetisation";
-import { AFFILIATE_DISCLOSURE } from "@/data/monetisation";
+import type { LibraryPhoto } from "@/data/photo-library";
 import {
-  SEE_DO_BANDS,
+  Breadcrumbs,
+  LocalNote,
+  PhotoFrame,
+  SectionTitle,
+  TextBlock,
+} from "@/components/ui/v3";
+import {
+  SEE_DO_ASK,
+  SEE_DO_BAY_NOTE,
+  SEE_DO_BAY_PHOTOS,
+  SEE_DO_BEACHES,
+  SEE_DO_BEACH_NOTE,
+  SEE_DO_BEACH_PHOTO,
+  SEE_DO_CHECKS,
+  SEE_DO_DAYS,
+  SEE_DO_DAY_NOTE,
+  SEE_DO_HEADLAND_NOTE,
+  SEE_DO_HEADLAND_PHOTO,
   SEE_DO_HERO,
-  SEE_DO_INTRO,
+  SEE_DO_QUOTE,
   SEE_DO_RELATED,
-  SEE_DO_SECTIONS,
-  SEE_DO_SOURCES,
-  type SeeDoSection,
+  SEE_DO_STANDFIRST,
 } from "@/data/seeDo";
 
-/**
- * /see-do — MSN-3200 v3 activities hub.
- *
- * Ten categories, grouped into three bands (water / land / town) so the page
- * reads as a day rather than a list. Copy is ours; every factual claim is
- * sourced in SEE_DO_SOURCES. No prices, no opening hours, no operator names
- * we cannot verify.
- */
-
 export const metadata: Metadata = {
-  title: "Things to see and do in Noosa",
+  title: "Things to do in Noosa",
   description:
-    "Water activities, adventure, family days, nature and wildlife, trails and road trips, eating and drinking, shopping, wellbeing, arts and tours — with the source to check before you go.",
+    "Three ways to spend a day, five beaches and their moods, the headland walk, and the questions worth asking an operator before you book.",
   alternates: { canonical: "/see-do" },
   openGraph: {
-    title: "Things to see and do in Noosa · MyNoosaHeads",
+    title: "Things to do in Noosa · My Noosa Heads",
     description:
-      "Ten kinds of Noosa day, from the river to the hinterland, and where to check what is actually running.",
+      "The beach, the headland and the river all fit inside one day here, and none of them needs a ticket.",
     url: "/see-do",
     type: "article",
   },
 };
 
-const SECTION_BY_ID: Record<string, SeeDoSection> = Object.fromEntries(
-  SEE_DO_SECTIONS.map((section) => [section.id, section])
-);
+/* ---------------------------------------------------------------------- */
+/* Page furniture                                                          */
+/* ---------------------------------------------------------------------- */
 
-const EXTERNAL_LINK_CLASS =
-  "underline decoration-ocean-300 underline-offset-4 transition hover:text-ocean-700 hover:decoration-ocean-600";
-
-function credit(photo: { author: string; licence: string }) {
-  return "Photo: " + photo.author + " / Wikimedia Commons · " + photo.licence;
-}
-
-function SeeDoRail({ section }: { section: SeeDoSection }) {
+function PageHero({
+  photo,
+  kicker,
+  title,
+  lede,
+}: {
+  photo: LibraryPhoto;
+  kicker: string;
+  title: string;
+  lede: string;
+}) {
   return (
-    <article
-      id={section.id}
-      className="grid gap-8 border-t border-paper-200 pt-10 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:items-start"
-    >
-      <div className={section.photo ? "lg:col-span-7" : "lg:col-span-8"}>
-        <p className="text-eyebrow uppercase text-ocean-900">{section.eyebrow}</p>
-        <h3 className="mt-2 font-display text-display-sm text-balance text-ink-900">
-          {section.title}
-        </h3>
-        <p className="mt-3 text-body-lg text-ink-800">{section.standfirst}</p>
-        <div className="mt-4 space-y-4 text-body text-ink-700">
-          {section.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <div className="mt-6 rounded-2xl border border-paper-200 bg-paper-100 p-5 md:p-6">
-          <h4 className="font-display text-headline-lg text-ink-900">Worth knowing</h4>
-          <ul className="mt-3 space-y-2 text-body-sm text-ink-700">
-            {section.notes.map((note) => (
-              <li key={note} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-eucalyptus-500"
-                />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-body-sm text-ink-700">
-            Check it here:{" "}
-            <a
-              href={section.check.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={EXTERNAL_LINK_CLASS}
-            >
-              {section.check.label}
-            </a>
-          </p>
-        </div>
+    <header className="v3-hero">
+      <div className="v3-hero__media">
+        <Image
+          src={photo.url}
+          alt={photo.caption}
+          fill
+          priority
+          sizes="100vw"
+          className="v3-hero__image"
+        />
       </div>
-      {section.photo ? (
-        <figure className="lg:col-span-5">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-paper-200 bg-paper-100">
-            <Image
-              src={section.photo.url}
-              alt={section.photo.caption}
-              fill
-              sizes="(min-width: 1024px) 38vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <figcaption className="mt-3 text-caption text-ink-600">
-            <span className="font-medium text-ink-700">{section.photo.caption}</span>{" "}
-            <span>{credit(section.photo)}</span>
-          </figcaption>
-        </figure>
-      ) : null}
-    </article>
+      <div className="v3-hero__scrim" aria-hidden="true" />
+      <div className="v3-hero__inner">
+        <p
+          className="v3-flourish v3-flourish--on-dark"
+          style={{ fontSize: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)" }}
+        >
+          {kicker}
+        </p>
+        <h1
+          className="v3-hero__title"
+          style={{
+            fontFamily: "var(--v3-body)",
+            fontWeight: 500,
+            textTransform: "uppercase",
+            letterSpacing: "0.18em",
+            fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem)",
+            lineHeight: 1.14,
+            maxWidth: "24ch",
+          }}
+        >
+          {title}
+        </h1>
+        <p className="v3-hero__lede">{lede}</p>
+        <p className="v3-hero__credit">
+          {photo.caption} · Photo:{" "}
+          <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
+            {photo.author} / Wikimedia Commons
+          </a>{" "}
+          · {photo.licence}
+        </p>
+      </div>
+    </header>
   );
 }
 
+function NumberedList({ items }: { items: { name: string; body: string }[] }) {
+  return (
+    <ol
+      style={{
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+        display: "grid",
+        gap: "2rem",
+      }}
+    >
+      {items.map((item, index) => (
+        <li
+          key={item.name}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "auto minmax(0, 1fr)",
+            gap: "1.25rem",
+            alignItems: "start",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              fontFamily: "var(--v3-display)",
+              fontSize: "1.5rem",
+              lineHeight: 1.1,
+              color: "var(--v3-brand-600)",
+              minWidth: "2.25rem",
+            }}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <div>
+            <h3 className="v3-display-sm">{item.name}</h3>
+            <p className="v3-body" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
+              {item.body}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function PullQuote({ text, source }: { text: string; source: string }) {
+  return (
+    <figure
+      style={{
+        margin: 0,
+        borderLeft: "2px solid var(--v3-brand-300)",
+        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
+      }}
+    >
+      <blockquote
+        style={{
+          margin: 0,
+          fontFamily: "var(--v3-display)",
+          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
+          lineHeight: 1.35,
+          color: "var(--v3-ink-900)",
+          maxWidth: "38ch",
+        }}
+      >
+        {text}
+      </blockquote>
+      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
+        {source}
+      </figcaption>
+    </figure>
+  );
+}
+
+function LinkIndex({
+  items,
+}: {
+  items: { label: string; href: string; note: string; external?: boolean }[];
+}) {
+  return (
+    <ul
+      style={{
+        listStyle: "none",
+        margin: 0,
+        padding: 0,
+        display: "grid",
+        gap: "1.5rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
+      }}
+    >
+      {items.map((item) => (
+        <li
+          key={item.href + item.label}
+          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
+        >
+          {item.external ? (
+            <a
+              className="v3-link"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <Link className="v3-link" href={item.href}>
+              {item.label}
+            </Link>
+          )}
+          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
+            {item.note}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Page                                                                    */
+/* ---------------------------------------------------------------------- */
+
 export default function SeeDoPage() {
   return (
-    <div className="bg-paper-50">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-ink-950" aria-labelledby="see-do-hero-title">
-        <div className="relative min-h-[70vh] w-full">
-          <Image
-            src={SEE_DO_HERO.url}
-            alt={SEE_DO_HERO.caption}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[rgba(5,15,13,0.92)] via-[rgba(10,31,27,0.55)] to-[rgba(10,31,27,0.12)]"
-            aria-hidden="true"
-          />
-          <div className="relative mx-auto flex min-h-[70vh] w-full max-w-container-7xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 lg:px-10 lg:pb-20">
-            <p className="text-eyebrow uppercase text-paper-200">{SEE_DO_INTRO.eyebrow}</p>
-            <h1
-              id="see-do-hero-title"
-              className="mt-3 max-w-3xl font-display text-display-xl text-balance text-paper-50"
-            >
-              {SEE_DO_INTRO.title}
-            </h1>
-            <p className="mt-5 max-w-2xl text-body-lg text-paper-100">
-              {SEE_DO_INTRO.standfirst}
+    <div className="v3-root">
+      <PageHero
+        photo={SEE_DO_HERO}
+        kicker="The bay, the headland, the river"
+        title="What to do with the days"
+        lede="Most of it needs no ticket: a patrolled beach, a walk around the point, and a river to paddle on when the surf is not cooperating."
+      />
+
+      <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "See & do" }]} />
+      </div>
+
+      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <TextBlock width="narrow">
+            <p className="v3-lede">{SEE_DO_STANDFIRST[0]}</p>
+            <p className="v3-body" style={{ marginTop: "1rem" }}>
+              {SEE_DO_STANDFIRST[1]}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#see-do-water"
-                className="inline-flex items-center justify-center rounded-pill bg-eucalyptus-500 px-6 py-3 text-sm font-medium text-ink-900 transition hover:bg-eucalyptus-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eucalyptus-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
-              >
-                Start on the water
-              </a>
-              <Link
-                href="/whats-on"
-                className="inline-flex items-center justify-center rounded-pill border border-[rgba(237,244,247,0.7)] px-6 py-3 text-sm font-medium text-paper-50 transition hover:bg-[rgba(255,255,255,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper-200 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
-              >
-                What’s on while you’re here
-              </Link>
+          </TextBlock>
+        </div>
+      </section>
+
+      {/* ── 1. Three shapes of day ─────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Pick a shape"
+            title="THREE WAYS TO SPEND A DAY"
+          />
+          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
+            <NumberedList items={SEE_DO_DAYS} />
+            <div>
+              <LocalNote by={SEE_DO_DAY_NOTE.by}>{SEE_DO_DAY_NOTE.text}</LocalNote>
             </div>
-            <p className="mt-8 max-w-3xl text-caption text-paper-200">
-              {SEE_DO_HERO.caption} · {credit(SEE_DO_HERO)}
-            </p>
           </div>
         </div>
       </section>
 
-      {/* Intro and jump links */}
-      <section className="py-12 md:py-16" aria-labelledby="see-do-intro-h">
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="see-do-intro-h" className="sr-only">
-            About doing things in Noosa
-          </h2>
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="space-y-4 text-body-lg text-ink-700 lg:col-span-7">
-              {SEE_DO_INTRO.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+      {/* ── 2. The headland, one wide photograph ──────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <SectionTitle kicker="On foot" title="THE HEADLAND" />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoFrame photo={SEE_DO_HEADLAND_PHOTO} ratio="wide" showCredit />
+          </div>
+          <TextBlock width="narrow">
+            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+              {SEE_DO_HEADLAND_NOTE}
+            </p>
+          </TextBlock>
+        </div>
+      </section>
+
+      {/* ── 3. The bays, two-up ────────────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Foot access only"
+            title="THE BAYS YOU CAN ONLY WALK TO"
+            intro={<p className="v3-body">{SEE_DO_BAY_NOTE}</p>}
+          />
+          <div className="v3-grid v3-grid--2" style={{ marginTop: "2rem" }}>
+            <PhotoFrame photo={SEE_DO_BAY_PHOTOS[0]} ratio="photo" showCredit />
+            <PhotoFrame photo={SEE_DO_BAY_PHOTOS[1]} ratio="photo" showCredit />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. Five beaches ────────────────────────────────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Which sand"
+            title="FIVE BEACHES, FIVE MOODS"
+            intro={
+              <p className="v3-body">
+                They are all within twenty minutes of each other, and they are
+                not interchangeable.
+              </p>
+            }
+          />
+          <div style={{ marginTop: "2.5rem" }}>
+            <NumberedList items={SEE_DO_BEACHES} />
+          </div>
+          <div style={{ marginTop: "3rem" }}>
+            <PhotoFrame photo={SEE_DO_BEACH_PHOTO} ratio="wide" showCredit />
+          </div>
+          <TextBlock width="narrow">
+            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+              {SEE_DO_BEACH_NOTE}
+            </p>
+          </TextBlock>
+        </div>
+      </section>
+
+      {/* ── 5. What to ask an operator ─────────────────────────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Before you book anything"
+            title="WHAT TO ASK AN OPERATOR"
+            intro={
+              <p className="v3-body">
+                The lessons, the cruises and the hire are all run by operators
+                who set their own terms. These are the questions that decide
+                whether the day works.
+              </p>
+            }
+          />
+          <TextBlock width="normal">
+            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
+              {SEE_DO_ASK.map((question) => (
+                <li key={question} className="v3-cat__bullet">
+                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
+                    —
+                  </span>
+                  <span>{question}</span>
+                </li>
               ))}
-            </div>
-            <nav className="lg:col-span-5" aria-label={SEE_DO_INTRO.jumpLabel}>
-              <p className="text-eyebrow uppercase text-ocean-900">{SEE_DO_INTRO.jumpLabel}</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {SEE_DO_SECTIONS.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={"#" + section.id}
-                      className="inline-flex items-center rounded-pill border border-paper-200 bg-paper-50 px-3.5 py-1.5 text-xs font-medium text-ink-700 transition hover:border-eucalyptus-300 hover:text-ocean-900"
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-          <div className="mt-10">
-            <AdSlot slot="section-leaderboard" />
-          </div>
+            </ul>
+          </TextBlock>
         </div>
       </section>
 
-      {/* Ten categories, three bands */}
-      {SEE_DO_BANDS.map((band) => (
-        <section
-          key={band.id}
-          id={band.id}
-          aria-labelledby={band.id + "-h"}
-          className="border-t border-paper-200 py-14 md:py-20"
-        >
-          <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-            <h2 id={band.id + "-h"} className="font-display text-display-md text-ink-900">
-              {band.title}
-            </h2>
-            <p className="mt-3 max-w-2xl text-body-lg text-ink-700">{band.standfirst}</p>
-            <div className="mt-10 space-y-12">
-              {band.sectionIds.map((id) => {
-                const section = SECTION_BY_ID[id];
-                if (!section) return null;
-                return <SeeDoRail key={section.id} section={section} />;
-              })}
-            </div>
-          </div>
-        </section>
-      ))}
+      {/* ── 6. Pull quote ──────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <PullQuote text={SEE_DO_QUOTE.text} source={SEE_DO_QUOTE.source} />
+        </div>
+      </section>
 
-      {/* Monetisation band */}
-      <section
-        className="border-y border-paper-200 bg-paper-100 py-14 md:py-20"
-        aria-labelledby="see-do-book-h"
-      >
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <h2 id="see-do-book-h" className="font-display text-display-md text-ink-900">
-                Book an experience
-              </h2>
-              <p className="mt-3 max-w-2xl text-body text-ink-700">
-                Tours, hire and lessons are run by operators, not by us. They set the price, the
-                season and the cancellation terms — so read those before you pay.
+      {/* ── 7. Partner picks and the ad slot ───────────────────────── */}
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle
+            kicker="Partner picks"
+            title="TOURS, HIRE AND TABLES"
+            intro={
+              <p className="v3-body">
+                These are the listings we send people to. We do not run them,
+                we do not set their prices, and we do not take a booking fee.
               </p>
-              <div className="mt-6">
-                <AffiliateRail category="activities" heading="Tours and activities" />
-              </div>
-              <div className="mt-8">
-                <AffiliateRail category="dining" heading="Tables and long lunches" />
-              </div>
-              <p className="mt-6 rounded-2xl border border-ocean-200 bg-ocean-50 p-4 text-body-sm text-ink-800">
-                {AFFILIATE_DISCLOSURE}
-              </p>
-            </div>
-            <div className="lg:col-span-5">
-              <AdSlot slot="see-do-rail" />
-            </div>
+            }
+          />
+          <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
+            <AffiliateRail category="activities" heading="Tours and water activities" />
+            <AffiliateRail category="dining" heading="Tables worth booking" />
+          </div>
+          <div style={{ marginTop: "2.5rem" }}>
+            <AdSlot slot="see-do-rail" />
           </div>
         </div>
       </section>
 
-      {/* Sources */}
-      <section className="py-14 md:py-16" aria-labelledby="see-do-sources-h">
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="see-do-sources-h" className="font-display text-display-sm text-ink-900">
-            Sources
-          </h2>
-          <p className="mt-3 max-w-3xl text-body-sm text-ink-700">
-            Facts on this page come from the Queensland Parks and Wildlife Service, Noosa Shire
-            Council, Visit Noosa, Surf Life Saving Queensland, Marine Safety Queensland and the
-            operators themselves, and were checked on 4 December 2026. Track conditions, alerts,
-            market times and what is running today all live at those sources.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SEE_DO_SOURCES.map((source) => (
-              <li key={source.href}>
-                <a
-                  href={source.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={"text-body-sm text-ocean-700 " + EXTERNAL_LINK_CLASS}
-                >
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* ── 8. Check before you go, and what else to read ──────────── */}
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="Check before you go" title="THE AUTHORITIES" />
+          <div style={{ marginTop: "2rem" }}>
+            <LinkIndex
+              items={SEE_DO_CHECKS.map((source) => ({
+                label: source.label,
+                href: source.href,
+                note: "Opens in a new tab.",
+                external: true,
+              }))}
+            />
+          </div>
 
-      {/* Related */}
-      <section
-        className="border-t border-paper-200 py-14 md:py-20"
-        aria-labelledby="see-do-related-h"
-      >
-        <div className="mx-auto w-full max-w-container-7xl px-4 sm:px-6 lg:px-10">
-          <h2 id="see-do-related-h" className="font-display text-display-md text-ink-900">
-            More from the guide
-          </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SEE_DO_RELATED.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="block h-full rounded-2xl border border-paper-200 bg-paper-50 p-5 transition hover:border-eucalyptus-300 hover:shadow-sm"
-                >
-                  <h3 className="font-display text-headline-lg text-ink-900">{item.label}</h3>
-                  <p className="mt-2 text-body-sm text-ink-700">{item.description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div style={{ marginTop: "3.5rem" }}>
+            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
+            <div style={{ marginTop: "1.75rem" }}>
+              <LinkIndex
+                items={SEE_DO_RELATED.map((item) => ({
+                  label: item.label,
+                  href: item.href,
+                  note: item.description,
+                }))}
+              />
+            </div>
+          </div>
         </div>
       </section>
     </div>

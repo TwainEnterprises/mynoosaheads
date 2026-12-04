@@ -1,13 +1,15 @@
 /**
- * MSN-3200 — <SponsoredCard /> (v3 rework).
+ * <SponsoredCard /> — a single paid placement.
  *
- * OWNER: dexter (monetisation lane). Frozen contract:
+ * Contract:
  *   <SponsoredCard title="..." body="..." href="..." />
  *   props: { title: string; body?: string; href?: string; cta?: string }
+ *   additive optional props: label, sponsor, className
  *
- * A single sponsored / native unit. The label is always visible: under the
- * Australian Consumer Law a commercial arrangement has to be disclosed
- * before the reader acts on it, so the card can never render unlabelled.
+ * Only used where a placement is genuinely paid for. The label is always
+ * visible: under the Australian Consumer Law a commercial arrangement has to
+ * be disclosed before the reader acts on it, so the card can never render
+ * unlabelled.
  */
 
 import Link from "next/link";
@@ -27,6 +29,9 @@ export interface SponsoredCardProps {
   className?: string;
 }
 
+const TEXT_LINK =
+  "text-eucalyptus-800 underline decoration-eucalyptus-300 underline-offset-4 transition hover:text-eucalyptus-900 hover:decoration-eucalyptus-600";
+
 export function SponsoredCard({
   title,
   body,
@@ -40,39 +45,43 @@ export function SponsoredCard({
 
   return (
     <article
-      className={["card", className].filter(Boolean).join(" ")}
-      data-v3-sponsored-card
+      className={["border-t border-paper-300 pt-5", className]
+        .filter(Boolean)
+        .join(" ")}
+      data-sponsored-card
       aria-label={`${label}: ${title}`}
     >
-      <div className="card-body">
-        <p className="pill-disclosure">{label}</p>
-        <h3 className="mt-2 font-display text-headline-lg text-ink-900">{title}</h3>
-        {sponsor ? (
-          <p className="mt-1 text-caption text-ink-600">From {sponsor}</p>
-        ) : null}
-        {body ? <p className="mt-3 text-body-sm text-ink-700">{body}</p> : null}
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">
+        {label}
+      </p>
+      <h3 className="mt-2 font-display text-headline-sm text-ink-900">{title}</h3>
+      {sponsor ? (
+        <p className="mt-1 text-caption text-ink-600">From {sponsor}</p>
+      ) : null}
+      {body ? (
+        <p className="mt-2 max-w-prose text-body-sm text-ink-700">{body}</p>
+      ) : null}
 
-        {href ? (
-          <p className="mt-4">
-            {isExternal ? (
-              <a
-                href={href}
-                target="_blank"
-                rel={AFFILIATE_LINK_REL}
-                className="btn-outline btn-sm"
-                aria-label={`${cta} — ${title} (opens in a new tab)`}
-              >
-                {cta}
-                <span aria-hidden="true">↗</span>
-              </a>
-            ) : (
-              <Link href={href} className="btn-outline btn-sm">
-                {cta}
-              </Link>
-            )}
-          </p>
-        ) : null}
-      </div>
+      {href ? (
+        <p className="mt-3">
+          {isExternal ? (
+            <a
+              href={href}
+              target="_blank"
+              rel={AFFILIATE_LINK_REL}
+              className={`${TEXT_LINK} text-body-sm font-semibold`}
+              aria-label={`${cta} — ${title} (opens in a new tab)`}
+            >
+              {cta}
+              <span aria-hidden="true"> →</span>
+            </a>
+          ) : (
+            <Link href={href} className={`${TEXT_LINK} text-body-sm font-semibold`}>
+              {cta}
+            </Link>
+          )}
+        </p>
+      ) : null}
     </article>
   );
 }

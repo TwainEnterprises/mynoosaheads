@@ -1,159 +1,134 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { V2Hero } from "@/components/ui/v2";
-import { HOMEPAGE_HERO } from "@/data/photos";
+import { SITE } from "@/data/site";
 import { areAdsEnabled } from "../../lib/ads";
-import "../../components/ui/v2/v2.css";
 
 /**
- * /privacy — MSN-3200 monetisation rework.
+ * /privacy
  *
- * OWNER: dexter (monetisation lane).
+ * Written in two states and rendered from the environment, so the published
+ * policy can never overstate or understate what the site does:
  *
- * CONTENT CONTRACT: every clause of the previous page survives — same
- * headings, same wording where the facts have not changed, same
- * #spam-act-2003 anchor (the site footer links to it), same OAIC and Vercel
- * links, same 30-day change notice.
+ *   - advertising OFF (no NEXT_PUBLIC_ADSENSE_CLIENT_ID): no advertising
+ *     script is loaded, no advertising cookie is set, and the no-cookies,
+ *     no-third-party-pixels wording is exactly true.
+ *   - advertising ON: Google AdSense and its partners set their own cookies;
+ *     we neither control nor read them, and the page says how to opt out.
  *
- * WHAT CHANGED AND WHY: the site now carries a monetisation layer, so the
- * old absolute statements ("We do not set any first-party analytics or
- * advertising cookies", "no third-party tracking pixels") would be false the
- * moment advertising is switched on. The page is therefore written in two
- * states and picks the true one at render time from the environment:
- *
- *   - advertising OFF (no NEXT_PUBLIC_ADSENSE_CLIENT_ID): the old
- *     no-cookies, no-third-party-pixels language is still exactly true and
- *     is what renders.
- *   - advertising ON: the page says plainly that Google AdSense and its
- *     partners set their own advertising cookies, that we do not control or
- *     read them, and how to opt out.
- *
- * Nothing here is conditional on anything except the environment, so the
- * published policy can never overstate or understate what the site does.
+ * Anchor ids are part of the contract with the rest of the site:
+ * #advertising (linked from the partner column and the terms page) and
+ * #spam-act-2003 (linked from the footer).
  */
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description:
-    "Privacy Act 1988 (Cth) compliant privacy policy for MyNoosaHeads: what we collect, what advertising and affiliate partners do when you click, and how to opt out.",
+  description: `Privacy policy for ${SITE.brand}: what we collect, what advertising and affiliate partners do when you click, and how to opt out. Written for the Privacy Act 1988 (Cth).`,
   alternates: { canonical: "/privacy" },
   openGraph: {
-    title: "Privacy policy · MyNoosaHeads",
-    description: "Privacy Act 1988 (Cth) compliant policy.",
+    title: `Privacy policy · ${SITE.brand}`,
+    description: "What we collect, what our partners do when you click, and how to opt out.",
     url: "/privacy",
     type: "article",
   },
 };
 
+const CLAUSE_HEADING =
+  "font-body text-body font-semibold uppercase tracking-[0.16em] text-ink-900";
+
+const TEXT_LINK =
+  "text-eucalyptus-800 underline decoration-eucalyptus-300 underline-offset-4 transition hover:text-eucalyptus-900 hover:decoration-eucalyptus-600";
+
 export default function PrivacyPage() {
   const adsEnabled = areAdsEnabled();
 
   return (
-    <div className="v2-root">
-      <V2Hero
-        imageSrc={HOMEPAGE_HERO.url}
-        imageAlt={HOMEPAGE_HERO.caption}
-        eyebrow="Privacy Act 1988 (Cth) compliant"
-        titleLine="Privacy"
-        titleLineAccent="policy"
-        subtitle={
-          adsEnabled
-            ? "MyNoosaHeads does not collect your email address, does not operate a login, and does not run analytics of its own. Display advertising on this site is served by Google AdSense, which sets its own cookies. This page sets out exactly what that means under the Privacy Act 1988 (Cth) and the Australian Privacy Principles."
-            : "MyNoosaHeads does not collect your email address, does not operate a login, and does not run analytics beyond the host-level metrics that come with hosting on Vercel. This page sets out what that means under the Privacy Act 1988 (Cth) and the Australian Privacy Principles."
-        }
-        flourish="Less data is better data."
-        credit={
-          <>
-            {HOMEPAGE_HERO.caption} · Photo: {HOMEPAGE_HERO.author} /
-            Wikimedia Commons · {HOMEPAGE_HERO.licence}
-          </>
-        }
-        actions={
-          <>
-            <a className="v2-btn v2-btn--gold" href="#privacy-body">
-              Read the policy
-              <span className="v2-arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-            <Link className="v2-btn v2-btn--glass" href="/contact">
-              Ask a question
+    <div className="v3-root">
+      <header className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <nav aria-label="Breadcrumb" className="v3-caption">
+            <Link href="/" className={TEXT_LINK}>
+              Home
             </Link>
-          </>
-        }
-      />
+            <span aria-hidden="true"> / </span>
+            <span>Privacy policy</span>
+          </nav>
 
-      <section
-        id="privacy-body"
-        className="v2-band v2-band--light"
-        aria-labelledby="privacy-h"
-      >
-        <div className="v2-container">
-          <div className="v2-split">
-            <div className="v2-prose">
-              <h2 id="privacy-h" className="v2-h2">
-                The policy
-              </h2>
+          <h1 className="mt-5 font-body text-display-md font-semibold uppercase tracking-[0.14em] text-ink-900">
+            Privacy policy
+          </h1>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-1-h">
-                <h2 id="privacy-1-h" className="v2-h2-sm">
+          <p className="v3-lede mt-5">
+            {adsEnabled
+              ? "We don’t run a newsletter, we don’t have a login, and we don’t run analytics of our own. Advertising on this site is served by Google AdSense, which sets its own cookies. Here is exactly what that means."
+              : "We don’t run a newsletter, we don’t have a login, and we don’t run analytics beyond the numbers our hosting provider gives us. Here is what we hold, and what we don’t."}
+          </p>
+        </div>
+      </header>
+
+      <section id="privacy-body" className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <div className="v3-cat__layout">
+            <div className="v3-cat__prose">
+              <section className="mt-8 border-t border-paper-200 pt-8 first:mt-0 first:border-t-0 first:pt-0">
+                <h2 id="privacy-1-h" className={CLAUSE_HEADING}>
                   What we collect
                 </h2>
-                <p>
-                  <strong>Nothing directly.</strong> MyNoosaHeads does not run a
-                  newsletter, does not operate a login, and does not have a
-                  contact form that stores submissions. If you email us directly
-                  at the address on the{" "}
-                  <Link href="/contact">contact page</Link>, we hold your email
-                  for as long as it takes to reply and then archive it with the
-                  correspondence.
+                <p className="mt-3">
+                  <strong>Nothing directly.</strong> There is no newsletter, no
+                  login, and no contact form that stores what you send. If you
+                  email us at the address on the{" "}
+                  <Link href="/contact" className={TEXT_LINK}>
+                    contact page
+                  </Link>
+                  , we keep your email for as long as it takes to reply and then
+                  file it with the correspondence.
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-2-h">
-                <h2 id="privacy-2-h" className="v2-h2-sm">
-                  What our host collects (Vercel)
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-2-h" className={CLAUSE_HEADING}>
+                  What our hosting provider collects
                 </h2>
-                <p>
-                  Our hosting provider, Vercel, collects the standard set of
-                  access logs (request IP, user agent, URL, response code) for the
-                  purpose of operating the platform. Vercel publishes its own
-                  privacy policy; you can read it at{" "}
+                <p className="mt-3">
+                  Our hosting provider, Vercel, keeps the access logs a web host
+                  needs to run the service: the request IP, the browser, the
+                  page requested and the response code. Vercel publishes its own
+                  privacy policy at{" "}
                   <a
                     href="https://vercel.com/legal/privacy-policy"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className={TEXT_LINK}
                   >
                     vercel.com/legal/privacy-policy
                   </a>
-                  . We do not have visibility into your specific log entries; we
-                  only see aggregate traffic in the Vercel dashboard.
+                  . We don’t see your individual log entries; we only see
+                  aggregate traffic.
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-3-h">
-                <h2 id="privacy-3-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-3-h" className={CLAUSE_HEADING}>
                   Cookies
                 </h2>
                 {adsEnabled ? (
                   <>
-                    <p>
-                      We do not set any first-party analytics cookies. Our host
-                      may set strictly-necessary cookies (e.g. for routing and CDN
-                      pinning).
+                    <p className="mt-3">
+                      We set no analytics cookies of our own. Our host may set
+                      the strictly-necessary ones a content delivery network
+                      needs to route a request.
                     </p>
                     <p>
                       Because advertising is switched on,{" "}
                       <strong>
-                        Google AdSense and its advertising partners set their own
-                        cookies
+                        Google AdSense and its advertising partners set their
+                        own cookies
                       </strong>{" "}
                       when an ad is requested. Those cookies are used to serve
-                      ads, to limit how often you see the same ad, and to serve
-                      ads based on your prior visits to this site and to other
-                      sites. We do not control those cookies, we cannot read
-                      them, and we do not receive the personal information behind
-                      them.
+                      ads, to limit how often you see the same one, and to serve
+                      ads based on your earlier visits to this site and to other
+                      sites. We don’t control those cookies, we can’t read them,
+                      and we don’t receive the personal information behind them.
                     </p>
                     <p>
                       You can turn off personalised advertising in{" "}
@@ -161,48 +136,45 @@ export default function PrivacyPage() {
                         href="https://adssettings.google.com/"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={TEXT_LINK}
                       >
                         Google Ads Settings
                       </a>
                       , and you can block or delete cookies in your browser. We
-                      do not use Google Analytics, the Facebook Pixel, or any
+                      don’t use Google Analytics, the Facebook Pixel, or a
                       tracking pixel of our own.
                     </p>
                   </>
                 ) : (
-                  <p>
-                    We do not set any first-party analytics or advertising
-                    cookies. Our host may set strictly-necessary cookies (e.g.
-                    for routing and CDN pinning). We do not use Google Analytics,
-                    Facebook Pixel, or any third-party tracking pixels.
+                  <p className="mt-3">
+                    We set no analytics or advertising cookies. Our host may set
+                    the strictly-necessary ones a content delivery network needs
+                    to route a request. We don’t use Google Analytics, the
+                    Facebook Pixel, or any third-party tracking pixel.
                   </p>
                 )}
               </section>
 
-              <section
-                style={{ marginTop: "2rem" }}
-                aria-labelledby="advertising"
-              >
-                {/* Anchored as #advertising so the affiliate rail and the
-                    terms page can link straight to the advertising clause. */}
-                <h2 id="advertising" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                {/* #advertising is linked from the partner column and /terms. */}
+                <h2 id="advertising" className={CLAUSE_HEADING}>
                   Advertising
                 </h2>
                 {adsEnabled ? (
                   <>
-                    <p>
+                    <p className="mt-3">
                       This site carries display advertising served by Google
-                      AdSense. Every ad unit is labelled{" "}
-                      <strong>Advertisement</strong> and sits in a space that is
-                      reserved before the page is drawn, so an ad can never be
-                      mistaken for editorial content.
+                      AdSense. Every ad position is labelled{" "}
+                      <strong>Advertisement</strong>, and the space is set aside
+                      before the page is drawn, so an ad can never be mistaken
+                      for something we wrote.
                     </p>
                     <p>
-                      We do not choose which ads appear, we do not endorse the
-                      products or services advertised, and advertisers cannot buy
-                      editorial coverage. Advertising revenue helps fund the
-                      publication; it does not change the price you pay for
-                      anything, and it does not change what we publish.
+                      We don’t choose which ads appear and we don’t endorse the
+                      products or services advertised. Advertisers cannot buy
+                      editorial coverage. Advertising revenue helps pay for the
+                      site; it doesn’t change the price you pay for anything, and
+                      it doesn’t change what we publish.
                     </p>
                     <p>
                       Google explains how it uses data from sites that use its
@@ -211,14 +183,16 @@ export default function PrivacyPage() {
                         href="https://policies.google.com/technologies/partner-sites"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={TEXT_LINK}
                       >
                         policies.google.com/technologies/partner-sites
                       </a>
-                      , and the rules we are bound by are the{" "}
+                      , and the rules we work to are the{" "}
                       <a
                         href="https://support.google.com/adsense/answer/48182?hl=en"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={TEXT_LINK}
                       >
                         AdSense programme policies
                       </a>{" "}
@@ -227,6 +201,7 @@ export default function PrivacyPage() {
                         href="https://support.google.com/adsense/answer/1346295?hl=en"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={TEXT_LINK}
                       >
                         ad placement policies
                       </a>
@@ -235,6 +210,7 @@ export default function PrivacyPage() {
                         href="https://adssettings.google.com/"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={TEXT_LINK}
                       >
                         Google Ads Settings
                       </a>{" "}
@@ -242,100 +218,105 @@ export default function PrivacyPage() {
                     </p>
                   </>
                 ) : (
-                  <p>
-                    Advertising is not currently switched on. No advertising
-                    script is loaded on this site, no advertising cookie is set,
-                    and no advertising space is shown. If we switch advertising
-                    on, this page will be updated before it goes live and the
-                    change will be noted here for at least 30 days.
+                  <p className="mt-3">
+                    Advertising is not switched on at the moment. No advertising
+                    script loads on this site, no advertising cookie is set, and
+                    no advertising space is shown. If we switch advertising on,
+                    this page will be updated first and the change will be noted
+                    here for at least 30 days.
                   </p>
                 )}
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-4-h">
-                <h2 id="privacy-4-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-4-h" className={CLAUSE_HEADING}>
                   Third-party services we link to
                 </h2>
-                <p>
-                  When you click an outbound link — for example, to the Bureau of
-                  Meteorology, QPWS, or Booking.com — you leave our site. The
-                  operator of that destination is responsible for any data they
-                  collect under their own privacy policy. We link to operators
-                  that publish a clear policy; if you spot one that doesn’t,{" "}
-                  <Link href="/contact">please tell us</Link>.
+                <p className="mt-3">
+                  When you follow a link off this site — to the Bureau of
+                  Meteorology, to QPWS, to a booking site — you leave us.
+                  Whoever runs that site is responsible for what they collect,
+                  under their own privacy policy. We link to operators that
+                  publish a clear policy; if you find one that doesn’t,{" "}
+                  <Link href="/contact" className={TEXT_LINK}>
+                    please tell us
+                  </Link>
+                  .
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-5-h">
-                <h2 id="privacy-5-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-5-h" className={CLAUSE_HEADING}>
                   Affiliate programmes
                 </h2>
-                <p>
-                  Some links on the site are affiliate links (see the footer for
-                  the full disclosure). Affiliate programmes may set their own
-                  cookies on the destination site when you click through; we do
-                  not see the contents of those cookies, only whether a click
-                  resulted in a conversion for our account. The major programmes
-                  we participate in publish their own cookie and privacy
-                  statements (Booking.com, Stayz, Expedia, Airbnb).
+                <p className="mt-3">
+                  Some links here are affiliate links, and the full statement is
+                  in the footer. An affiliate programme may set its own cookies
+                  on the destination site when you click through. We don’t see
+                  what is in those cookies — only whether a click later turned
+                  into a booking for our account. The programmes we work with
+                  publish their own cookie and privacy statements.
                 </p>
                 <p>
-                  Every monetised outbound link on this site carries{" "}
-                  <code>rel=&quot;sponsored nofollow noopener&quot;</code> and a
-                  visible disclosure before you click, in line with the
-                  Competition and Consumer Act 2010 (Cth) Schedule 2 (the
-                  Australian Consumer Law). Where we have no signed agreement
-                  with an operator, the listing says plainly that the link
-                  carries no commission.
+                  Every link that could earn us a commission is marked up so
+                  search engines and your browser know it is a commercial link (
+                  <code className="font-mono text-caption">
+                    rel=&quot;sponsored nofollow noopener&quot;
+                  </code>
+                  ), and the disclosure appears before you click, in line with
+                  the Competition and Consumer Act 2010 (Cth) Schedule 2 (the
+                  Australian Consumer Law). Where we have no agreement with an
+                  operator, the page says plainly that the link carries no
+                  commission.
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="spam-act-2003">
-                {/* The site footer links to /privacy#spam-act-2003 — the anchor
-                    id must survive the rebuild. */}
-                <h2 id="spam-act-2003" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                {/* #spam-act-2003 is linked from the site footer. */}
+                <h2 id="spam-act-2003" className={CLAUSE_HEADING}>
                   Spam Act 2003
                 </h2>
-                <p>
-                  We do not send commercial electronic messages. There is no
-                  newsletter, no marketing SMS, no push notifications. The Spam
-                  Act 2003 (Cth) does not apply to the publication because we do
-                  not solicit contact with you.
+                <p className="mt-3">
+                  We don’t send commercial electronic messages. No newsletter,
+                  no marketing SMS, no push notifications. The Spam Act 2003
+                  (Cth) doesn’t apply to us because we don’t solicit contact with
+                  you.
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-7-h">
-                <h2 id="privacy-7-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-7-h" className={CLAUSE_HEADING}>
                   Access and correction
                 </h2>
-                <p>
-                  Under the Australian Privacy Principles, you have a right to
-                  ask what personal information we hold about you and to correct
-                  it if it is wrong. In practice, we hold only the email
-                  correspondence you choose to send us. To make a request, email{" "}
-                  <a href="mailto:hello@mynoosaheads.com">
+                <p className="mt-3">
+                  Under the Privacy Act 1988 (Cth) and the Australian Privacy
+                  Principles you can ask what personal information we hold
+                  about you, and ask us to correct it if it is wrong. In
+                  practice we hold only the email correspondence you choose to
+                  send. Email{" "}
+                  <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
                     hello@mynoosaheads.com
                   </a>{" "}
-                  and we will respond within 30 days.
+                  and we will reply within 30 days.
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-8-h">
-                <h2 id="privacy-8-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-8-h" className={CLAUSE_HEADING}>
                   Complaints
                 </h2>
-                <p>
+                <p className="mt-3">
                   If you have a privacy complaint, please email{" "}
-                  <a href="mailto:hello@mynoosaheads.com">
+                  <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
                     hello@mynoosaheads.com
                   </a>{" "}
-                  first. If you are not satisfied with our response, you can
-                  complain to the Office of the Australian Information
-                  Commissioner (OAIC) at{" "}
+                  first. If our answer doesn’t satisfy you, you can complain to
+                  the Office of the Australian Information Commissioner at{" "}
                   <a
                     href="https://www.oaic.gov.au/"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className={TEXT_LINK}
                   >
                     oaic.gov.au
                   </a>
@@ -343,62 +324,71 @@ export default function PrivacyPage() {
                 </p>
               </section>
 
-              <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-9-h">
-                <h2 id="privacy-9-h" className="v2-h2-sm">
+              <section className="mt-8 border-t border-paper-200 pt-8">
+                <h2 id="privacy-9-h" className={CLAUSE_HEADING}>
                   Changes to this policy
                 </h2>
-                <p>
-                  We will update this policy if our practices change. The
-                  current version is dated{" "}
-                  <time dateTime="2026-12-04">4 December 2026</time>, when the
-                  advertising and affiliate clauses above were added. Material
+                <p className="mt-3">
+                  We will update this policy if our practices change. This
+                  version is dated{" "}
+                  <time dateTime="2026-12-04">4 December 2026</time>. Material
                   changes will be noted at the top of this page for at least 30
                   days.
                 </p>
               </section>
             </div>
 
-            <aside className="v2-split__media">
-              <div className="v2-card">
-                <p className="v2-card__label">In short</p>
-                <ul className="v2-checklist" style={{ marginTop: "1rem" }}>
-                  <li>No newsletter, no email capture</li>
-                  <li>No login, no cookies of our own</li>
+            <aside className="v3-cat__aside">
+              <div className="v3-panel">
+                <p className="v3-panel__heading">In short</p>
+                <ul className="v3-panel__list">
+                  <li className="v3-panel__item">
+                    No newsletter, no email capture
+                  </li>
+                  <li className="v3-panel__item">
+                    No login, no cookies of our own
+                  </li>
                   {adsEnabled ? (
                     <>
-                      <li>AdSense sets its own advertising cookies</li>
-                      <li>No analytics or tracking pixel of our own</li>
+                      <li className="v3-panel__item">
+                        AdSense sets its own advertising cookies
+                      </li>
+                      <li className="v3-panel__item">
+                        No analytics or tracking pixel of our own
+                      </li>
                     </>
                   ) : (
-                    <li>No third-party tracking pixels</li>
+                    <li className="v3-panel__item">
+                      No third-party tracking pixels
+                    </li>
                   )}
-                  <li>Host-level metrics only</li>
+                  <li className="v3-panel__item">Host-level metrics only</li>
                 </ul>
               </div>
 
-              <div className="v2-card" style={{ marginTop: "1.25rem" }}>
-                <p className="v2-card__label">Related</p>
-                <ul className="v2-checklist" style={{ marginTop: "1rem" }}>
-                  <li>
-                    <Link href="/terms" className="v2-prose-link">
+              <div className="v3-panel">
+                <p className="v3-panel__heading">Related</p>
+                <ul className="v3-panel__list">
+                  <li className="v3-panel__item">
+                    <Link href="/terms" className={TEXT_LINK}>
                       Terms of use
                     </Link>
                   </li>
-                  <li>
+                  <li className="v3-panel__item">
                     <Link
                       href="/terms#advertising-and-affiliate-links"
-                      className="v2-prose-link"
+                      className={TEXT_LINK}
                     >
                       Advertising &amp; affiliate terms
                     </Link>
                   </li>
-                  <li>
-                    <Link href="/about" className="v2-prose-link">
-                      About MyNoosaHeads
+                  <li className="v3-panel__item">
+                    <Link href="/about" className={TEXT_LINK}>
+                      About {SITE.brand}
                     </Link>
                   </li>
-                  <li>
-                    <Link href="/contact" className="v2-prose-link">
+                  <li className="v3-panel__item">
+                    <Link href="/contact" className={TEXT_LINK}>
                       Contact
                     </Link>
                   </li>

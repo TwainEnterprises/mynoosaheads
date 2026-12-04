@@ -1,21 +1,13 @@
 /**
- * SiteFooter — MSN-3200 v3 chrome.
+ * SiteFooter — paper, columns of real links, one line of disclosure.
  *
- * A multi-column footer: brand + disclosure band, the sitemap columns
- * from src/data/site.ts, the five v3 hubs, a reserved footer ad slot and
- * a legal row.
+ * The disclosure block carries id="affiliate-disclosure", the anchor the
+ * Legal column links to, and renders both the short affiliate disclosure
+ * and the longer statement. Both are visible on every page.
  *
- * DISCLOSURE
- * ----------
- * The band carries id="affiliate-disclosure" — the anchor the Legal
- * column links to — and renders BOTH the canonical affiliate disclosure
- * from src/data/monetisation and the long-form compliance band from
- * src/data/site.ts. Both are visible on every page; neither is hidden
- * behind a hover or a link.
- *
- * Props stay backwards-compatible with the v2 wiring in layout.tsx
- * (columns / region / copyrightYear / complianceBand), all optional and
- * defaulting to the canonical data.
+ * Props stay compatible with the wiring in layout.tsx (columns / region /
+ * copyrightYear / complianceBand); all are optional and default to the
+ * canonical data.
  */
 
 import Link from "next/link";
@@ -57,7 +49,7 @@ export function SiteFooter(props: SiteFooterProps = {}) {
 
   return (
     <footer className="v3-chrome v3-chrome--footer">
-      {/* Reserved footer advertising band — renders nothing while ads are off. */}
+      {/* Reserved advertising band — renders nothing while ads are off. */}
       <div className="v3-ad-band v3-ad-band--plain">
         <div className="v3-container">
           <AdSlot slot="footer-leaderboard" />
@@ -69,10 +61,10 @@ export function SiteFooter(props: SiteFooterProps = {}) {
           <div>
             <p className="v3-footer__brandname">{SITE.brand}</p>
             <p className="v3-footer__tagline">
-              An independent, sourced guide to Noosa Heads — the surf, the
-              national park, where to stay, and the local rules that keep
-              everyone on the right side of a south-east swell. Built slowly,
-              sourced always, never fabricated.
+              We write about Noosa Heads and the shire around it: the surf, the
+              national park on the point, the river towns, and the hinterland
+              half an hour inland. Everything here is checked against a public
+              source, and we say so when we don’t know something.
             </p>
             <p className="v3-footer__tagline">
               <a className="v3-footer__link" href={"mailto:" + SITE.email}>
@@ -144,8 +136,8 @@ export function SiteFooter(props: SiteFooterProps = {}) {
 
         <div className="v3-footer__legal">
           <p className="v3-footer__copy">
-            © {copyrightYear} {SITE.brand}. {region}. Independent editorial —
-            not affiliated with Tourism Noosa or Noosa Shire Council.
+            © {copyrightYear} {SITE.brand}. {region}. Not affiliated with
+            Tourism Noosa or Noosa Shire Council.
           </p>
           <ul className="v3-footer__legal-links">
             <li>
@@ -174,4 +166,3 @@ export function SiteFooter(props: SiteFooterProps = {}) {
     </footer>
   );
 }
-

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * MSN-3200 v3 — <MegaMenu />.
+ * <MegaMenu /> — the header's navigation.
  *
- * The header's navigation experience: the desktop grouped mega menu, the
+ * The desktop grouped menu, the
  * tools cluster (section finder, primary CTA, burger), the mobile drawer
  * and the quick-find dialog. It is one client component because all four
  * share open/close state; SiteHeader stays a server component and hands it
@@ -34,7 +34,7 @@ import type {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { cx } from "./Pill";
+import { cx } from "./cx";
 import { isActivePath, type NavGroup, type NavLink } from "@/data/navigation";
 
 export type MegaMenuProps = {

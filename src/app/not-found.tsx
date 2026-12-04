@@ -1,8 +1,7 @@
 import { CTAButton } from "@/components/ui/v3";
 
 /**
- * 404 — MSN-3200 v3 look. Rendered inside the root layout, so the v3
- * chrome and stylesheet are already loaded.
+ * 404. Rendered inside the root layout, so the chrome is already loaded.
  */
 export default function NotFound() {
   return (
@@ -12,9 +11,8 @@ export default function NotFound() {
           <p className="v3-eyebrow">404</p>
           <h1 className="v3-display-lg">We can’t find that page</h1>
           <p className="v3-lede">
-            The page you were after doesn’t exist, or it has moved. The guide
-            is organised around eight areas and five hubs — start from the
-            homepage, or jump straight to today’s conditions.
+            The page you were after doesn’t exist, or it has moved. Start from
+            the front page, or go straight to today’s conditions.
           </p>
           <div className="v3-error__actions">
             <CTAButton href="/" variant="primary">
@@ -32,4 +30,3 @@ export default function NotFound() {
     </div>
   );
 }
-

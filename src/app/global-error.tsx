@@ -4,14 +4,9 @@ import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
 /**
- * global-error.tsx — top-level error boundary for the App Router.
- *
- * MSN-3200: this boundary replaces the root layout, so no stylesheet and
- * no font is loaded when it renders. The v3 look is therefore reproduced
- * with inline styles on the same white + sea-glass palette, rather than
- * depending on src/app/v3-chrome.css being present.
- *
- * Sentry's Next.js SDK hooks this boundary to capture the event.
+ * Top-level error boundary. It replaces the root layout, so no stylesheet and
+ * no font is loaded when it renders; the page is styled inline on the same
+ * white and ink palette instead.
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
@@ -24,7 +19,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         style={{
           margin: 0,
           backgroundColor: "#FFFFFF",
-          color: "#0A1F1B",
+          color: "#16211F",
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
         }}
@@ -42,11 +37,11 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             <p
               style={{
                 margin: 0,
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                letterSpacing: "0.16em",
+                fontSize: "0.6875rem",
+                fontWeight: 600,
+                letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                color: "#0E4A41",
+                color: "#6B7B78",
               }}
             >
               Something went wrong
@@ -54,17 +49,16 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             <h1
               style={{
                 margin: "0.75rem 0 0",
-                fontFamily: "ui-serif, Georgia, serif",
-                fontSize: "clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem)",
-                lineHeight: 1.14,
-                fontWeight: 600,
+                fontSize: "clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem)",
+                lineHeight: 1.2,
+                fontWeight: 500,
               }}
             >
               This page didn’t load
             </h1>
-            <p style={{ margin: "1rem 0 0", fontSize: "1rem", lineHeight: 1.6, color: "#26383B" }}>
-              The error has been recorded. Try again, or head back to the
-              homepage — the rest of the guide is unaffected.
+            <p style={{ margin: "1rem 0 0", fontSize: "1rem", lineHeight: 1.7, color: "#3A4A48" }}>
+              The error has been recorded. Try again, or head back to the front
+              page — the rest of the guide is unaffected.
             </p>
             <p
               style={{
@@ -81,12 +75,14 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  borderRadius: "999px",
-                  backgroundColor: "#0E4A41",
+                  borderRadius: "3px",
+                  backgroundColor: "#16211F",
                   color: "#FFFFFF",
                   fontWeight: 600,
-                  fontSize: "0.9375rem",
-                  padding: "0.75rem 1.375rem",
+                  fontSize: "0.8125rem",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  padding: "0.875rem 1.5rem",
                   textDecoration: "none",
                 }}
               >
@@ -98,12 +94,14 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  borderRadius: "999px",
-                  border: "1px solid #C3DCD7",
-                  color: "#172627",
+                  borderRadius: "3px",
+                  border: "1px solid #CDD2CE",
+                  color: "#16211F",
                   fontWeight: 600,
-                  fontSize: "0.9375rem",
-                  padding: "0.75rem 1.375rem",
+                  fontSize: "0.8125rem",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  padding: "0.875rem 1.5rem",
                   textDecoration: "none",
                 }}
               >
@@ -116,4 +114,3 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
     </html>
   );
 }
-

@@ -1,9 +1,9 @@
 /**
- * MSN-3200 — Monetisation UI (v3 rework).
+ * Commercial components: advertising positions, the partner column, the
+ * booking search strip and paid placements.
  *
- * OWNER: dexter (monetisation lane). Other lanes import these components;
- * they do NOT edit this folder. Exported names and props are a frozen
- * contract: additive optional props only.
+ * Exported names and props are a contract other pages compile against:
+ * additive optional props only.
  */
 
 export { AdSlot } from "./AdSlot";

@@ -1,15 +1,15 @@
 /**
- * MSN-3200 v3 — <CTAButton />.
+ * <CTAButton /> — one button, five looks.
  *
- * One button, five looks. Internal hrefs render through next/link; an
- * href starting with http renders a plain anchor with a safe rel and an
- * accessible name that says it opens in a new tab.
+ * Internal hrefs render through next/link; an href starting with http
+ * renders a plain anchor with a safe rel and an accessible name that says
+ * it opens in a new tab.
  */
 
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { cx } from "./Pill";
+import { cx } from "./cx";
 
 export type CTAVariant = "primary" | "sea" | "outline" | "on-dark" | "on-dark-solid";
 export type CTASize = "sm" | "md" | "lg";

@@ -1,29 +1,19 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Icons } from "@/components/ui/Icon";
-import { V2Callout, V2Figure, V2Hero, figureDimensions } from "@/components/ui/v2";
-import { CATEGORY_PHOTOS } from "@/data/photos";
-import "../../components/ui/v2/v2.css";
 
-/**
- * /webcams — MSN-3101 v2 rebuild.
- *
- * CONTENT CONTRACT: the hero eyebrow / title / subtitle / flourish, the four
- * inline photographs with their captions and Wikimedia credits, the "Six
- * public feeds" eyebrow, the "Live webcam gallery" heading, the Sprint 1.3 /
- * Sprint 2 paragraph, all six webcam cards with their operator, name,
- * description and link-out, and the Attribution callout are all carried
- * across from the v1 page verbatim. Only the presentation layer changed.
- */
+import { AdSlot } from "@/components/monetisation";
+import { PHOTOS } from "@/data/photo-library";
+import { Breadcrumbs, Hero, SectionTitle, TextBlock } from "@/components/ui/v3";
 
 export const metadata: Metadata = {
   title: "Webcams",
   description:
-    "Live coastal webcams around Noosa — Council, SLSQ, and other public feeds. We don’t scrape; we link.",
+    "Public coastal cameras around Noosa — council, surf life saving and river feeds — linked to the operators who run them.",
   alternates: { canonical: "/webcams" },
   openGraph: {
-    title: "Webcams · MyNoosaHeads",
-    description: "Coastal webcams we link to, with attribution.",
+    title: "Webcams · My Noosa Heads",
+    description: "Public feeds, with attribution.",
     url: "/webcams",
     type: "article",
   },
@@ -34,161 +24,159 @@ const CAMS = [
     name: "Noosa Main Beach",
     operator: "Sunshine Coast Council",
     description:
-      "The flagship Noosa Heads beach cam. Look north-west to see the surf club and the flags. Useful for the morning check before the walk down Hastings Street.",
+      "The main Noosa Heads camera. Look north-west for the surf club and the flags. Worth a look before the walk down Hastings Street.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
     name: "Coolum Beach",
     operator: "Sunshine Coast Council",
     description:
-      "About 25 minutes south of Noosa Heads. Useful when the south-east is running and you want a longer-period look at the swell.",
+      "About twenty-five minutes south. Useful when the south-east is running and you want a longer look at the swell.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
     name: "Mooloolaba Beach",
     operator: "Sunshine Coast Council",
     description:
-      "Mooloolaba is 40 minutes north. A different angle on the same marine district — useful if you’re deciding between the two ends of the coast.",
+      "Forty minutes north, and a different angle on the same marine district. Handy if you are choosing between the two ends of the coast.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
-    name: "SLSQ patrol flags",
+    name: "Patrol flags",
     operator: "Surf Life Saving Queensland",
     description:
-      "SLSQ publishes patrol flags and webcam stills for the patrolled beaches. Use this to confirm which flags are up before you set up at the beach.",
+      "SLSQ publishes patrol flags and stills for the patrolled beaches. Use it to confirm which flags are up before you set up on the sand.",
     href: "https://www.lifesaving.com.au/",
   },
   {
-    name: "Beachsafe beach pages",
-    operator: "Beachsafe.org.au",
+    name: "Beach pages",
+    operator: "Beachsafe",
     description:
-      "Beachsafe lists every patrolled beach in Australia with hazards, facilities, and the current patrol status. Noosa Main Beach and Sunshine Beach are both covered.",
+      "Beachsafe lists every patrolled beach in Australia with hazards, facilities and the current patrol status. Main Beach and Sunshine Beach are both covered.",
     href: "https://beachsafe.org.au/",
   },
   {
-    name: "QLD rainfall + river heights",
+    name: "Rainfall and river heights",
     operator: "Bureau of Meteorology",
     description:
-      "The BOM rainfall and river-height pages are the quickest way to see whether the Noosa River is up after a heavy shower. Useful before any river crossing.",
+      "The quickest way to see whether the Noosa River is up after a heavy shower. Worth checking before any river crossing.",
     href: "https://www.bom.gov.au/qld/flood/",
   },
 ];
 
 export default function WebcamsPage() {
-  const photos = CATEGORY_PHOTOS["webcams"];
-  const inlineDims = photos.inline.map((photo) => figureDimensions(photo.url));
+  const hero = PHOTOS.sunshine;
 
   return (
-    <div className="v2-root">
-      <V2Hero
-        imageSrc={photos.hero.url}
-        imageAlt={photos.hero.caption}
-        eyebrow="Public feeds · we link, we don’t scrape"
-        titleLine="Webcams"
-        subtitle="A short, honest list of public coastal webcams around Noosa. Where the operator allows embedding with attribution, we link; where the feed requires a link-out, we link."
-        flourish="Check the cam before you check the car keys."
+    <div className="v3-root">
+      <Hero
+        variant="short"
+        image={{ src: hero.url, alt: hero.caption }}
+        priority
+        kicker="Check the cam before you check the car keys"
+        title="Webcams"
+        lede="A short list of public coastal cameras around Noosa. Where an operator allows an embed with attribution we use it; where they want you on their own page, we link there."
         credit={
           <>
-            {photos.hero.caption} · Photo: {photos.hero.author} / Wikimedia
-            Commons · {photos.hero.licence}
+            {hero.caption} Photo:{" "}
+            <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
+              {hero.author} / Wikimedia Commons
+            </a>{" "}
+            · {hero.licence}
           </>
-        }
-        actions={
-          <a className="v2-btn v2-btn--gold" href="#cams-h">
-            See the feeds
-            <span className="v2-arrow" aria-hidden="true">
-              →
-            </span>
-          </a>
         }
       />
 
-      {/* ── Inline photo gallery ─────────────────────────────────────── */}
-      <section className="v2-band v2-band--light" aria-label="Webcam subject photos">
-        <div className="v2-container">
-          <div className="v2-grid v2-grid--2">
-            {photos.inline.slice(0, 4).map((p, i) => (
-              <V2Figure
-                key={p.url}
-                src={p.url}
-                width={inlineDims[i].width}
-                height={inlineDims[i].height}
-                caption={p.caption}
-                credit={`Photo: ${p.author} / Wikimedia Commons · ${p.licence}`}
-                eager
-              />
-            ))}
-          </div>
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Webcams" }]} />
+
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <TextBlock width="narrow">
+            <p className="v3-lede">
+              We don’t scrape or re-host anyone’s feed. Each link below opens the
+              operator’s own page, so what you see is what they are publishing
+              right now rather than a still we cached last week.
+            </p>
+          </TextBlock>
         </div>
       </section>
 
-      {/* ── Live webcam gallery ──────────────────────────────────────── */}
-      <section className="v2-band v2-band--platinum" aria-labelledby="cams-h">
-        <div className="v2-container">
-          <p className="v2-eyebrow-pill">
-            <span className="v2-dot" aria-hidden="true" />
-            Six public feeds
-          </p>
-          <h2 id="cams-h" className="v2-h2" style={{ marginTop: "1.25rem" }}>
-            Live webcam gallery
-          </h2>
-          <p className="v2-lead" style={{ marginTop: "1.25rem" }}>
-            Sprint 1.3 ships the editorial shell; Sprint 2 will wire live
-            embeds where the operators permit it. Until then, every tile
-            links out to the operator’s own page so you’re not seeing a stale
-            thumbnail pretending to be live.
-          </p>
+      <div className="v3-ad-band v3-ad-band--plain">
+        <div className="v3-container">
+          <AdSlot slot="section-leaderboard" />
+        </div>
+      </div>
 
-          <div className="v2-grid v2-grid--3" style={{ marginTop: "var(--v2-space-xl)" }}>
-            {CAMS.map((cam) => (
-              <article key={cam.name} className="v2-card">
-                <p className="v2-card__label">{cam.operator}</p>
-                <h3 className="v2-card__title">{cam.name}</h3>
-                {/* Empty-state tile — live embed arrives when the operator
-                    permits it. */}
-                <div
-                  className="v2-cam-empty"
-                  role="img"
-                  aria-label={`${cam.name} — live embed coming soon`}
-                >
-                  <Icons.Camera size={32} />
+      <section className="v3-section">
+        <div className="v3-container">
+          <SectionTitle kicker="Six public feeds" title="Where to look" />
+          <ol className="v3-numbered" style={{ marginTop: "2rem" }}>
+            {CAMS.map((cam, index) => (
+              <li className="v3-numbered__item" key={cam.name}>
+                <span className="v3-numbered__num" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="v3-numbered__title">{cam.name}</h3>
+                  <p className="v3-caption" style={{ marginTop: "0.35rem" }}>
+                    {cam.operator}
+                  </p>
+                  <p className="v3-numbered__body">{cam.description}</p>
+                  <p style={{ marginTop: "0.75rem" }}>
+                    <a
+                      className="v3-lead__more"
+                      href={cam.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open {cam.operator}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </p>
                 </div>
-                <p className="v2-card__body">{cam.description}</p>
-                <a
-                  className="v2-card__cta"
-                  href={cam.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open {cam.operator} →
-                </a>
-              </article>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* ── Attribution ──────────────────────────────────────────────── */}
-      <section className="v2-band v2-band--deep" aria-labelledby="attribution-h">
-        <div className="v2-container">
-          <h2 id="attribution-h" className="sr-only">
-            Attribution
-          </h2>
-          <V2Callout
-            title="Attribution"
-            onDark
-            body={
-              <>
-                <p>
-                  All webcams listed on this page are public feeds operated by
-                  Sunshine Coast Council, Surf Life Saving Queensland, Beachsafe,
-                  or the Bureau of Meteorology. We don’t scrape or re-host. If
-                  you operate a public coastal webcam that should be listed here,{" "}
-                  <Link href="/contact">drop us a line</Link>.
-                </p>
-              </>
-            }
-          />
+      <section className="v3-section v3-section--wash">
+        <div className="v3-container">
+          <SectionTitle kicker="What the cameras see" title="The coast, south to north" />
+          <div className="v3-strip v3-strip--even" style={{ marginTop: "1.75rem" }}>
+            {[PHOTOS.mainBeach, PHOTOS.sunshine, PHOTOS.peregian].map((photo) => (
+              <div className="v3-strip__item" key={photo.url}>
+                <Image
+                  src={photo.url}
+                  alt={photo.caption}
+                  fill
+                  sizes="(min-width: 900px) 30vw, 92vw"
+                />
+              </div>
+            ))}
+            <p className="v3-strip__note">
+              Main Beach, Sunshine Beach and Peregian. Photographs:{" "}
+              {PHOTOS.mainBeach.author} ({PHOTOS.mainBeach.licence}),{" "}
+              {PHOTOS.sunshine.author} ({PHOTOS.sunshine.licence}) and{" "}
+              {PHOTOS.peregian.author} ({PHOTOS.peregian.licence}) / Wikimedia
+              Commons.
+            </p>
+          </div>
+
+          <aside className="v3-note" style={{ marginTop: "2.5rem" }}>
+            <p className="v3-note__title">Attribution</p>
+            <div className="v3-note__body">
+              <p>
+                Every feed listed here is operated by Sunshine Coast Council, Surf
+                Life Saving Queensland, Beachsafe or the Bureau of Meteorology. If
+                you run a public coastal camera that should be on this page,{" "}
+                <Link href="/contact" className="v3-link">
+                  tell us
+                </Link>
+                .
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
     </div>

@@ -1,24 +1,29 @@
 /**
- * MSN-3200 — <AffiliateRail /> (v3 rework).
+ * <AffiliateRail /> — the "where to stay" / "partner picks" column.
  *
- * OWNER: dexter (monetisation lane). Frozen contract:
+ * Contract:
  *   <AffiliateRail source="stay-hotels" heading="..." />
  *   props: { source?: string; category?: AffiliatePartner["category"];
  *            heading?: string; limit?: number }
+ *   additive optional props: subheading, headingLevel, className
  *
  * Server component — no client state, no hydration cost.
  *
+ * Presentation: a magazine column, not an advertising unit. A plain heading,
+ * one honest line of copy, then entries set as a ruled list — photograph,
+ * name, one sentence, a text link. No pills, no badges, no card grid.
+ *
  * Disclosure rules (Competition and Consumer Act 2010 (Cth) Sch 2):
  *   - every outbound link carries rel="sponsored nofollow noopener";
- *   - the canonical AFFILIATE_DISCLOSURE is rendered visibly on the rail,
- *     not hidden in a tooltip or a footer;
- *   - a listing that is still a placeholder is labelled as carrying no
+ *   - the canonical AFFILIATE_DISCLOSURE is rendered visibly beneath the
+ *     column, not hidden in a tooltip or a footer;
+ *   - a listing we have no agreement with is described as carrying no
  *     commission, so we never imply a commercial relationship that does not
  *     exist.
  *
  * Filtering: `source` matches a partner slug. If no slug matches, we fall
  * back to treating `source` as a category, so `source="stay"` still returns
- * the stay listings rather than an empty rail. An empty result renders
+ * the stay listings rather than an empty column. An empty result renders
  * nothing at all — no orphan heading.
  */
 
@@ -44,6 +49,16 @@ export interface AffiliateRailProps {
   headingLevel?: 2 | 3;
   className?: string;
 }
+
+/**
+ * Shown when a page does not pass its own line. True for every category: we
+ * hold no inventory, we quote nothing, and the listing belongs to someone else.
+ */
+const DEFAULT_LINE =
+  "We don’t book any of this ourselves. Each link opens a listing run by someone else, where you can see current prices and availability.";
+
+const TEXT_LINK =
+  "text-eucalyptus-800 underline decoration-eucalyptus-300 underline-offset-4 transition hover:text-eucalyptus-900 hover:decoration-eucalyptus-600";
 
 function selectPartners({
   source,
@@ -73,13 +88,13 @@ function headingId(heading: string, source?: string, category?: string): string 
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return `v3-affiliate-rail-${slug || "listings"}`;
+  return `partner-picks-${slug || "listings"}`;
 }
 
 export function AffiliateRail({
   source,
   category,
-  heading = "Recommended",
+  heading = "Places to start",
   limit = 4,
   subheading,
   headingLevel = 2,
@@ -96,83 +111,99 @@ export function AffiliateRail({
     <section
       className={["v3-affiliate-rail", className].filter(Boolean).join(" ")}
       aria-labelledby={id}
-      data-v3-affiliate-rail={source ?? category ?? "all"}
+      data-affiliate-rail={source ?? category ?? "all"}
     >
       <header className="max-w-prose">
-        <p className="eyebrow">Partner listings</p>
-        <Heading id={id} className="mt-2 font-display text-display-sm text-ink-900">
+        <Heading
+          id={id}
+          className="font-body text-body-lg font-semibold uppercase tracking-[0.16em] text-ink-900"
+        >
           {heading}
         </Heading>
-        {subheading ? (
-          <p className="mt-2 text-body text-ink-700">{subheading}</p>
-        ) : null}
+        <p className="mt-3 text-body text-ink-700">
+          {subheading ?? DEFAULT_LINE}
+        </p>
       </header>
 
-      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-8 divide-y divide-paper-300 border-t border-paper-300">
         {items.map((partner) => (
-          <li key={partner.slug} className="card flex h-full flex-col">
-            {partner.image ? (
-              <div className="relative h-44 w-full overflow-hidden bg-paper-100">
-                <Image
-                  src={partner.image}
-                  alt={partner.imageAlt ?? partner.name}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            ) : null}
-
-            <div className="card-body flex flex-1 flex-col">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-display text-headline-lg text-ink-900">
-                  {partner.name}
-                </h3>
-                <span className="pill-disclosure shrink-0">
-                  {partner.placeholder ? "Listing" : "Affiliate"}
-                </span>
-              </div>
-
-              <p className="mt-2 text-body-sm text-ink-700">{partner.blurb}</p>
-
-              {partner.priceNote ? (
-                <p className="mt-2 text-caption text-ink-600">{partner.priceNote}</p>
+          <li key={partner.slug} className="py-8">
+            <article
+              className={
+                partner.image
+                  ? "grid gap-6 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:items-start sm:gap-10"
+                  : "block"
+              }
+            >
+              {partner.image ? (
+                <figure className="m-0">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-paper-100">
+                    {/*
+                      unoptimized: the photograph host is not on the image
+                      optimiser allowlist, so the file is served straight from
+                      Wikimedia. A missing allowlist entry must never leave an
+                      empty frame on the page.
+                    */}
+                    <Image
+                      src={partner.image}
+                      alt={partner.imageAlt ?? partner.name}
+                      fill
+                      unoptimized
+                      sizes="(min-width: 640px) 16rem, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  {partner.imageCredit ? (
+                    <figcaption className="mt-2 text-[11px] leading-snug text-ink-500">
+                      Photo: {partner.imageCredit}
+                    </figcaption>
+                  ) : null}
+                </figure>
               ) : null}
 
-              <p className="mt-4 flex flex-1 items-end">
-                <a
-                  href={partner.url}
-                  target="_blank"
-                  rel={AFFILIATE_LINK_REL}
-                  className="btn-outline btn-sm"
-                  aria-label={`${partner.cta ?? "View options"} — ${partner.name} (opens in a new tab)`}
-                >
-                  {partner.cta ?? "View options"}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </p>
-            </div>
-
-            {partner.imageCredit ? (
-              <p className="border-t border-paper-200 px-5 py-2 text-[11px] text-ink-500">
-                Photo: {partner.imageCredit}
-              </p>
-            ) : null}
+              <div className="min-w-0">
+                <h3 className="font-display text-headline-sm text-ink-900">
+                  {partner.name}
+                </h3>
+                <p className="mt-2 max-w-prose text-body text-ink-700">
+                  {partner.blurb}
+                </p>
+                <p className="mt-4">
+                  <a
+                    href={partner.url}
+                    target="_blank"
+                    rel={AFFILIATE_LINK_REL}
+                    className={`${TEXT_LINK} text-body-sm font-semibold`}
+                    aria-label={`${partner.cta ?? "Open the listing"} — ${partner.name} (opens in a new tab)`}
+                  >
+                    {partner.cta ?? "Open the listing"}
+                    <span aria-hidden="true"> →</span>
+                  </a>
+                </p>
+              </div>
+            </article>
           </li>
         ))}
       </ul>
 
-      <footer className="mt-6 rounded-lg border border-paper-200 bg-paper-100 p-4">
-        <p className="text-body-sm text-ink-700">{AFFILIATE_DISCLOSURE}</p>
+      <footer className="border-t border-paper-300 pt-5">
+        <p className="max-w-prose text-caption text-ink-600">
+          {AFFILIATE_DISCLOSURE}
+        </p>
         {anyPlaceholder ? (
-          <p className="mt-2 text-body-sm text-ink-700">{PLACEHOLDER_DISCLOSURE}</p>
+          <p className="mt-2 max-w-prose text-caption text-ink-600">
+            {PLACEHOLDER_DISCLOSURE}
+          </p>
         ) : null}
-        <p className="mt-2 text-caption text-ink-600">
-          <Link href="/terms#advertising-and-affiliate-links" className="link">
+        <p className="mt-2 text-caption text-ink-500">
+          <Link
+            href="/terms#advertising-and-affiliate-links"
+            className={TEXT_LINK}
+          >
             How we make money
-          </Link>{" "}
-          ·{" "}
-          <Link href="/privacy#advertising" className="link">
+          </Link>
+          {" · "}
+          <Link href="/privacy#advertising" className={TEXT_LINK}>
             Advertising and cookies
           </Link>
         </p>

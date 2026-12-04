@@ -1,29 +1,30 @@
 /**
- * MSN-3200 — Monetisation configuration and data (v3 "visitnoosa" rework).
+ * Commercial configuration and data for the site.
  *
- * OWNER: dexter (monetisation lane). Other lanes import from here; they do NOT
- * edit it. Every exported name and every component prop signature in
- * src/components/monetisation/ is a frozen contract the other lanes compile
- * against — additive optional fields are allowed, removals are not.
+ * Every exported name here, and every component prop signature in
+ * src/components/monetisation/, is a contract other pages compile against:
+ * additive optional fields are allowed, removals are not.
  *
  * ── Commercial data policy ────────────────────────────────────────────────
- * Placeholder commercial relationships only. No invented prices, ratings,
- * phone numbers, addresses or partner names that could be mistaken for a real
- * booking quote. Every partner record carries `placeholder: true` until Tim
- * signs a real affiliate agreement; the UI reads that flag and tells the
- * reader plainly when a link carries no commission.
+ * No invented prices, ratings, phone numbers, addresses or partner names
+ * that could be mistaken for a real booking quote. Every partner record
+ * carries `placeholder: true` until an agreement is signed; the interface
+ * reads that flag and tells the reader plainly when a link carries no
+ * commission.
  *
  * ── Where the URLs come from (checked 2026-12-04) ─────────────────────────
  *   - The six Visit Noosa listing pages below returned HTTP 200 on
  *     2026-12-04 (HEAD, redirect-followed).
  *   - The Booking.com / Stayz / Airbnb / Expedia search URLs are the same ones
- *     already published on /accommodation, so the monetisation layer does not
- *     introduce a second, conflicting set of partner links.
+ *     already published on /accommodation, so there is only one set of partner
+ *     links on the site.
  *   - No affiliate tag is appended anywhere in this file. Tags are added to
  *     `affiliateQuery` only when an agreement is signed.
+ *   - Photographs come from src/data/photo-library.ts. Nothing else is
+ *     hotlinked.
  */
 
-import { CATEGORY_PHOTOS } from "@/data/photos";
+import { PHOTOS } from "@/data/photo-library";
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Display advertising
@@ -62,13 +63,13 @@ export interface AdSlotConfig {
   adsenseFormat?: "auto" | "rectangle" | "vertical" | "horizontal" | "fluid";
   /** Cap on the reserved container width (px). Omit for full width. */
   maxWidth?: number;
-  /** Where the slot is designed to sit — documentation for the page lanes. */
+  /** Where the slot is designed to sit — documentation for the page files. */
   placement?: string;
 }
 
 /**
  * The slot registry. Slot NAMES are the contract; the numeric AdSense ad-unit
- * ids are supplied at build time via NEXT_PUBLIC_ADSENSE_SLOTS (see
+ * ids are supplied through NEXT_PUBLIC_ADSENSE_SLOTS (see
  * src/lib/ads.ts) so no ad-unit id is hard-coded in the repository.
  */
 export const AD_SLOTS: Record<AdSlotName, AdSlotConfig> = {
@@ -168,7 +169,7 @@ export interface AffiliatePartner {
   category: AffiliateCategory;
   /**
    * true = no signed agreement yet, so the link carries no commission and the
-   * rail says so. Flip to false only when an agreement is actually signed.
+   * column says so. Flip to false only when an agreement is actually signed.
    */
   placeholder: boolean;
   image?: string;
@@ -177,17 +178,11 @@ export interface AffiliatePartner {
   /* ── additive, optional ─────────────────────────────────────────────── */
   imageAlt?: string;
   imageCredit?: string;
-  /** Call-to-action text for the card button. */
+  /** Link text for the entry. */
   cta?: string;
   /** Affiliate programme name, shown once a real agreement exists. */
   programme?: string;
 }
-
-const ACCOMMODATION = CATEGORY_PHOTOS["accommodation"];
-const NATIONAL_PARK = CATEGORY_PHOTOS["noosa-national-park"];
-const SURF = CATEGORY_PHOTOS["surf-and-weather"];
-const TRAVEL = CATEGORY_PHOTOS["travel-and-transport"];
-const THINGS_TO_DO = CATEGORY_PHOTOS["things-to-do"];
 
 function credit(photo: { author: string; licence: string }): string {
   return `${photo.author} / Wikimedia Commons · ${photo.licence}`;
@@ -196,89 +191,87 @@ function credit(photo: { author: string; licence: string }): string {
 export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
   {
     slug: "stay-hotels",
-    name: "Noosa hotel & resort partners",
+    name: "Hotels and resorts",
     blurb:
-      "Bookable rooms across Hastings Street, Noosa Junction and Noosaville.",
+      "The official Noosa listing of hotels and resorts, from Hastings Street down to Noosaville.",
     url: "https://www.visitnoosa.com.au/stay/hotels-resorts",
     category: "stay",
     placeholder: true,
-    image: ACCOMMODATION.hero.url,
-    imageAlt: ACCOMMODATION.hero.caption,
-    imageCredit: credit(ACCOMMODATION.hero),
-    priceNote: "Rates are set by each operator — check the live listing.",
-    cta: "See hotels & resorts",
+    image: PHOTOS.hastings.url,
+    imageAlt: PHOTOS.hastings.caption,
+    imageCredit: credit(PHOTOS.hastings),
+    cta: "Open the hotels and resorts listing",
   },
   {
     slug: "stay-apartments",
-    name: "Self-contained apartment partners",
+    name: "Self-contained apartments",
     blurb:
-      "Apartments and holiday letting for longer stays across the shire.",
+      "Apartments and holiday lets for a longer stay, anywhere from Sunshine Beach to the river.",
     url: "https://www.visitnoosa.com.au/stay/self-contained-apartments",
     category: "stay",
     placeholder: true,
-    image: ACCOMMODATION.inline[3].url,
-    imageAlt: ACCOMMODATION.inline[3].caption,
-    imageCredit: credit(ACCOMMODATION.inline[3]),
-    priceNote: "Rates are set by each operator — check the live listing.",
-    cta: "See apartments",
+    image: PHOTOS.sunshine.url,
+    imageAlt: PHOTOS.sunshine.caption,
+    imageCredit: credit(PHOTOS.sunshine),
+    cta: "Open the apartments listing",
   },
   {
     slug: "activities-tours",
-    name: "Tours & activity partners",
+    name: "Tours and sights",
     blurb:
-      "Surf lessons, whale watching, hinterland tours and local cruises.",
+      "The official listing of tours and sights, from a surf lesson on the point to a run out through the hinterland.",
     url: "https://www.visitnoosa.com.au/see-do/tours-sights-to-see",
     category: "activities",
     placeholder: true,
-    image: NATIONAL_PARK.inline[1].url,
-    imageAlt: NATIONAL_PARK.inline[1].caption,
-    imageCredit: credit(NATIONAL_PARK.inline[1]),
-    priceNote: "Tour prices are operator-set — check the live listing.",
-    cta: "See tours",
+    image: PHOTOS.laguna.url,
+    imageAlt: PHOTOS.laguna.caption,
+    imageCredit: credit(PHOTOS.laguna),
+    cta: "Open the tours listing",
   },
   {
     slug: "activities-water",
-    name: "Water activity partners",
-    blurb: "Kayaks, surfboards, SUPs and boat hire around the Noosa bar.",
+    name: "On the water",
+    blurb:
+      "Kayaks, boards and boat hire around the Noosa bar and up the river.",
     url: "https://www.visitnoosa.com.au/see-do/water-activities",
     category: "activities",
     placeholder: true,
-    image: SURF.inline[2].url,
-    imageAlt: SURF.inline[2].caption,
-    imageCredit: credit(SURF.inline[2]),
-    priceNote: "Hire rates are operator-set — check the live listing.",
-    cta: "See water activities",
+    image: PHOTOS.riverBoats.url,
+    imageAlt: PHOTOS.riverBoats.caption,
+    imageCredit: credit(PHOTOS.riverBoats),
+    cta: "Open the water activities listing",
   },
   {
     slug: "transport-parking",
-    name: "Parking & transport partners",
+    name: "Getting around",
     blurb:
-      "Secure parking, airport transfers and coach services on the Sunshine Coast.",
+      "Parking, airport transfers and coach services on the Sunshine Coast.",
     url: "https://www.visitnoosa.com.au/getting-around",
     category: "transport",
     placeholder: true,
-    image: TRAVEL.inline[2].url,
-    imageAlt: TRAVEL.inline[2].caption,
-    imageCredit: credit(TRAVEL.inline[2]),
-    cta: "See getting around",
+    image: PHOTOS.headlandView.url,
+    imageAlt: PHOTOS.headlandView.caption,
+    imageCredit: credit(PHOTOS.headlandView),
+    cta: "Open the getting around guide",
   },
   {
     slug: "dining-tables",
-    name: "Restaurant booking partners",
-    blurb: "Hastings Street dining and bookable long lunches.",
+    name: "Eat and drink",
+    blurb:
+      "Hastings Street dining, and the long lunches worth booking ahead for.",
     url: "https://www.visitnoosa.com.au/see-do/eat-drink",
     category: "dining",
     placeholder: true,
-    image: THINGS_TO_DO.inline[1].url,
-    imageAlt: THINGS_TO_DO.inline[1].caption,
-    imageCredit: credit(THINGS_TO_DO.inline[1]),
-    cta: "See eat & drink",
+    image: PHOTOS.market.url,
+    imageAlt: PHOTOS.market.caption,
+    imageCredit: credit(PHOTOS.market),
+    cta: "Open the eat and drink listing",
   },
 ];
 
 /**
  * The canonical affiliate disclosure. Rendered visibly wherever an affiliate
- * rail appears — never hidden behind a hover, a tooltip or a footer link.
+ * column appears — never hidden behind a hover, a tooltip or a footer link.
  * Framed for the Competition and Consumer Act 2010 (Cth) Schedule 2
  * (Australian Consumer Law): the commercial connection is disclosed before
  * the reader clicks.
@@ -287,11 +280,11 @@ export const AFFILIATE_DISCLOSURE =
   "Some links on this site are affiliate links. If you book or buy through them we may earn a small commission at no extra cost to you. It does not change the price you pay, and we only recommend things we would use ourselves.";
 
 /**
- * Shown on a rail that still carries placeholder listings, so the reader is
- * never told a commercial relationship exists when it does not.
+ * Shown on a column that still carries listings we have no agreement with, so
+ * the reader is never told a commercial relationship exists when it does not.
  */
 export const PLACEHOLDER_DISCLOSURE =
-  "Placeholder listings: we have not signed an agreement with these operators yet, so these links carry no commission. They open the operator’s own public listing.";
+  "We have no agreement with these operators yet, so nothing here earns us a commission. Each link opens the operator’s own public listing.";
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Booking search (BookingBar)
@@ -414,7 +407,7 @@ export interface BookingSearchInput {
 }
 
 /**
- * Build the outbound search URL for a partner. Only parameters the partner
+ * Assemble the outbound search URL for a partner. Only parameters the partner
  * actually accepts are sent, and empty values are dropped rather than sent
  * blank. Pure function — no network, no availability, no price.
  */
@@ -469,9 +462,9 @@ export const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? ""
 /** Canonical statement of how the site makes money — used by /terms. */
 export const MONETISATION_MODEL = {
   advertising:
-    "Display advertising is served by Google AdSense when NEXT_PUBLIC_ADSENSE_CLIENT_ID and NEXT_PUBLIC_ADSENSE_SLOTS are configured. With no client id configured, no advertising script is loaded and no advertising cookie is set.",
+    "Display advertising is served by Google AdSense when advertising is switched on for this site. While advertising is off, no advertising script is loaded and no advertising cookie is set.",
   affiliate:
-    "Affiliate links go to third-party booking and listing sites. Until an agreement is signed, every partner record is flagged placeholder: true and the link carries no commission.",
+    "Links to booking and listing sites can earn us a commission once an agreement is signed. Until then, every partner link carries no commission and the page says so.",
   editorialFirewall:
     "Advertisers and affiliate programmes cannot buy editorial coverage. Commercial relationships do not change what we publish, and we do not accept payment for a recommendation.",
 } as const;

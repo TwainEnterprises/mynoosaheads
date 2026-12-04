@@ -22,6 +22,13 @@ const nextConfig = {
         port: "",
         pathname: "/wikipedia/commons/**",
       },
+      {
+        // Wikimedia also serves some thumbnails from this host.
+        protocol: "https",
+        hostname: "thumb.wikimedia.org",
+        port: "",
+        pathname: "/wikipedia/commons/**",
+      },
     ],
   },
   trailingSlash: false,

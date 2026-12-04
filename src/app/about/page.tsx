@@ -1,319 +1,178 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { V2Hero, V2TrustRow } from "@/components/ui/v2";
-import { ABOUT_BRAND_IMAGE } from "@/data/photos";
-import "../../components/ui/v2/v2.css";
 
-/**
- * /about — MSN-3101 v2 rebuild.
- *
- * CONTENT CONTRACT: the brand statement (all three lines, the editorial
- * sign-off and the photo credit), the hero eyebrow / title / subtitle /
- * flourish, the four editorial sections — What we cover, How we work,
- * Who writes it, Hosting and stack — with every paragraph, the Affiliate
- * marker, the "drop us a line" link, the "At a glance" facts and the
- * legal links are all carried across from the v1 page verbatim. Only the
- * presentation layer changed.
- */
+import { AFFILIATE_DISCLOSURE } from "@/data/monetisation";
+import { PHOTOS } from "@/data/photo-library";
+import { Breadcrumbs, Hero, LocalNote, PhotoFrame, SectionTitle, TextBlock } from "@/components/ui/v3";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About MyNoosaHeads — what we cover, who writes it, and how the publication is set up.",
+    "Who writes My Noosa Heads, what we cover, how we check it, and what we will not do.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About · MyNoosaHeads",
-    description: "What we cover, who writes it, and how the publication is set up.",
+    title: "About · My Noosa Heads",
+    description: "What we cover, who writes it, and how we check it.",
     url: "/about",
     type: "article",
   },
 };
 
-const TRUST_ROW = [
-  {
-    label: "Bureau of Meteorology",
-    href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml",
-  },
-  {
-    label: "Open-Meteo",
-    href: "https://open-meteo.com/en/docs/marine-weather-api",
-  },
+const TRUST = [
+  { label: "Bureau of Meteorology", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml" },
+  { label: "Open-Meteo", href: "https://open-meteo.com/en/docs/marine-weather-api" },
   { label: "QPWS", href: "https://www.qld.gov.au/environment/parks" },
-  {
-    label: "Noosa Council",
-    href: "https://www.noosa.qld.gov.au/Community/About-Noosa",
-  },
+  { label: "Noosa Council", href: "https://www.noosa.qld.gov.au/Community/About-Noosa" },
 ];
 
 export default function AboutPage() {
+  const hero = PHOTOS.parkSunset;
+
   return (
-    <div className="v2-root">
-      {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <V2Hero
-        imageSrc={ABOUT_BRAND_IMAGE.url}
-        imageAlt={ABOUT_BRAND_IMAGE.caption}
-        eyebrow="About"
-        titleLine="MyNoosaHeads"
-        subtitle="An independent, sourced, slow-guide field manual for Noosa Heads and the surrounding shire. Built slowly, on the Sunshine Coast."
-        flourish="By the headland, by the bar."
+    <div className="v3-root">
+      <Hero
+        variant="short"
+        image={{ src: hero.url, alt: hero.caption }}
+        priority
+        kicker="By the headland, by the bar"
+        title="About this guide"
+        lede="A small publication about one place: Noosa Heads, the river towns behind it and the hills inland. We write it the way a local would tell you, and we check it the way a local would check it."
         credit={
           <>
-            {ABOUT_BRAND_IMAGE.caption} · Photo: {ABOUT_BRAND_IMAGE.author} /
-            Wikimedia Commons · {ABOUT_BRAND_IMAGE.licence}
-          </>
-        }
-        actions={
-          <>
-            <a className="v2-btn v2-btn--gold" href="#brand-statement">
-              The brand statement
-              <span className="v2-arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-            <Link className="v2-btn v2-btn--glass" href="/contact">
-              Drop us a line
-            </Link>
+            {hero.caption} Photo:{" "}
+            <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
+              {hero.author} / Wikimedia Commons
+            </a>{" "}
+            · {hero.licence}
           </>
         }
       />
 
-      <V2TrustRow items={TRUST_ROW} />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
 
-      {/* ── Brand statement ──────────────────────────────────────────── */}
-      <section
-        id="brand-statement"
-        className="v2-band v2-band--deep"
-        aria-labelledby="brand-statement-h"
-      >
-        <div className="v2-container">
-          <p className="v2-eyebrow v2-eyebrow--on-dark">Brand statement</p>
-          <blockquote style={{ margin: "1.25rem 0 0" }}>
-            <p
-              style={{
-                fontFamily: "var(--font-display)",
-                fontStyle: "italic",
-                fontSize: "clamp(2.25rem, 1.6rem + 3.2vw, 4rem)",
-                lineHeight: 1.05,
-                letterSpacing: "-0.03em",
-                color: "var(--v2-gold-300)",
-                margin: 0,
-              }}
-            >
-              By the headland, by the bar.
+      <section className="v3-section v3-section--tight">
+        <div className="v3-container">
+          <TextBlock width="narrow">
+            <p className="v3-lede">
+              We cover Noosa Heads, Noosaville, Tewantin, Sunshine Beach, Peregian
+              and the western villages — Pomona, Cooran, Kin Kin and Cooroy. Eight
+              areas: surf and weather, the national park, accommodation, things to
+              do, fishing, boats, travel and webcams.
             </p>
-            <p
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem)",
-                lineHeight: 1.28,
-                color: "var(--v2-mist-100)",
-                margin: "1.5rem 0 0",
-                maxWidth: "42ch",
-              }}
-            >
-              MyNoosaHeads is a slow-guide field manual for Noosa Heads —
-              surf and weather, the national park, accommodation, and the
-              local rules that keep everyone on the right side of a
-              south-east swell.
-            </p>
-            <p
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem)",
-                lineHeight: 1.28,
-                color: "var(--v2-mist-100)",
-                margin: "0.85rem 0 0",
-                maxWidth: "42ch",
-              }}
-            >
-              Built slowly, sourced always, never fabricated
-              <span
-                className="ml-2 inline-block h-2.5 w-2.5 rounded-full align-middle"
-                style={{ backgroundColor: "var(--v2-gold-500)" }}
-                aria-hidden="true"
-              />
-            </p>
-          </blockquote>
-          <p
-            style={{
-              fontFamily: "var(--font-accent)",
-              fontSize: "clamp(1.35rem, 1.15rem + 0.9vw, 1.875rem)",
-              color: "var(--v2-mist-200)",
-              marginTop: "1.75rem",
-            }}
-          >
-            — Editorial, MyNoosaHeads
-          </p>
-          <p className="v2-band__note">
-            Photo above:{" "}
-            <span style={{ fontWeight: 600 }}>{ABOUT_BRAND_IMAGE.caption}</span>{" "}
-            — Photo: {ABOUT_BRAND_IMAGE.author} / Wikimedia Commons ·{" "}
-            {ABOUT_BRAND_IMAGE.licence}
-          </p>
+          </TextBlock>
         </div>
       </section>
 
-      {/* ── Editorial body ───────────────────────────────────────────── */}
-      <section className="v2-band v2-band--light" aria-labelledby="what-h">
-        <div className="v2-container">
-          <div className="v2-split">
-            <div>
-              {/*
-                MSN-3101 REWORK (Victor N4): this band carried an h2
-                "What we cover" immediately followed by an h3
-                "What we cover" — the same words twice on screen. The band
-                level heading is gone and the four section headings are now
-                h2s, so the string appears once and the heading order is
-                h1 -> h2 with no level skipped. No copy was changed: the
-                section heading text is exactly what it was.
-              */}
-              <div className="v2-prose">
-                <section aria-labelledby="what-h">
-                  <h2
-                    id="what-h"
-                    className="v2-h2-sm"
-                    style={{ marginBottom: "0.75rem" }}
-                  >
-                    What we cover
-                  </h2>
-                  <p>
-                    MyNoosaHeads covers Noosa Heads, Noosaville, Tewantin,
-                    Sunshine Beach, Peregian, and the western shire villages
-                    (Pomona, Cooran, Kin Kin, Cooroy). Eight functional areas:
-                    surf and weather, the national park, accommodation, things
-                    to do, fishing, boats, travel, and webcams.
+      <section className="v3-section">
+        <div className="v3-container">
+          <div className="v3-rail v3-rail--feature">
+            <div className="v3-stack-lg">
+              <div>
+                <SectionTitle kicker="How we work" title="Check it, then write it" />
+                <TextBlock width="normal">
+                  <p style={{ marginTop: "1.25rem" }}>
+                    Every claim on this site points at a public source — usually a
+                    government page (the Bureau of Meteorology, QPWS, Marine Safety
+                    Queensland, QLD Traffic, Noosa Council), an industry body, or a
+                    service like Beachsafe. Where the authority is the point, we
+                    link rather than paraphrase.
                   </p>
                   <p>
-                    We organise the guide around what locals actually do, not
-                    what the visitor brochure leads with. The result is a
-                    publication that opens with a surf report and ends with a
-                    description of the hinterland — both honest, both useful,
-                    both sourced.
+                    The live figures refresh themselves from those feeds. Nobody
+                    pushes them by hand and nobody edits the numbers. If a feed
+                    fails, the row says unavailable instead of guessing.
                   </p>
-                </section>
+                  <p>
+                    The copy is checked against the current QPWS and council pages,
+                    and corrected when something has moved. There is no newsletter,
+                    no login, no pop-ups and no email capture.
+                  </p>
+                </TextBlock>
+              </div>
 
-                <section aria-labelledby="about-work-h" style={{ marginTop: "2.25rem" }}>
-                  <h2
-                    id="about-work-h"
-                    className="v2-h2-sm"
-                    style={{ marginBottom: "0.75rem" }}
-                  >
-                    How we work
-                  </h2>
-                  <p>
-                    Every claim on this site links to a public source —
-                    usually a government page (BOM, QPWS, MSQ, QLD Traffic,
-                    Noosa Council), an industry body (Tourism Noosa, Visit
-                    Sunshine Coast), or a third-sector service (Beachsafe,
-                    SLSQ). Affiliate links are marked{" "}
-                    <span className="v2-chip">Affiliate</span> before you click,
-                    and the full statement lives at the footer (full
-                    disclosure).
-                  </p>
-                  <p>
-                    The live data tiles on the site refresh themselves every 30
-                    minutes from BOM and Open-Meteo. We do not push them by
-                    hand, and we do not edit the numbers. If a tile fails,
-                    it falls back to a calm Unavailable badge rather than
-                    guessing.
-                  </p>
-                  <p>
-                    Editorial copy is reviewed against current QPWS and
-                    council sources every month. The publication has no
-                    newsletter, no login, no pop-ups, no email capture, no
-                    AI photography, and no fabricated reviews or stats.
-                  </p>
-                </section>
-
-                <section aria-labelledby="about-who-h" style={{ marginTop: "2.25rem" }}>
-                  <h2
-                    id="about-who-h"
-                    className="v2-h2-sm"
-                    style={{ marginBottom: "0.75rem" }}
-                  >
-                    Who writes it
-                  </h2>
-                  <p>
-                    MyNoosaHeads is published by a small Sunshine Coast
-                    editorial team with day-to-day ties to the Noosa shire.
-                    Bylines sit at the foot of every category page. Errors
-                    are corrected promptly and the correction is noted in
-                    place — please{" "}
-                    <Link href="/contact" className="v2-prose-link">
-                      drop us a line
+              <div>
+                <SectionTitle kicker="Who writes it" title="A small coastal desk" />
+                <TextBlock width="normal">
+                  <p style={{ marginTop: "1.25rem" }}>
+                    My Noosa Heads is put together by a small Sunshine Coast
+                    editorial team with day-to-day ties to the shire. Errors are
+                    corrected in place. If you spot one,{" "}
+                    <Link href="/contact" className="v3-link">
+                      tell us
                     </Link>{" "}
-                    if you spot one.
+                    and we will fix it.
                   </p>
-                </section>
+                </TextBlock>
+              </div>
 
-                <section aria-labelledby="about-stack-h" style={{ marginTop: "2.25rem" }}>
-                  <h2
-                    id="about-stack-h"
-                    className="v2-h2-sm"
-                    style={{ marginBottom: "0.75rem" }}
-                  >
-                    Hosting and stack
-                  </h2>
+              <div>
+                <SectionTitle kicker="How it is paid for" title="Advertising and affiliate links" />
+                <TextBlock width="normal">
+                  <p style={{ marginTop: "1.25rem" }}>{AFFILIATE_DISCLOSURE}</p>
                   <p>
-                    The site is a Next.js 14 application, statically rendered
-                    where possible and server-rendered for the live tiles.
-                    It is hosted on Vercel Hobby (free tier; we will upgrade
-                    to Pro at A$30/month only when traffic warrants). All
-                    source code is held in a private Git repository.
+                    Where a page carries a monetised link, it is labelled before
+                    you click, and the full statement sits in the footer of every
+                    page. We list the operators we would use ourselves rather than
+                    the ones that pay the most.
                   </p>
-                </section>
+                </TextBlock>
               </div>
             </div>
 
-            <aside className="v2-split__media">
-              <div className="v2-card">
-                <p className="v2-card__label">At a glance</p>
-                <dl className="v2-deflist" style={{ marginTop: "1rem" }}>
-                  <div className="v2-deflist__row">
-                    <dt className="v2-deflist__term">Region</dt>
-                    <dd className="v2-deflist__detail">
-                      Noosa Shire, Queensland, Australia
-                    </dd>
-                  </div>
-                  <div className="v2-deflist__row">
-                    <dt className="v2-deflist__term">Locale</dt>
-                    <dd className="v2-deflist__detail">en-AU</dd>
-                  </div>
-                  <div className="v2-deflist__row">
-                    <dt className="v2-deflist__term">Established</dt>
-                    <dd className="v2-deflist__detail">2026</dd>
-                  </div>
-                  <div className="v2-deflist__row">
-                    <dt className="v2-deflist__term">Hosting</dt>
-                    <dd className="v2-deflist__detail">
-                      Vercel Hobby (free tier)
-                    </dd>
-                  </div>
-                  <div className="v2-deflist__row">
-                    <dt className="v2-deflist__term">Newsletter</dt>
-                    <dd className="v2-deflist__detail">
-                      None. Per chairman directive.
-                    </dd>
-                  </div>
-                </dl>
+            <aside className="v3-cat__aside">
+              <PhotoFrame photo={PHOTOS.market} ratio="photo" showCredit />
+
+              <div className="v3-panel">
+                <p className="v3-panel__heading">At a glance</p>
+                <ul className="v3-panel__list">
+                  <li className="v3-panel__item">Noosa Shire, Queensland</li>
+                  <li className="v3-panel__item">Written in Australian English</li>
+                  <li className="v3-panel__item">Eight areas, one guide</li>
+                  <li className="v3-panel__item">No newsletter, no login</li>
+                </ul>
               </div>
 
-              <div className="v2-card" style={{ marginTop: "1.25rem" }}>
-                <p className="v2-card__label">Legal</p>
-                <ul className="v2-checklist" style={{ marginTop: "1rem" }}>
-                  <li>
-                    <Link href="/privacy" className="v2-prose-link">
+              <div className="v3-panel">
+                <p className="v3-panel__heading">Where we look</p>
+                <ul className="v3-panel__list">
+                  {TRUST.map((item) => (
+                    <li className="v3-panel__item" key={item.href}>
+                      <a
+                        className="v3-link"
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="v3-panel">
+                <p className="v3-panel__heading">Legal</p>
+                <ul className="v3-panel__list">
+                  <li className="v3-panel__item">
+                    <Link href="/privacy" className="v3-link">
                       Privacy policy
                     </Link>
                   </li>
-                  <li>
-                    <Link href="/terms" className="v2-prose-link">
+                  <li className="v3-panel__item">
+                    <Link href="/terms" className="v3-link">
                       Terms of use
                     </Link>
                   </li>
                 </ul>
               </div>
             </aside>
+          </div>
+
+          <div style={{ marginTop: "clamp(2.5rem, 5vw, 4rem)" }}>
+            <LocalNote by="From the editors">
+              If we can’t stand a claim up, we leave it out. A shorter page is
+              better than a confident wrong one.
+            </LocalNote>
           </div>
         </div>
       </section>

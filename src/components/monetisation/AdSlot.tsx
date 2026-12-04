@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * MSN-3200 — <AdSlot /> (v3 rework).
+ * <AdSlot /> — one advertising position.
  *
- * OWNER: dexter (monetisation lane). Frozen contract:
+ * Contract:
  *   <AdSlot slot="home-leaderboard" />
- *   props: { slot: AdSlotName; className?: string; label?: string }
+ *   props: { slot: AdSlotName; className?: string; label?: string;
+ *            reserveWhenDisabled?: boolean }
  *
  * Behaviour
  *   - Live: NEXT_PUBLIC_ADSENSE_CLIENT_ID is valid AND this slot has an
@@ -17,7 +18,11 @@
  *     on a site that carries no advertising is a visible defect and reads as
  *     a broken page, so the slot collapses instead. Pass
  *     `reserveWhenDisabled` if a page genuinely needs the space held open
- *     before advertising is switched on.
+ *     before advertising is switched on; even then it is a line of text, not
+ *     an empty frame.
+ *
+ * The label is always visible: an advertisement must never be mistaken for
+ * something we wrote.
  *
  * Server-safe: nothing touches `window` during render; the ad queue is only
  * touched inside an effect.
@@ -67,7 +72,7 @@ export function AdSlot({
     if (process.env.NODE_ENV !== "production" && clientId && !slotId) {
       // eslint-disable-next-line no-console
       console.warn(
-        `[monetisation] AdSense client id is set but slot "${slot}" has no ad-unit id in NEXT_PUBLIC_ADSENSE_SLOTS — the slot renders nothing.`,
+        `[advertising] A publisher id is set but slot "${slot}" has no ad-unit id in NEXT_PUBLIC_ADSENSE_SLOTS — the slot renders nothing.`,
       );
     }
   }, [live, clientId, slotId, slot]);
@@ -101,18 +106,20 @@ export function AdSlot({
         .filter(Boolean)
         .join(" ")}
       aria-label={visibleLabel}
-      data-v3-ad-slot={slot}
-      data-v3-ad-state={live ? "live" : "reserved"}
+      data-ad-slot={slot}
+      data-ad-state={live ? "live" : "reserved"}
       style={{
         minHeight: cfg.minHeight,
         maxWidth: cfg.maxWidth ? `${cfg.maxWidth}px` : undefined,
       }}
     >
-      <p className="pill-disclosure mb-2 self-start">{visibleLabel}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">
+        {visibleLabel}
+      </p>
       {live ? (
         <ins
           ref={insRef}
-          className="adsbygoogle block w-full"
+          className="adsbygoogle mt-2 block w-full"
           style={{ display: "block", minHeight: reservedHeight }}
           data-ad-client={clientId}
           data-ad-slot={slotId}
@@ -120,12 +127,9 @@ export function AdSlot({
           data-full-width-responsive="true"
         />
       ) : (
-        <div
-          className="flex w-full items-center justify-center rounded-lg border border-dashed border-paper-300 bg-paper-100 text-caption text-ink-600"
-          style={{ minHeight: reservedHeight }}
-        >
-          Reserved advertising space
-        </div>
+        <p className="mt-2 text-caption text-ink-500">
+          This space is held for an advertisement.
+        </p>
       )}
     </aside>
   );
