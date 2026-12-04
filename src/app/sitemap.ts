@@ -29,6 +29,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/boats-and-watercraft`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/travel-and-transport`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/webcams`, lastModified, changeFrequency: "weekly", priority: 0.7 },
+    // MSN-3200 v3 rework — information-architecture hubs (victor lane).
+    // These are the five routes the mega-menu points at: Destinations /
+    // Stay / See & Do / Plan / What's On.
+    { url: `${SITE_URL}/stay`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/see-do`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/destinations`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/whats-on`, lastModified, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/plan`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     // Editorial / legal — yearly
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: "monthly", priority: 0.5 },
     // MSN-3101: /hello-noosa was missing from the sitemap.

@@ -41,3 +41,6 @@ evidence/
 
 # local QA staging screenshots (mission evidence, not shipped)
 .qa-shots/
+
+# openclaw runtime artefacts
+.openclaw/

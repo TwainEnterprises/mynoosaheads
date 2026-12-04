@@ -18,10 +18,21 @@ import "./globals.css";
  * Imported here so the chrome stylesheet loads on EVERY route. It is fully
  * namespaced under .v2-chrome (see the file header), so it cannot leak into
  * the legacy page bodies that phases 2-4 still own.
+ *
+ * MSN-3200: the v2 chrome stylesheet stays imported because
+ * src/components/ui/NavBar.tsx still renders .v2-chrome markup on the
+ * style guide. The live header and footer are now v3 (below).
  */
 import "./v2-chrome.css";
+/**
+ * MSN-3200 v3 — the visitnoosa-style chrome + page system. Every selector
+ * in this file is prefixed .v3-, so it is additive to the routes other
+ * lanes own.
+ */
+import "./v3-chrome.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { AdProviderScript } from "@/components/monetisation";
 import { SITE, FOOTER_DISCLOSURE } from "@/data/site";
 
 /**
@@ -122,6 +133,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        {/*
+         * MSN-3200 — the advertising loader. It renders null unless a valid
+         * NEXT_PUBLIC_ADSENSE_CLIENT_ID is configured, so with advertising
+         * off no advertising script and no advertising cookie ever reaches
+         * the browser, which is what /privacy says.
+         */}
+        <AdProviderScript />
         <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
@@ -131,8 +149,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
          * into <SiteFooter /> at the root-layout layer. This is the
          * single source of truth — any edit to `src/data/site.ts`
          * FOOTER_DISCLOSURE re-flows through here to the rendered
-         * footer on every page. Prior to r2, hardcoded DEFAULT_COLUMNS
-         * inside Footer.tsx won at runtime; this fix removes that bug.
+         * footer on every page.
          */}
         <SiteFooter
           columns={FOOTER_DISCLOSURE.columns.map((col) => ({
@@ -147,3 +164,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

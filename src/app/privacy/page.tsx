@@ -2,23 +2,40 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { V2Hero } from "@/components/ui/v2";
 import { HOMEPAGE_HERO } from "@/data/photos";
+import { areAdsEnabled } from "../../lib/ads";
 import "../../components/ui/v2/v2.css";
 
 /**
- * /privacy — MSN-3101 v2 rebuild.
+ * /privacy — MSN-3200 monetisation rework.
  *
- * CONTENT CONTRACT: all nine clauses — their headings and every paragraph —
- * are carried across from the v1 page verbatim, including the "Nothing
- * directly." emphasis, the Vercel link, the Spam Act clause (which keeps
- * its #spam-act-2003 anchor because the site footer links to it), the
- * Australian Privacy Principles wording, the OAIC link and the dated
- * policy line. Only the presentation layer changed.
+ * OWNER: dexter (monetisation lane).
+ *
+ * CONTENT CONTRACT: every clause of the previous page survives — same
+ * headings, same wording where the facts have not changed, same
+ * #spam-act-2003 anchor (the site footer links to it), same OAIC and Vercel
+ * links, same 30-day change notice.
+ *
+ * WHAT CHANGED AND WHY: the site now carries a monetisation layer, so the
+ * old absolute statements ("We do not set any first-party analytics or
+ * advertising cookies", "no third-party tracking pixels") would be false the
+ * moment advertising is switched on. The page is therefore written in two
+ * states and picks the true one at render time from the environment:
+ *
+ *   - advertising OFF (no NEXT_PUBLIC_ADSENSE_CLIENT_ID): the old
+ *     no-cookies, no-third-party-pixels language is still exactly true and
+ *     is what renders.
+ *   - advertising ON: the page says plainly that Google AdSense and its
+ *     partners set their own advertising cookies, that we do not control or
+ *     read them, and how to opt out.
+ *
+ * Nothing here is conditional on anything except the environment, so the
+ * published policy can never overstate or understate what the site does.
  */
 
 export const metadata: Metadata = {
   title: "Privacy policy",
   description:
-    "Privacy Act 1988 (Cth) compliant privacy policy for MyNoosaHeads. No email capture, no third-party tracking beyond host-level metrics.",
+    "Privacy Act 1988 (Cth) compliant privacy policy for MyNoosaHeads: what we collect, what advertising and affiliate partners do when you click, and how to opt out.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     title: "Privacy policy · MyNoosaHeads",
@@ -29,6 +46,8 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  const adsEnabled = areAdsEnabled();
+
   return (
     <div className="v2-root">
       <V2Hero
@@ -37,7 +56,11 @@ export default function PrivacyPage() {
         eyebrow="Privacy Act 1988 (Cth) compliant"
         titleLine="Privacy"
         titleLineAccent="policy"
-        subtitle="MyNoosaHeads does not collect your email address, does not operate a login, and does not run analytics beyond the host-level metrics that come with hosting on Vercel. This page sets out what that means under the Privacy Act 1988 (Cth) and the Australian Privacy Principles."
+        subtitle={
+          adsEnabled
+            ? "MyNoosaHeads does not collect your email address, does not operate a login, and does not run analytics of its own. Display advertising on this site is served by Google AdSense, which sets its own cookies. This page sets out exactly what that means under the Privacy Act 1988 (Cth) and the Australian Privacy Principles."
+            : "MyNoosaHeads does not collect your email address, does not operate a login, and does not run analytics beyond the host-level metrics that come with hosting on Vercel. This page sets out what that means under the Privacy Act 1988 (Cth) and the Australian Privacy Principles."
+        }
         flourish="Less data is better data."
         credit={
           <>
@@ -112,12 +135,121 @@ export default function PrivacyPage() {
                 <h2 id="privacy-3-h" className="v2-h2-sm">
                   Cookies
                 </h2>
-                <p>
-                  We do not set any first-party analytics or advertising cookies.
-                  Our host may set strictly-necessary cookies (e.g. for routing
-                  and CDN pinning). We do not use Google Analytics, Facebook
-                  Pixel, or any third-party tracking pixels.
-                </p>
+                {adsEnabled ? (
+                  <>
+                    <p>
+                      We do not set any first-party analytics cookies. Our host
+                      may set strictly-necessary cookies (e.g. for routing and CDN
+                      pinning).
+                    </p>
+                    <p>
+                      Because advertising is switched on,{" "}
+                      <strong>
+                        Google AdSense and its advertising partners set their own
+                        cookies
+                      </strong>{" "}
+                      when an ad is requested. Those cookies are used to serve
+                      ads, to limit how often you see the same ad, and to serve
+                      ads based on your prior visits to this site and to other
+                      sites. We do not control those cookies, we cannot read
+                      them, and we do not receive the personal information behind
+                      them.
+                    </p>
+                    <p>
+                      You can turn off personalised advertising in{" "}
+                      <a
+                        href="https://adssettings.google.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Google Ads Settings
+                      </a>
+                      , and you can block or delete cookies in your browser. We
+                      do not use Google Analytics, the Facebook Pixel, or any
+                      tracking pixel of our own.
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    We do not set any first-party analytics or advertising
+                    cookies. Our host may set strictly-necessary cookies (e.g.
+                    for routing and CDN pinning). We do not use Google Analytics,
+                    Facebook Pixel, or any third-party tracking pixels.
+                  </p>
+                )}
+              </section>
+
+              <section
+                style={{ marginTop: "2rem" }}
+                aria-labelledby="advertising"
+              >
+                {/* Anchored as #advertising so the affiliate rail and the
+                    terms page can link straight to the advertising clause. */}
+                <h2 id="advertising" className="v2-h2-sm">
+                  Advertising
+                </h2>
+                {adsEnabled ? (
+                  <>
+                    <p>
+                      This site carries display advertising served by Google
+                      AdSense. Every ad unit is labelled{" "}
+                      <strong>Advertisement</strong> and sits in a space that is
+                      reserved before the page is drawn, so an ad can never be
+                      mistaken for editorial content.
+                    </p>
+                    <p>
+                      We do not choose which ads appear, we do not endorse the
+                      products or services advertised, and advertisers cannot buy
+                      editorial coverage. Advertising revenue helps fund the
+                      publication; it does not change the price you pay for
+                      anything, and it does not change what we publish.
+                    </p>
+                    <p>
+                      Google explains how it uses data from sites that use its
+                      services at{" "}
+                      <a
+                        href="https://policies.google.com/technologies/partner-sites"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        policies.google.com/technologies/partner-sites
+                      </a>
+                      , and the rules we are bound by are the{" "}
+                      <a
+                        href="https://support.google.com/adsense/answer/48182?hl=en"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        AdSense programme policies
+                      </a>{" "}
+                      and the{" "}
+                      <a
+                        href="https://support.google.com/adsense/answer/1346295?hl=en"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        ad placement policies
+                      </a>
+                      . If you would rather not see personalised ads, use{" "}
+                      <a
+                        href="https://adssettings.google.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Google Ads Settings
+                      </a>{" "}
+                      or block third-party cookies in your browser.
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    Advertising is not currently switched on. No advertising
+                    script is loaded on this site, no advertising cookie is set,
+                    and no advertising space is shown. If we switch advertising
+                    on, this page will be updated before it goes live and the
+                    change will be noted here for at least 30 days.
+                  </p>
+                )}
               </section>
 
               <section style={{ marginTop: "2rem" }} aria-labelledby="privacy-4-h">
@@ -146,6 +278,15 @@ export default function PrivacyPage() {
                   resulted in a conversion for our account. The major programmes
                   we participate in publish their own cookie and privacy
                   statements (Booking.com, Stayz, Expedia, Airbnb).
+                </p>
+                <p>
+                  Every monetised outbound link on this site carries{" "}
+                  <code>rel=&quot;sponsored nofollow noopener&quot;</code> and a
+                  visible disclosure before you click, in line with the
+                  Competition and Consumer Act 2010 (Cth) Schedule 2 (the
+                  Australian Consumer Law). Where we have no signed agreement
+                  with an operator, the listing says plainly that the link
+                  carries no commission.
                 </p>
               </section>
 
@@ -209,7 +350,8 @@ export default function PrivacyPage() {
                 <p>
                   We will update this policy if our practices change. The
                   current version is dated{" "}
-                  <time dateTime="2026-08-27">27 August 2026</time>. Material
+                  <time dateTime="2026-12-04">4 December 2026</time>, when the
+                  advertising and affiliate clauses above were added. Material
                   changes will be noted at the top of this page for at least 30
                   days.
                 </p>
@@ -222,7 +364,14 @@ export default function PrivacyPage() {
                 <ul className="v2-checklist" style={{ marginTop: "1rem" }}>
                   <li>No newsletter, no email capture</li>
                   <li>No login, no cookies of our own</li>
-                  <li>No third-party tracking pixels</li>
+                  {adsEnabled ? (
+                    <>
+                      <li>AdSense sets its own advertising cookies</li>
+                      <li>No analytics or tracking pixel of our own</li>
+                    </>
+                  ) : (
+                    <li>No third-party tracking pixels</li>
+                  )}
                   <li>Host-level metrics only</li>
                 </ul>
               </div>
@@ -233,6 +382,14 @@ export default function PrivacyPage() {
                   <li>
                     <Link href="/terms" className="v2-prose-link">
                       Terms of use
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/terms#advertising-and-affiliate-links"
+                      className="v2-prose-link"
+                    >
+                      Advertising &amp; affiliate terms
                     </Link>
                   </li>
                   <li>

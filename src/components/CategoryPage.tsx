@@ -1,37 +1,29 @@
 /**
- * CategoryPage — shared layout for the 8 functional-area landing
- * pages (Sprint 1.3). Each route renders the same chrome — Hero,
- * editorial body, sources footer — but injects unique copy, sources,
- * and disclosure pills.
+ * CategoryPage — MSN-3200 v3 template for the functional-area landing
+ * pages.
  *
- * Sprint 1.5 (MSN-2958 / TSK-2958-02): now also renders the category
- * hero photo (full-bleed, ~60vh) and inline images distributed
- * through the body. Both come from `src/data/photos.ts` which maps
- * Albert's verified Wikimedia inventory to each category slug.
+ * The v2/v1 layout is replaced by the v3 look: a short photographic hero
+ * that owns the page's single <h1>, a reserved leaderboard band, an intro,
+ * the editorial body with captioned photographs, a card rail of related
+ * pages, an affiliate rail, and a closing source rail.
  *
- * MSN-2959 / TSK-2959-FIX-3: the live-data strip section was removed
- * site-wide. The coast-time live tiles belong on /surf-and-weather
- * only; the category pages describe their category with editorial
- * body + sources. The homepage keeps its own distinct live-data strip
- * ("What the coast is doing right now"); /surf-and-weather is the
- * canonical live-data destination.
+ * BACKWARDS COMPATIBLE
+ * --------------------
+ * Every v1 prop still works and still means the same thing
+ * (eyebrow / title / subtitle / flourish / slug / primarySources /
+ * bodySections / disclosure / callout / relatedLinks). The new props are
+ * optional and additive.
  *
  * Server-rendered.
  */
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import {
-  Hero,
-  HeroPhoto,
-  CaptionedPhoto,
-  Card,
-  CardBody,
-  CardHeader,
-  Button,
-  Icons,
-} from "@/components/ui";
+import Image from "next/image";
+
+import { AdSlot, AffiliateRail } from "@/components/monetisation";
 import { CATEGORY_PHOTOS, type WikimediaPhoto } from "@/data/photos";
+import { CTAButton, Hero, SectionHeading } from "@/components/ui/v3";
 
 export type CategoryPageProps = {
   eyebrow: string;
@@ -54,12 +46,28 @@ export type CategoryPageProps = {
     variant?: "rainforest" | "ocean";
   };
   relatedLinks?: { label: string; href: string; description: string }[];
+
+  /* ── v3 additions (all optional) ──────────────────────────────────── */
+  /** Overrides the photo the slug would pick. */
+  heroPhoto?: WikimediaPhoto;
+  /** A one-paragraph standfirst rendered above the body. */
+  intro?: string;
+  /** Affiliate rail for this category. Renders nothing when the source
+   * matches no partner. */
+  affiliate?: { source: string; heading?: string };
 };
 
-const calloutClass: Record<NonNullable<CategoryPageProps["callout"]>["variant"] & string, string> = {
-  rainforest: "callout-rainforest",
-  ocean: "callout",
-};
+function credit(photo: WikimediaPhoto) {
+  return (
+    <>
+      {photo.caption} · Photo:{" "}
+      <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
+        {photo.author} / Wikimedia Commons
+      </a>{" "}
+      · {photo.licence}
+    </>
+  );
+}
 
 export async function CategoryPage({
   eyebrow,
@@ -72,170 +80,223 @@ export async function CategoryPage({
   disclosure,
   callout,
   relatedLinks,
+  heroPhoto,
+  intro,
+  affiliate,
 }: CategoryPageProps) {
   const photos = slug ? CATEGORY_PHOTOS[slug] : undefined;
-
-  const creditLine = (p: WikimediaPhoto) => `Photo: ${p.author} / Wikimedia Commons · ${p.licence}`;
+  const hero = heroPhoto ?? photos?.hero;
 
   return (
-    <div className="bg-paper-50">
-      {/* Sprint 1.5: full-bleed hero photo above the editorial hero,
-       * with the eyebrow+title+subtitle overlaid. */}
-      {photos?.hero ? (
-        <HeroPhoto
-          src={photos.hero.url}
-          alt={photos.hero.caption}
-          credit={creditLine(photos.hero)}
-          caption={photos.hero.caption}
-        />
-      ) : null}
+    <div className="v3-root">
+      {/* ── Hero ──────────────────────────────────────────────────────── */}
       <Hero
+        variant={hero ? "short" : "plain"}
+        image={hero ? { src: hero.url, alt: hero.caption } : undefined}
+        priority
         eyebrow={eyebrow}
         title={title}
-        subtitle={subtitle}
-        flourish={flourish}
+        lede={subtitle}
+        credit={hero ? credit(hero) : undefined}
       />
 
-      {/* MSN-2959 / TSK-2959-FIX-3: live-data strip section removed site-wide.
-       * The coast-time live tiles (surf, wind, tide, UV, sun-moon, alerts)
-       * belong on the dedicated /surf-and-weather page, not duplicated
-       * across 6+ category pages. Chairman directive 2026-08-27 20:05 BST.
-       * Per Albert's spec §4.1: delete the entire section; do not just
-       * relabel the eyebrow. The /surf-and-weather page remains the
-       * canonical live-data destination; the homepage keeps its own
-       * live-data strip ("What the coast is doing right now") which is
-       * a distinct surface. */}
+      {/* ── Reserved leaderboard ──────────────────────────────────────── */}
+      <div className="v3-ad-band">
+        <div className="v3-container">
+          <AdSlot slot="section-leaderboard" />
+        </div>
+      </div>
 
-      {/* ─── Editorial body ─── */}
-      <section
-        className="container-page py-14 md:py-20"
-        aria-labelledby="cat-body-heading"
-      >
-        <div className="grid gap-10 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-10">
-            <h2 id="cat-body-heading" className="sr-only">
-              Editorial body
-            </h2>
-            {bodySections.map((section, i) => (
-              <section key={i} aria-labelledby={`section-${i}-h`}>
-                <h3
-                  id={`section-${i}-h`}
-                  className="font-display text-display-sm text-ink-900 text-balance"
-                >
-                  {section.heading}
-                </h3>
-                <div className="prose-mdx mt-4">
-                  {section.paragraphs.map((p, j) => (
-                    <p key={j}>{p}</p>
-                  ))}
-                  {section.bullets && section.bullets.length > 0 ? (
-                    <ul>
-                      {section.bullets.map((b, j) => (
-                        <li key={j}>{b}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-                {/* Sprint 1.5: inline image after this section. Distribute
-                 * 4 inline images across the body sections cyclically.
-                 * If a category has 4 sections we get one per section;
-                 * if 8 sections we still get one per section (mod 4). */}
-                {photos?.inline?.[i % photos.inline.length] ? (
-                  <CaptionedPhoto
-                    src={photos.inline[i % photos.inline.length].url}
-                    alt={photos.inline[i % photos.inline.length].caption}
-                    credit={creditLine(photos.inline[i % photos.inline.length])}
-                    caption={photos.inline[i % photos.inline.length].caption}
-                  />
-                ) : null}
-              </section>
-            ))}
-            {callout ? (
-              <aside
-                className={calloutClass[callout.variant ?? "ocean"]}
-                role="note"
-              >
-                <p className="eyebrow">{callout.title}</p>
-                <div className="mt-2 text-body-sm text-ink-800">{callout.body}</div>
-              </aside>
-            ) : null}
-            {disclosure ? (
-              <aside className="callout" role="note">
-                <p className="eyebrow">Disclosure</p>
-                <div className="mt-2 text-body-sm text-ink-800">{disclosure}</div>
-              </aside>
-            ) : null}
+      {/* ── Intro ─────────────────────────────────────────────────────── */}
+      {intro || flourish ? (
+        <section className="v3-section v3-section--tight v3-section--wash">
+          <div className="v3-container">
+            <div className="v3-stack">
+              {intro ? <p className="v3-lede">{intro}</p> : null}
+              {flourish ? <p className="v3-flourish">{flourish}</p> : null}
+            </div>
           </div>
+        </section>
+      ) : null}
 
-          {/* ─── Sidebar ─── */}
-          <aside className="space-y-6">
-            <Card variant="surface">
-              <CardHeader eyebrow="Primary sources" title="" />
-              <CardBody>
-                <ul className="space-y-2 text-body-sm">
-                  {primarySources.map((s) => (
-                    <li key={s.href} className="flex items-start gap-2">
-                      <span
-                        className="text-eucalyptus-700 mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <Icons.Compass size={14} />
-                      </span>
-                      <Link
-                        href={s.href}
-                        className="link text-ocean-700"
-                        rel="noopener noreferrer"
+      {/* ── Body + sidebar ────────────────────────────────────────────── */}
+      <section className="v3-section" aria-labelledby="cat-body-heading">
+        <div className="v3-container">
+          <h2 id="cat-body-heading" className="v3-sr">
+            Editorial body
+          </h2>
+
+          <div className="v3-cat__layout">
+            <div>
+              {bodySections.map((section, index) => {
+                const inline = photos?.inline?.[index % photos.inline.length];
+                return (
+                  <section
+                    key={section.heading + index}
+                    className="v3-cat__section"
+                    aria-labelledby={"v3-cat-section-" + index}
+                  >
+                    <h3 id={"v3-cat-section-" + index} className="v3-display-sm">
+                      {section.heading}
+                    </h3>
+                    <div className="v3-cat__prose" style={{ marginTop: "1rem" }}>
+                      {section.paragraphs.map((paragraph, pIndex) => (
+                        <p key={pIndex}>{paragraph}</p>
+                      ))}
+                    </div>
+                    {section.bullets && section.bullets.length > 0 ? (
+                      <ul className="v3-cat__bullets">
+                        {section.bullets.map((bullet, bIndex) => (
+                          <li key={bIndex} className="v3-cat__bullet">
+                            <span className="v3-callout__tick" aria-hidden="true">
+                              ✓
+                            </span>
+                            {bullet}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {inline ? (
+                      <figure className="v3-cat__figure">
+                        <Image
+                          src={inline.url}
+                          alt={inline.caption}
+                          width={1280}
+                          height={800}
+                          sizes="(min-width: 1024px) 60vw, 92vw"
+                          className="v3-cat__figure-image"
+                        />
+                        <figcaption className="v3-cat__figcaption">{credit(inline)}</figcaption>
+                      </figure>
+                    ) : null}
+                  </section>
+                );
+              })}
+
+              {callout ? (
+                <aside className="v3-panel" role="note" style={{ marginTop: "2rem" }}>
+                  <p className="v3-panel__heading">{callout.title}</p>
+                  <div className="v3-body-sm">{callout.body}</div>
+                </aside>
+              ) : null}
+
+              {disclosure ? (
+                <aside className="v3-panel" role="note" style={{ marginTop: "1.25rem" }}>
+                  <p className="v3-panel__heading">Disclosure</p>
+                  <div className="v3-body-sm">{disclosure}</div>
+                </aside>
+              ) : null}
+            </div>
+
+            <aside className="v3-cat__aside">
+              <div className="v3-panel">
+                <p className="v3-panel__heading">Primary sources</p>
+                <ul className="v3-panel__list">
+                  {primarySources.map((source) => (
+                    <li key={source.href} className="v3-panel__item">
+                      <a
+                        href={source.href}
+                        className="v3-link"
                         target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        {s.label}
-                      </Link>
+                        {source.label}
+                      </a>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-caption text-ink-600">
+                <p className="v3-panel__note">
                   All sources are public. If a link breaks, please{" "}
-                  <Link href="/contact" className="link text-ocean-700">
+                  <Link href="/contact" className="v3-link">
                     let us know
                   </Link>
                   .
                 </p>
-              </CardBody>
-            </Card>
-            {relatedLinks && relatedLinks.length > 0 ? (
-              <Card variant="surface">
-                <CardHeader eyebrow="Related" title="" />
-                <CardBody>
-                  <ul className="space-y-3 text-body-sm">
-                    {relatedLinks.map((r) => (
-                      <li key={r.href}>
-                        <Link href={r.href} className="link text-ocean-700 font-medium">
-                          {r.label}
-                        </Link>
-                        <p className="text-caption text-ink-700 mt-0.5">{r.description}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </CardBody>
-              </Card>
-            ) : null}
-            <Card variant="surface">
-              <CardHeader eyebrow="Editorial" title="" />
-              <CardBody>
-                <p className="text-body-sm text-ink-800">
+              </div>
+
+              <div className="v3-panel">
+                <p className="v3-panel__heading">Editorial</p>
+                <p className="v3-body-sm">
                   Live tiles refresh every 30 minutes from BOM and Open-Meteo.
                   Editorial copy is reviewed monthly against current QPWS and
                   council sources.
                 </p>
-                <div className="mt-4">
-                  <Button href="/contact" size="sm" variant="outline">
+                <p style={{ marginTop: "1rem" }}>
+                  <CTAButton href="/contact" variant="outline" size="sm">
                     Report an error
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
-          </aside>
+                  </CTAButton>
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Related card rail ─────────────────────────────────────────── */}
+      {relatedLinks && relatedLinks.length > 0 ? (
+        <section className="v3-section v3-section--wash" aria-labelledby="v3-cat-related">
+          <div className="v3-container">
+            <SectionHeading
+              id="v3-cat-related"
+              eyebrow="Keep reading"
+              title="Related pages"
+            />
+            <div className="v3-rail v3-rail--3" style={{ marginTop: "2rem" }}>
+              {relatedLinks.map((link) => (
+                <article key={link.href} className="v3-card v3-card--flat">
+                  <div className="v3-card__body">
+                    <h3 className="v3-card__title">
+                      <Link href={link.href} className="v3-card__link">
+                        {link.label}
+                      </Link>
+                    </h3>
+                    <p className="v3-card__blurb">{link.description}</p>
+                    <p className="v3-card__cta" aria-hidden="true">
+                      Read more<span>→</span>
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ── Affiliate rail ────────────────────────────────────────────── */}
+      {affiliate ? (
+        <section className="v3-section">
+          <div className="v3-container">
+            <AffiliateRail source={affiliate.source} heading={affiliate.heading} />
+          </div>
+        </section>
+      ) : null}
+
+      {/* ── Source rail ───────────────────────────────────────────────── */}
+      <section className="v3-section v3-section--tight" aria-labelledby="v3-cat-sources">
+        <div className="v3-container">
+          <SectionHeading
+            id="v3-cat-sources"
+            eyebrow="Sources"
+            title="Where this page comes from"
+            lede="Every claim on this page traces to one of the public sources below. We link rather than paraphrase where the authority is the point."
+          />
+          <ul className="v3-panel__list" style={{ marginTop: "1.5rem" }}>
+            {primarySources.map((source) => (
+              <li key={"rail-" + source.href} className="v3-panel__item">
+                <a
+                  href={source.href}
+                  className="v3-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {source.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
   );
 }
+

@@ -188,3 +188,29 @@ https://docs.google.com/document/d/1uhgrrsZjayHMPiJGB7_NHsq3N__SV-lD/edit
   credentials (Sally routes the question).# Sprint 1.4 — operational baseline shipped 2026-08-27
 # Sprint 1.3 — content migration shipped 2026-08-27
 # Sprint 1.1 — auto-deploy verified 2026-08-27T11:06:39Z
+
+## MSN-3200 — v3 rework: visitnoosa-style + monetisation (in progress)
+
+Branch: `feat/MSN-3200-visitnoosa-rework` (base `9d8d9e9`).
+
+The site is being reworked to the look, feel and feature set of
+[visitnoosa.com.au](https://www.visitnoosa.com.au/): full-bleed photographic
+hero, grouped mega-menu navigation, card/rail editorial layout, and new
+information-architecture hubs (`/stay`, `/see-do`, `/destinations`,
+`/whats-on`, `/plan`).
+
+A commercial layer is being added alongside it:
+
+- **Display advertising** — reserved, CLS-free ad slots (leaderboard,
+  in-article, rails, footer band). Ads are **off** unless
+  `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is set, so the default build ships no
+  tracker and the privacy page stays truthful.
+- **Affiliate partnerships** — accommodation/lettings and activities, via
+  `src/components/monetisation` (`AffiliateRail`, `BookingBar`,
+  `SponsoredCard`) with a visible ACCC-style disclosure on every surface
+  and `rel="sponsored nofollow noopener"` on outbound links.
+- Partner records are **placeholders** until Tim signs real agreements. No
+  invented prices, ratings or availability appear anywhere.
+
+Operations, env vars, ad-network slot mapping and the partner-signing
+procedure: [docs/MONETISATION.md](./docs/MONETISATION.md).
