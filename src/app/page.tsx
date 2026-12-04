@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 
 import { fetchLiveBundle } from "@/lib/live-data";
 import { AdSlot, AffiliateRail } from "@/components/monetisation";
+import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import { PHOTOS } from "@/data/photo-library";
 import {
   CTAButton,
@@ -289,20 +289,44 @@ export default async function HomePage() {
             <div className="v3-strip" style={{ marginTop: "1.75rem" }}>
               {[PHOTOS.tinbeerwah, PHOTOS.cooroy, PHOTOS.tewantinMain].map((photo) => (
                 <div className="v3-strip__item" key={photo.url}>
-                  <Image
+                  <PhotoImage
                     src={photo.url}
                     alt={photo.caption}
-                    fill
                     sizes="(min-width: 900px) 30vw, 92vw"
+                    fallbackLabel={photo.caption}
                   />
                 </div>
               ))}
               <p className="v3-strip__note">
                 Mount Tinbeerwah, the Cooroy Hotel and the main street at Tewantin.
-                Photographs: {PHOTOS.tinbeerwah.author} ({PHOTOS.tinbeerwah.licence}),{" "}
-                {PHOTOS.cooroy.author} ({PHOTOS.cooroy.licence}) and{" "}
-                {PHOTOS.tewantinMain.author} ({PHOTOS.tewantinMain.licence}) /
-                Wikimedia Commons.
+                Photographs:{" "}
+                <a
+                  href={PHOTOS.tinbeerwah.commonsPage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v3-link"
+                >
+                  {PHOTOS.tinbeerwah.author}
+                </a>{" "}
+                ({PHOTOS.tinbeerwah.licence}),{" "}
+                <a
+                  href={PHOTOS.cooroy.commonsPage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v3-link"
+                >
+                  {PHOTOS.cooroy.author}
+                </a>{" "}
+                ({PHOTOS.cooroy.licence}) and{" "}
+                <a
+                  href={PHOTOS.tewantinMain.commonsPage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="v3-link"
+                >
+                  {PHOTOS.tewantinMain.author}
+                </a>{" "}
+                ({PHOTOS.tewantinMain.licence}) / Wikimedia Commons.
               </p>
             </div>
             <TextBlock width="normal">

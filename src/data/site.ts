@@ -84,10 +84,11 @@ export const CATEGORIES = [
     longDescription:
       "We hold no inventory and quote no prices. The search hands your dates to a booking partner, and the partner shows you live availability and the real rate. Every monetised link is labelled before you click; the full statement is in the footer.",
     primarySources: [
-      { label: "Booking.com affiliate programme", href: "https://www.booking.com/affiliate-program/v2/index.html" },
-      { label: "Stayz affiliate programme", href: "https://www.stayz.com.au/affiliates" },
-      { label: "Airbnb affiliate programme", href: "https://news.airbnb.com/en-us/airbnb-affiliate-program/" },
-      { label: "Expedia Partner Solutions", href: "https://www.expediapartnercentral.com/" },
+      // MSN-3200 rework (D3): the four operators' own affiliate sign-up pages
+      // were here. They read as live programme links on a site that has
+      // signed nothing, so they are gone. We cite the official Noosa listing
+      // instead, and the partner rail carries the disclosure.
+      { label: "Visit Noosa — where to stay", href: "https://www.visitnoosa.com.au/stay/hotels-resorts" },
     ],
   },
   {
@@ -221,7 +222,7 @@ export const FOOTER_DISCLOSURE = {
    * id="affiliate-disclosure" so the Legal column link scrolls here.
    */
   complianceBand:
-    "My Noosa Heads is independent. We don’t run a newsletter, collect email addresses, or operate a login. Some links on this site are affiliate links — if you book or buy through them, we may earn a small commission at no extra cost to you. We take part in the Booking.com, Stayz, Expedia and Airbnb affiliate programmes, and those relationships do not change what we write. The full statement sits under the Legal column, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
+    "My Noosa Heads is independent. We don’t run a newsletter, collect email addresses, or operate a login. Some links on this site point to operators we list for your convenience — places to stay, things to do, and the official Noosa listings. We have no signed affiliate agreement with any of them, so no link on this site earns us a commission today, and the price you pay is the price the operator shows you. If we do sign an agreement, this statement changes before the link does, and the disclosure always appears before you click. The full statement sits under the Legal column, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
   region: "AU · en-AU · Queensland, Australia",
   copyrightYear: 2026,
 } as const;
@@ -231,7 +232,7 @@ export const FOOTER_DISCLOSURE = {
  * Consumer Law.
  */
 export const ACCC_DISCLOSURE = {
-  pill: "Affiliate",
+  pill: "Partner",
   body:
-    "Some links on this page are affiliate links. If you book or buy through them, My Noosa Heads may earn a small commission at no extra cost to you. Affiliate relationships do not influence the editorial content. See the footer for the full statement, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
+    "Some links on this page point to operators we list for your convenience. We have no signed affiliate agreement with them yet, so no link on this page earns us a commission and the price you pay is the price the operator shows you. We only recommend things we would use ourselves, and a commercial relationship would not change what we write. See the footer for the full statement, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
 } as const;

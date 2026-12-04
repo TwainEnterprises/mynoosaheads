@@ -429,7 +429,7 @@ export function MegaMenu({
         ? createPortal(
             <>
             <div
-              className="v3-drawer"
+              className="v3-drawer v3-chrome"
               id={uid + "-drawer"}
               hidden={!drawerOpen}
               role="dialog"
@@ -528,7 +528,7 @@ export function MegaMenu({
 
             {/* ── Quick find (a section finder, honestly labelled) ──────────── */}
             <div
-              className="v3-find"
+              className="v3-find v3-chrome"
               hidden={!findOpen}
               role="dialog"
               aria-modal="true"

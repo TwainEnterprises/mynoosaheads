@@ -40,7 +40,7 @@ export type AffiliateBadgeProps = {
 };
 
 const DEFAULT_TOOLTIP =
-  "We earn a small commission on this link at no extra cost to you.";
+  "We have no affiliate agreement with this operator yet, so this link earns us no commission.";
 
 export function AffiliateBadge({
   programme,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 
 import { AdSlot, AffiliateRail, BookingBar } from "@/components/monetisation";
+import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import { ACCC_DISCLOSURE } from "@/data/site";
 import { PHOTOS } from "@/data/photo-library";
 import { fetchLiveBundle } from "@/lib/live-data";
@@ -122,15 +122,44 @@ export default async function AccommodationPage() {
           <div className="v3-strip v3-strip--even" style={{ marginTop: "3rem" }}>
             {[PHOTOS.hastings, PHOTOS.hastingsLights, PHOTOS.sunshineClub].map((photo) => (
               <div className="v3-strip__item" key={photo.url}>
-                <Image src={photo.url} alt={photo.caption} fill sizes="(min-width: 900px) 30vw, 92vw" />
+                <PhotoImage
+                  src={photo.url}
+                  alt={photo.caption}
+                  sizes="(min-width: 900px) 30vw, 92vw"
+                  fallbackLabel={photo.caption}
+                />
               </div>
             ))}
             <p className="v3-strip__note">
               Hastings Street by day and by night, and the surf club at Sunshine
-              Beach. Photographs: {PHOTOS.hastings.author} ({PHOTOS.hastings.licence}),{" "}
-              {PHOTOS.hastingsLights.author} ({PHOTOS.hastingsLights.licence}) and{" "}
-              {PHOTOS.sunshineClub.author} ({PHOTOS.sunshineClub.licence}) /
-              Wikimedia Commons.
+              Beach. Photographs:{" "}
+              <a
+                href={PHOTOS.hastings.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.hastings.author}
+              </a>{" "}
+              ({PHOTOS.hastings.licence}),{" "}
+              <a
+                href={PHOTOS.hastingsLights.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.hastingsLights.author}
+              </a>{" "}
+              ({PHOTOS.hastingsLights.licence}) and{" "}
+              <a
+                href={PHOTOS.sunshineClub.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.sunshineClub.author}
+              </a>{" "}
+              ({PHOTOS.sunshineClub.licence}) / Wikimedia Commons.
             </p>
           </div>
         </div>

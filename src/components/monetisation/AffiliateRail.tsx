@@ -27,9 +27,9 @@
  * nothing at all — no orphan heading.
  */
 
-import Image from "next/image";
 import Link from "next/link";
 
+import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import {
   AFFILIATE_DISCLOSURE,
   AFFILIATE_LINK_REL,
@@ -144,18 +144,30 @@ export function AffiliateRail({
                       Wikimedia. A missing allowlist entry must never leave an
                       empty frame on the page.
                     */}
-                    <Image
+                    <PhotoImage
                       src={partner.image}
                       alt={partner.imageAlt ?? partner.name}
-                      fill
                       unoptimized
                       sizes="(min-width: 640px) 16rem, 100vw"
                       className="object-cover"
+                      fallbackLabel={partner.imageAlt ?? partner.name}
                     />
                   </div>
                   {partner.imageCredit ? (
                     <figcaption className="mt-2 text-[11px] leading-snug text-ink-500">
-                      Photo: {partner.imageCredit}
+                      Photo:{" "}
+                      {partner.imageCommonsPage ? (
+                        <a
+                          href={partner.imageCommonsPage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-2 transition hover:text-ink-700"
+                        >
+                          {partner.imageCredit}
+                        </a>
+                      ) : (
+                        partner.imageCredit
+                      )}
                     </figcaption>
                   ) : null}
                 </figure>

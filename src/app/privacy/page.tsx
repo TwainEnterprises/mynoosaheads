@@ -250,12 +250,14 @@ export default function PrivacyPage() {
                   Affiliate programmes
                 </h2>
                 <p className="mt-3">
-                  Some links here are affiliate links, and the full statement is
-                  in the footer. An affiliate programme may set its own cookies
-                  on the destination site when you click through. We don’t see
-                  what is in those cookies — only whether a click later turned
-                  into a booking for our account. The programmes we work with
-                  publish their own cookie and privacy statements.
+                  Some links here point to operators we list for your
+                  convenience, and the full statement is in the footer. We have
+                  no signed affiliate agreement with any of them yet, so no
+                  link here earns us a commission, and we do not track whether a
+                  click later turned into a booking. If you click through, the
+                  destination site may set its own cookies — those cookies are
+                  the destination’s, not ours, and we cannot see what is in
+                  them.
                 </p>
                 <p>
                   Every link that could earn us a commission is marked up so
@@ -267,7 +269,7 @@ export default function PrivacyPage() {
                   the Competition and Consumer Act 2010 (Cth) Schedule 2 (the
                   Australian Consumer Law). Where we have no agreement with an
                   operator, the page says plainly that the link carries no
-                  commission.
+                  commission. Today that is every operator we link to.
                 </p>
               </section>
 

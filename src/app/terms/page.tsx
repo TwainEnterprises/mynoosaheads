@@ -148,9 +148,10 @@ export default function TermsPage() {
                   4. Affiliate disclosure
                 </h2>
                 <p className="mt-3">
-                  Some links on this site are affiliate links. We earn a
-                  commission if you complete a qualifying action after clicking.
-                  The footer carries the full statement, including the
+                  Some links on this site point to operators we list for your
+                  convenience. We have no signed affiliate agreement with any
+                  of them yet, so no link on this site earns us a commission
+                  today. The footer carries the full statement, including the
                   editorial firewall that protects the integrity of the
                   publication. The full terms for affiliate links, partner
                   bookings and display advertising are in{" "}
@@ -302,20 +303,21 @@ export default function TermsPage() {
                     11. Affiliate links, bookings and partner sites
                   </h2>
                   <p className="mt-3">
-                    Some outbound links on this site are affiliate links. If
-                    you complete a qualifying booking or purchase after clicking
-                    one, we may earn a commission at no extra cost to you. We
-                    tell you before you click, not after: every link that could
-                    earn us a commission carries{" "}
+                    Some outbound links on this site point to operators we
+                    list for your convenience. We have no signed affiliate
+                    agreement with any of them yet, so no link on this site earns
+                    us a commission today. We tell you before you click, not
+                    after: every link that could earn us a commission carries{" "}
                     <code className="font-mono text-caption">
                       rel=&quot;sponsored nofollow noopener&quot;
                     </code>{" "}
                     and sits next to a visible disclosure.
                   </p>
                   <p>
-                    Where we have no agreement with an operator, the page says
-                    so and the link carries no commission. We don’t imply a
-                    commercial relationship that doesn’t exist.
+                    Where we have no agreement with an operator — which today is
+                    every operator — the page says so and the link carries no
+                    commission. We don’t imply a commercial relationship that
+                    doesn’t exist.
                   </p>
                   <p>
                     <strong>We are not a booking engine.</strong> We don’t take

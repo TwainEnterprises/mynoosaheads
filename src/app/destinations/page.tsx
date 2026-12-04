@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
 
 import { AdSlot, AffiliateRail } from "@/components/monetisation";
@@ -63,13 +63,13 @@ function PageHero({
   return (
     <header className="v3-hero">
       <div className="v3-hero__media">
-        <Image
+        <PhotoImage
           src={photo.url}
           alt={photo.caption}
-          fill
           priority
           sizes="100vw"
           className="v3-hero__image"
+          fallbackLabel={photo.caption}
         />
       </div>
       <div className="v3-hero__scrim" aria-hidden="true" />

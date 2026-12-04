@@ -178,6 +178,11 @@ export interface AffiliatePartner {
   /* ── additive, optional ─────────────────────────────────────────────── */
   imageAlt?: string;
   imageCredit?: string;
+  /**
+   * The photograph's Wikimedia Commons file page, so the credit can link to
+   * the source the way every other credit on the site does.
+   */
+  imageCommonsPage?: string;
   /** Link text for the entry. */
   cta?: string;
   /** Affiliate programme name, shown once a real agreement exists. */
@@ -200,6 +205,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.hastings.url,
     imageAlt: PHOTOS.hastings.caption,
     imageCredit: credit(PHOTOS.hastings),
+    imageCommonsPage: PHOTOS.hastings.commonsPage,
     cta: "Open the hotels and resorts listing",
   },
   {
@@ -213,6 +219,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.sunshine.url,
     imageAlt: PHOTOS.sunshine.caption,
     imageCredit: credit(PHOTOS.sunshine),
+    imageCommonsPage: PHOTOS.sunshine.commonsPage,
     cta: "Open the apartments listing",
   },
   {
@@ -226,6 +233,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.laguna.url,
     imageAlt: PHOTOS.laguna.caption,
     imageCredit: credit(PHOTOS.laguna),
+    imageCommonsPage: PHOTOS.laguna.commonsPage,
     cta: "Open the tours listing",
   },
   {
@@ -239,6 +247,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.riverBoats.url,
     imageAlt: PHOTOS.riverBoats.caption,
     imageCredit: credit(PHOTOS.riverBoats),
+    imageCommonsPage: PHOTOS.riverBoats.commonsPage,
     cta: "Open the water activities listing",
   },
   {
@@ -252,6 +261,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.headlandView.url,
     imageAlt: PHOTOS.headlandView.caption,
     imageCredit: credit(PHOTOS.headlandView),
+    imageCommonsPage: PHOTOS.headlandView.commonsPage,
     cta: "Open the getting around guide",
   },
   {
@@ -265,6 +275,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     image: PHOTOS.market.url,
     imageAlt: PHOTOS.market.caption,
     imageCredit: credit(PHOTOS.market),
+    imageCommonsPage: PHOTOS.market.commonsPage,
     cta: "Open the eat and drink listing",
   },
 ];
@@ -277,14 +288,14 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
  * the reader clicks.
  */
 export const AFFILIATE_DISCLOSURE =
-  "Some links on this site are affiliate links. If you book or buy through them we may earn a small commission at no extra cost to you. It does not change the price you pay, and we only recommend things we would use ourselves.";
+  "Some links on this site point to operators we list for your convenience. We have no signed affiliate agreement with any of them yet, so no link on this site earns us a commission today and the price you pay is the price the operator shows you. If we sign one, this statement changes before the link does. We only recommend things we would use ourselves.";
 
 /**
  * Shown on a column that still carries listings we have no agreement with, so
  * the reader is never told a commercial relationship exists when it does not.
  */
 export const PLACEHOLDER_DISCLOSURE =
-  "We have no agreement with these operators yet, so nothing here earns us a commission. Each link opens the operator’s own public listing.";
+  "We have no agreement with these operators yet, so nothing here earns us a commission. Each link opens the operator’s own public listing, and the price and availability you see there are theirs.";
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Booking search (BookingBar)

@@ -4,8 +4,9 @@
  * There is no placeholder state on purpose: where a section has no
  * photograph it gets type instead of an empty box.
  */
-import Image from "next/image";
 import type { LibraryPhoto } from "@/data/photo-library";
+
+import { PhotoImage } from "./PhotoImage";
 
 export interface PhotoFrameProps {
   photo: LibraryPhoto;
@@ -29,20 +30,29 @@ export function PhotoFrame({
   return (
     <figure className={`v3-photo v3-photo--${ratio} ${className}`}>
       <div className="v3-photo__frame">
-        <Image
+        <PhotoImage
           src={photo.url}
           alt={photo.caption}
-          fill
           sizes={sizes}
           priority={priority}
           className="v3-photo__img"
+          fallbackLabel={photo.caption}
         />
       </div>
       {showCredit ? (
         <figcaption className="v3-photo__credit">
           {photo.caption}{" "}
           <span className="v3-photo__credit-meta">
-            Photo: {photo.author} / Wikimedia Commons — {photo.licence}
+            Photo:{" "}
+            <a
+              href={photo.commonsPage}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="v3-link"
+            >
+              {photo.author} / Wikimedia Commons
+            </a>{" "}
+            — {photo.licence}
           </span>
         </figcaption>
       ) : null}

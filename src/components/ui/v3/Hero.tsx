@@ -8,9 +8,9 @@
  */
 
 import type { ReactNode } from "react";
-import Image from "next/image";
 
 import { cx } from "./cx";
+import { PhotoImage } from "./PhotoImage";
 
 export type HeroVariant = "full" | "short" | "plain";
 
@@ -56,13 +56,13 @@ export function Hero({
     >
       {image && !plain ? (
         <div className="v3-hero__media">
-          <Image
+          <PhotoImage
             src={image.src}
             alt={image.alt}
-            fill
             priority={priority}
             sizes="100vw"
             className="v3-hero__image"
+            fallbackLabel={image.alt}
           />
         </div>
       ) : null}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { AdSlot } from "@/components/monetisation";
+import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import { PHOTOS } from "@/data/photo-library";
 import { Breadcrumbs, Hero, SectionTitle, TextBlock } from "@/components/ui/v3";
 
@@ -146,20 +146,43 @@ export default function WebcamsPage() {
           <div className="v3-strip v3-strip--even" style={{ marginTop: "1.75rem" }}>
             {[PHOTOS.mainBeach, PHOTOS.sunshine, PHOTOS.peregian].map((photo) => (
               <div className="v3-strip__item" key={photo.url}>
-                <Image
+                <PhotoImage
                   src={photo.url}
                   alt={photo.caption}
-                  fill
                   sizes="(min-width: 900px) 30vw, 92vw"
+                  fallbackLabel={photo.caption}
                 />
               </div>
             ))}
             <p className="v3-strip__note">
               Main Beach, Sunshine Beach and Peregian. Photographs:{" "}
-              {PHOTOS.mainBeach.author} ({PHOTOS.mainBeach.licence}),{" "}
-              {PHOTOS.sunshine.author} ({PHOTOS.sunshine.licence}) and{" "}
-              {PHOTOS.peregian.author} ({PHOTOS.peregian.licence}) / Wikimedia
-              Commons.
+              <a
+                href={PHOTOS.mainBeach.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.mainBeach.author}
+              </a>{" "}
+              ({PHOTOS.mainBeach.licence}),{" "}
+              <a
+                href={PHOTOS.sunshine.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.sunshine.author}
+              </a>{" "}
+              ({PHOTOS.sunshine.licence}) and{" "}
+              <a
+                href={PHOTOS.peregian.commonsPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="v3-link"
+              >
+                {PHOTOS.peregian.author}
+              </a>{" "}
+              ({PHOTOS.peregian.licence}) / Wikimedia Commons.
             </p>
           </div>
 
