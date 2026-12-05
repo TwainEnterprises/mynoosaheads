@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { PHOTOS } from "@/data/photo-library";
-import { Breadcrumbs, Hero, SectionTitle, TextBlock } from "@/components/ui/v3";
+import { Breadcrumbs, Hero, PhotoGallery, SectionTitle } from "@/components/ui/v3";
 import { ContactForm } from "./ContactForm";
 import "../../components/ui/v2/v2.css";
 
@@ -30,7 +29,7 @@ export default function ContactPage() {
         priority
         kicker="We reply within a few days"
         title="Get in touch"
-        lede="The form below opens your email client with a message pre-filled. Nothing is captured, stored or sent to a third party — your message never touches our servers."
+        lede="The form opens your email client with a message pre-filled. Nothing is stored."
         credit={
           <>
             {hero.caption} Photo:{" "}
@@ -58,7 +57,7 @@ export default function ContactPage() {
               <div className="v3-panel">
                 <p className="v3-panel__heading">What we’re good at</p>
                 <ul className="v3-panel__list">
-                  <li className="v3-panel__item">Errors on a specific page — include the address</li>
+                  <li className="v3-panel__item">Errors on a page — include the address</li>
                   <li className="v3-panel__item">Outbound links that have broken</li>
                   <li className="v3-panel__item">Suggestions for more of Noosa</li>
                   <li className="v3-panel__item">Enquiries from local operators</li>
@@ -68,46 +67,31 @@ export default function ContactPage() {
               <div className="v3-panel">
                 <p className="v3-panel__heading">Response time</p>
                 <p className="v3-panel__item">
-                  We aim to reply within three working days. A small team reads
-                  these, so anything complicated can take longer.
+                  We aim to reply within three working days.
                 </p>
               </div>
 
               <div className="v3-panel">
                 <p className="v3-panel__heading">Urgent safety issues</p>
                 <p className="v3-panel__item">
-                  We are not an emergency service. For something happening on the
-                  beach right now, contact{" "}
-                  <a
-                    className="v3-link"
-                    href="https://www.lifesaving.com.au/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Surf Life Saving Queensland
-                  </a>{" "}
-                  or call{" "}
+                  We are not an emergency service. For something happening on
+                  the beach right now, call{" "}
                   <a className="v3-link" href="tel:000">
                     000
                   </a>
                   .
                 </p>
               </div>
-
-              <TextBlock width="narrow">
-                <p className="v3-caption">
-                  Prefer email? Write to{" "}
-                  <a className="v3-link" href="mailto:hello@mynoosaheads.com">
-                    hello@mynoosaheads.com
-                  </a>
-                  . Or read{" "}
-                  <Link href="/about" className="v3-link">
-                    about the guide
-                  </Link>{" "}
-                  first.
-                </p>
-              </TextBlock>
             </aside>
+          </div>
+
+          <div style={{ marginTop: "3rem" }}>
+            <PhotoGallery
+              photos={[PHOTOS.market, PHOTOS.hastings, PHOTOS.riverTown]}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
           </div>
         </div>
       </section>

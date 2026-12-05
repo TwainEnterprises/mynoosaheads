@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import {
   Breadcrumbs,
   LocalNote,
   PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
@@ -21,24 +23,22 @@ import {
   PLAN_HERE_NOTE,
   PLAN_HERO,
   PLAN_LOOK,
-  PLAN_QUOTE,
   PLAN_RELATED,
   PLAN_SEASONS,
   PLAN_SEASON_NOTE,
   PLAN_STANDFIRST,
-  PLAN_WALK_NOTE,
   PLAN_WALK_PHOTOS,
 } from "@/data/plan";
 
 export const metadata: Metadata = {
   title: "Planning a trip to Noosa",
   description:
-    "Getting here by air, road and rail, getting around by bus, ferry and foot, when to come, access, and the practical questions — with the authority for each answer.",
+    "Getting here by air, road and rail, getting around by bus, ferry and foot, when to come, and the four questions people ask.",
   alternates: { canonical: "/plan" },
   openGraph: {
     title: "Planning a trip to Noosa · My Noosa Heads",
     description:
-      "Arrive, move around, and choose the week. Where a fare or a timetable would sit, we link the authority that publishes it.",
+      "Arrive, move around, and choose the week. Where a fare would sit, we link the authority that publishes it.",
     url: "/plan",
     type: "article",
   },
@@ -106,84 +106,8 @@ function PageHero({
   );
 }
 
-function NumberedList({ items }: { items: { name: string; body: string }[] }) {
-  return (
-    <ol
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "2rem",
-      }}
-    >
-      {items.map((item, index) => (
-        <li
-          key={item.name}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gap: "1.25rem",
-            alignItems: "start",
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              fontFamily: "var(--v3-display)",
-              fontSize: "1.5rem",
-              lineHeight: 1.1,
-              color: "var(--v3-brand-600)",
-              minWidth: "2.25rem",
-            }}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="v3-display-sm">{item.name}</h3>
-            <p className="v3-body" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
-              {item.body}
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function PullQuote({ text, source }: { text: string; source: string }) {
-  return (
-    <figure
-      style={{
-        margin: 0,
-        borderLeft: "2px solid var(--v3-brand-300)",
-        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
-      }}
-    >
-      <blockquote
-        style={{
-          margin: 0,
-          fontFamily: "var(--v3-display)",
-          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
-          lineHeight: 1.35,
-          color: "var(--v3-ink-900)",
-          maxWidth: "38ch",
-        }}
-      >
-        {text}
-      </blockquote>
-      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
-        {source}
-      </figcaption>
-    </figure>
-  );
-}
-
-function LinkIndex({
-  items,
-}: {
-  items: { label: string; href: string; note: string; external?: boolean }[];
-}) {
+/** A short text index: a name and one line, nothing else. */
+function NameIndex({ items }: { items: { name: string; body: string }[] }) {
   return (
     <ul
       style={{
@@ -191,16 +115,42 @@ function LinkIndex({
         margin: 0,
         padding: 0,
         display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
+        gap: "1.25rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
       }}
     >
       {items.map((item) => (
         <li
-          key={item.href + item.label}
+          key={item.name}
           style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
         >
-          {item.external ? (
+          <h3 className="v3-display-sm">{item.name}</h3>
+          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
+            {item.body}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One line of links — where to check, or the rest of the guide. */
+function LinkLine({
+  label,
+  items,
+  external = false,
+}: {
+  label: string;
+  items: { label: string; href: string }[];
+  external?: boolean;
+}) {
+  return (
+    <p className="v3-body-sm">
+      {label}{" "}
+      {items.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 ? " · " : null}
+          {external ? (
             <a
               className="v3-link"
               href={item.href}
@@ -214,19 +164,16 @@ function LinkIndex({
               {item.label}
             </Link>
           )}
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.note}
-          </p>
-        </li>
+        </Fragment>
       ))}
-    </ul>
+    </p>
   );
 }
 
 /** The practical questions, with the authority behind each answer. */
 function FaqList() {
   return (
-    <dl style={{ margin: 0, display: "grid", gap: "2rem" }}>
+    <dl style={{ margin: 0, display: "grid", gap: "1.75rem" }}>
       {PLAN_FAQS.map((faq) => (
         <div
           key={faq.q}
@@ -234,7 +181,7 @@ function FaqList() {
         >
           <dt className="v3-display-sm">{faq.q}</dt>
           <dd style={{ margin: "0.5rem 0 0" }}>
-            <p className="v3-body" style={{ maxWidth: "66ch" }}>
+            <p className="v3-body-sm" style={{ maxWidth: "66ch" }}>
               {faq.a}
             </p>
             <p style={{ marginTop: "0.5rem" }}>
@@ -265,21 +212,18 @@ export default function PlanPage() {
         photo={PLAN_HERO}
         kicker="Arrive, then slow down"
         title="Planning the trip"
-        lede="The highway and the airport do the arriving. Once you are here, the bus, the ferry and your own feet are usually faster than the car."
+        lede="The highway and the airport do the arriving. The bus, the ferry and your feet do the rest."
       />
 
       <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Plan" }]} />
       </div>
 
-      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      {/* ── Where the numbers live ─────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <TextBlock width="narrow">
-            <p className="v3-lede">{PLAN_STANDFIRST[0]}</p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {PLAN_STANDFIRST[1]}
-            </p>
+            <p className="v3-lede">{PLAN_STANDFIRST}</p>
           </TextBlock>
         </div>
       </section>
@@ -290,15 +234,16 @@ export default function PlanPage() {
           <SectionTitle kicker="Arrive" title="GETTING HERE" />
           <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
             <TextBlock width="normal">
-              {PLAN_HERE.map((paragraph, index) => (
-                <p
-                  key={paragraph.slice(0, 32)}
-                  className="v3-body"
-                  style={{ marginTop: index === 0 ? 0 : "1rem" }}
-                >
-                  {paragraph}
-                </p>
-              ))}
+              <ul className="v3-cat__bullets">
+                {PLAN_HERE.map((line) => (
+                  <li key={line} className="v3-cat__bullet">
+                    <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
+                      —
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             </TextBlock>
             <div>
               <LocalNote by={PLAN_HERE_NOTE.by}>{PLAN_HERE_NOTE.text}</LocalNote>
@@ -311,25 +256,20 @@ export default function PlanPage() {
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle kicker="Move" title="GETTING AROUND" />
-          <TextBlock width="normal">
-            {PLAN_AROUND.map((paragraph, index) => (
-              <p
-                key={paragraph.slice(0, 32)}
-                className="v3-body"
-                style={{ marginTop: index === 0 ? "1.5rem" : "1rem" }}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </TextBlock>
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2.5rem" }}>
-            <PhotoFrame photo={PLAN_WALK_PHOTOS[0]} ratio="photo" showCredit />
-            <PhotoFrame photo={PLAN_WALK_PHOTOS[1]} ratio="photo" showCredit />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery photos={PLAN_WALK_PHOTOS} columns={3} ratio="photo" showCredit />
           </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
-              {PLAN_WALK_NOTE}
-            </p>
+          <TextBlock width="normal">
+            <ul className="v3-cat__bullets" style={{ marginTop: "2.5rem" }}>
+              {PLAN_AROUND.map((line) => (
+                <li key={line} className="v3-cat__bullet">
+                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
+                    —
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
           </TextBlock>
         </div>
       </section>
@@ -339,9 +279,11 @@ export default function PlanPage() {
         <div className="v3-container">
           <SectionTitle kicker="When" title="WHEN TO COME" />
           <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
-            <NumberedList items={PLAN_SEASONS} />
+            <NameIndex items={PLAN_SEASONS} />
             <div>
-              <LocalNote by={PLAN_SEASON_NOTE.by}>{PLAN_SEASON_NOTE.text}</LocalNote>
+              <LocalNote by={PLAN_SEASON_NOTE.by}>
+                {PLAN_SEASON_NOTE.text}
+              </LocalNote>
             </div>
           </div>
           <div style={{ marginTop: "3rem" }}>
@@ -376,43 +318,17 @@ export default function PlanPage() {
       {/* ── 5. The practical questions ─────────────────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
-          <SectionTitle
-            kicker="The small print"
-            title="THE PRACTICAL QUESTIONS"
-            intro={
-              <p className="v3-body">
-                Eight things people ask before they book. Each one links to the
-                authority behind the answer.
-              </p>
-            }
-          />
+          <SectionTitle kicker="The small print" title="THE PRACTICAL QUESTIONS" />
           <div style={{ marginTop: "2.5rem" }}>
             <FaqList />
           </div>
         </div>
       </section>
 
-      {/* ── 6. Pull quote ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <PullQuote text={PLAN_QUOTE.text} source={PLAN_QUOTE.source} />
-        </div>
-      </section>
-
-      {/* ── 7. Partner picks and the ad slot ───────────────────────── */}
+      {/* ── 6. Partner picks and the ad slot ───────────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle
-            kicker="Partner picks"
-            title="GETTING HERE AND AROUND"
-            intro={
-              <p className="v3-body">
-                The listings we send people to for transfers, parking and
-                getting about. We do not run them and we do not set their
-                fares.
-              </p>
-            }
-          />
+          <SectionTitle kicker="Partner picks" title="GETTING HERE AND AROUND" />
           <div style={{ marginTop: "2rem" }}>
             <AdSlot slot="section-leaderboard" />
           </div>
@@ -422,32 +338,12 @@ export default function PlanPage() {
         </div>
       </section>
 
-      {/* ── 8. Where to check, and what else to read ───────────────── */}
+      {/* ── 7. Where to check, and what else to read ───────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
-          <SectionTitle kicker="Check it yourself" title="WHERE TO CHECK" />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={PLAN_LOOK.map((source) => ({
-                label: source.label,
-                href: source.href,
-                note: "Opens in a new tab.",
-                external: true,
-              }))}
-            />
-          </div>
-
-          <div style={{ marginTop: "3.5rem" }}>
-            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
-            <div style={{ marginTop: "1.75rem" }}>
-              <LinkIndex
-                items={PLAN_RELATED.map((item) => ({
-                  label: item.label,
-                  href: item.href,
-                  note: item.description,
-                }))}
-              />
-            </div>
+          <LinkLine label="Check it yourself:" items={PLAN_LOOK} external />
+          <div style={{ marginTop: "1rem" }}>
+            <LinkLine label="More from the guide:" items={PLAN_RELATED} />
           </div>
         </div>
       </section>

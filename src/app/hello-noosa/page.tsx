@@ -7,6 +7,7 @@ import {
   Hero,
   LocalNote,
   PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
@@ -14,7 +15,7 @@ import {
 export const metadata: Metadata = {
   title: "Hello, Noosa",
   description:
-    "The short introduction to the shire: what it is, how it is laid out, when to come, and how to use this guide.",
+    "The short introduction to the shire: what it is, how it is laid out, and when to come.",
   alternates: { canonical: "/hello-noosa" },
   openGraph: {
     title: "Hello, Noosa · My Noosa Heads",
@@ -27,35 +28,23 @@ export const metadata: Metadata = {
 const LAYOUT = [
   {
     name: "The coast",
-    body: "Noosa Heads is the headland itself: Hastings Street, Main Beach, the surf club and the national park gate. Sunshine Beach, Peregian and Marcus Beach run south along the same sand.",
+    body: "Hastings Street, Main Beach, the surf club and the park gate.",
   },
   {
     name: "The river",
-    body: "Noosaville sits on the south bank with Gympie Terrace along the water; Tewantin is upstream, where the ramps and the houseboats are. The ferry ties the three together.",
+    body: "Noosaville on the south bank, Tewantin upstream, the ferry between.",
   },
   {
     name: "The hills",
-    body: "Pomona, Cooran, Kin Kin and Cooroy are half an hour inland. Cooler, quieter, and the place to go when the coast is under a southerly.",
+    body: "Pomona, Cooran, Kin Kin and Cooroy, half an hour inland.",
   },
 ];
 
 const SEASONS = [
-  {
-    name: "Summer",
-    body: "Warm water, long days, school holidays and the busiest weeks of the year. Book early, and expect the car parks to fill by mid-morning.",
-  },
-  {
-    name: "Autumn",
-    body: "The water is still warm and the crowds thin out. The best month for a quiet week, in our view.",
-  },
-  {
-    name: "Winter",
-    body: "Clear mornings, light south-easterlies and the most reliable surf of the year. Whales pass the headland from June.",
-  },
-  {
-    name: "Spring",
-    body: "Warming up, with the whales heading south again and the hinterland green after the rain.",
-  },
+  { name: "Summer", body: "Warm water, long days, the busiest weeks of the year." },
+  { name: "Autumn", body: "Still warm, and the crowds thin out." },
+  { name: "Winter", body: "Clear mornings, the best surf, and whales from June." },
+  { name: "Spring", body: "Warming up, the whales heading south again." },
 ];
 
 export default function HelloNoosaPage() {
@@ -69,7 +58,7 @@ export default function HelloNoosaPage() {
         priority
         kicker="The short introduction"
         title="Hello, Noosa"
-        lede="A bay, a headland, a river and a set of hills behind them. Once you know which of those you are looking at, the rest of the shire makes sense."
+        lede="A bay, a headland, a river and a set of hills behind them."
         credit={
           <>
             {hero.caption} Photo:{" "}
@@ -82,20 +71,6 @@ export default function HelloNoosaPage() {
       />
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Hello, Noosa" }]} />
-
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <TextBlock width="narrow">
-            <p className="v3-lede">
-              Noosa is not one town. It is a string of villages around a river
-              mouth, with a national park on the point and farmland behind. People
-              who arrive expecting a resort strip are usually surprised by how
-              quickly they are walking through bush or standing on a quiet river
-              bank.
-            </p>
-          </TextBlock>
-        </div>
-      </section>
 
       <section className="v3-section">
         <div className="v3-container">
@@ -114,7 +89,12 @@ export default function HelloNoosaPage() {
                 </li>
               ))}
             </ol>
-            <PhotoFrame photo={PHOTOS.riverTown} ratio="photo" showCredit />
+            <PhotoGallery
+              photos={[PHOTOS.mainBeach, PHOTOS.riverTown, PHOTOS.cooroyTown]}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
           </div>
         </div>
       </section>
@@ -133,9 +113,8 @@ export default function HelloNoosaPage() {
           <TextBlock width="normal">
             <p style={{ marginTop: "2rem" }}>
               School-holiday dates are set by the Queensland Department of
-              Education, and they are the single biggest driver of how busy the
-              coast gets. Check them before you book rather than after. The shire
-              events calendar is where you confirm anything you have read about.
+              Education, and they decide how busy the coast gets. Check them
+              before you book.
             </p>
           </TextBlock>
         </div>
@@ -147,17 +126,12 @@ export default function HelloNoosaPage() {
           <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
             <TextBlock width="normal">
               <p>
-                Open the surf and weather page first. The wind decides whether the
-                day belongs to the points, the open beach or the river, and
-                everything else follows from that. From there, the national park
-                page is the walk, the destinations page is the map, and the stay
-                guide is the base.
+                Open the surf and weather page first. The wind decides whether
+                the day belongs to the points, the beach or the river.
               </p>
               <p>
-                We keep the numbers and the rules separate from the writing. Where
-                a figure could change — a tide, a closure, a fare — we link the
-                authority that publishes it instead of copying it down and letting
-                it go stale.
+                Where a figure could change — a tide, a closure, a fare — we
+                link the authority that publishes it.
               </p>
               <p style={{ marginTop: "1.25rem" }}>
                 <Link href="/surf-and-weather" className="v3-lead__more">
@@ -169,7 +143,6 @@ export default function HelloNoosaPage() {
             <div className="v3-rail__aside">
               <LocalNote by="From the editors">
                 You can do the headland, the beach and a long lunch in one day.
-                Most people try to fit in too much and remember the traffic.
               </LocalNote>
               <PhotoFrame photo={PHOTOS.hastingsLights} ratio="photo" showCredit />
             </div>

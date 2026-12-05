@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
@@ -7,28 +8,26 @@ import type { LibraryPhoto } from "@/data/photo-library";
 import {
   Breadcrumbs,
   LocalNote,
-  PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
 import {
   MARKETS,
   SIGNATURE_EVENTS,
+  WHATS_ON_EVENT_NOTE,
   WHATS_ON_HERO,
   WHATS_ON_LOOK,
-  WHATS_ON_NO_DATES,
-  WHATS_ON_NO_DATES_NOTE,
+  WHATS_ON_MARKET_PHOTOS,
   WHATS_ON_QUOTE,
   WHATS_ON_RELATED,
   WHATS_ON_STANDFIRST,
-  WHATS_ON_VILLAGE_NOTE,
-  WHATS_ON_VILLAGE_PHOTOS,
 } from "@/data/whatsOn";
 
 export const metadata: Metadata = {
   title: "What's on in Noosa",
   description:
-    "The shape of the Noosa calendar — the surf festival, the food festival, the triathlon, the country show and the weekend markets — and the organisers who hold the real dates.",
+    "The shape of the Noosa calendar — the surf festival, the food festival, the triathlon, the country show and the weekend markets.",
   alternates: { canonical: "/whats-on" },
   openGraph: {
     title: "What's on in Noosa · My Noosa Heads",
@@ -129,28 +128,23 @@ function PullQuote({ text, source }: { text: string; source: string }) {
   );
 }
 
-function LinkIndex({
+/** One line of links — the real dates, or the rest of the guide. */
+function LinkLine({
+  label,
   items,
+  external = false,
 }: {
-  items: { label: string; href: string; note: string; external?: boolean }[];
+  label: string;
+  items: { label: string; href: string }[];
+  external?: boolean;
 }) {
   return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
-      }}
-    >
-      {items.map((item) => (
-        <li
-          key={item.href + item.label}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
-        >
-          {item.external ? (
+    <p className="v3-body-sm">
+      {label}{" "}
+      {items.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 ? " · " : null}
+          {external ? (
             <a
               className="v3-link"
               href={item.href}
@@ -164,12 +158,9 @@ function LinkIndex({
               {item.label}
             </Link>
           )}
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.note}
-          </p>
-        </li>
+        </Fragment>
       ))}
-    </ul>
+    </p>
   );
 }
 
@@ -182,50 +173,31 @@ function EventList() {
         margin: 0,
         padding: 0,
         display: "grid",
-        gap: "2.25rem",
+        gap: "1.75rem",
       }}
     >
-      {SIGNATURE_EVENTS.map((event, index) => (
+      {SIGNATURE_EVENTS.map((event) => (
         <li
           key={event.name}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gap: "1.25rem",
-            alignItems: "start",
-          }}
+          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "1rem" }}
         >
-          <span
-            aria-hidden="true"
-            style={{
-              fontFamily: "var(--v3-display)",
-              fontSize: "1.5rem",
-              lineHeight: 1.1,
-              color: "var(--v3-brand-600)",
-              minWidth: "2.25rem",
-            }}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="v3-display-sm">{event.name}</h3>
-            <p className="v3-caption" style={{ marginTop: "0.35rem" }}>
-              Usually {event.usualTiming}
-            </p>
-            <p className="v3-body" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
-              {event.what}
-            </p>
-            <p style={{ marginTop: "0.625rem" }}>
-              <a
-                className="v3-link"
-                href={event.verify.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {event.verify.label}
-              </a>
-            </p>
-          </div>
+          <h3 className="v3-display-sm">{event.name}</h3>
+          <p className="v3-caption" style={{ marginTop: "0.35rem" }}>
+            Usually {event.usualTiming}
+          </p>
+          <p className="v3-body-sm" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
+            {event.what}
+          </p>
+          <p style={{ marginTop: "0.625rem" }}>
+            <a
+              className="v3-link"
+              href={event.verify.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {event.verify.label}
+            </a>
+          </p>
         </li>
       ))}
     </ol>
@@ -284,121 +256,80 @@ export default function WhatsOnPage() {
         photo={WHATS_ON_HERO}
         kicker="A rhythm, not a schedule"
         title="What's on in Noosa"
-        lede="A surf festival at the end of summer, a food festival in winter, a triathlon in spring, and markets every weekend of the year."
+        lede="A surf festival at the end of summer, a food festival in winter, a triathlon in spring, and markets every weekend."
       />
 
       <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "What's on" }]} />
       </div>
 
-      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      {/* ── Why there are no dates ─────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <TextBlock width="narrow">
-            <p className="v3-lede">{WHATS_ON_STANDFIRST[0]}</p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {WHATS_ON_STANDFIRST[1]}
-            </p>
+            <p className="v3-lede">{WHATS_ON_STANDFIRST}</p>
           </TextBlock>
         </div>
       </section>
 
-      {/* ── 1. Why there are no dates ──────────────────────────────── */}
+      {/* ── 1. The year, roughly ──────────────────────────────────── */}
       <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Read this first"
-            title="WHY THERE ARE NO DATES HERE"
-          />
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
-            <TextBlock width="normal">
-              <p className="v3-body">{WHATS_ON_NO_DATES[0]}</p>
-              <p className="v3-body" style={{ marginTop: "1rem" }}>
-                {WHATS_ON_NO_DATES[1]}
-              </p>
-            </TextBlock>
-            <div>
-              <LocalNote by={WHATS_ON_NO_DATES_NOTE.by}>
-                {WHATS_ON_NO_DATES_NOTE.text}
-              </LocalNote>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. The year, roughly ──────────────────────────────────── */}
-      <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
             kicker="The fixtures"
             title="THE YEAR, ROUGHLY"
             intro={
               <p className="v3-body">
-                Seven events that shape the year. The timing is the pattern we
-                have seen, not a promise — the organiser’s own page is the
-                only date worth trusting.
+                The timing is the pattern, not a promise.
               </p>
             }
           />
-          <div style={{ marginTop: "2.5rem" }}>
+          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
             <EventList />
+            <div>
+              <LocalNote by={WHATS_ON_EVENT_NOTE.by}>
+                {WHATS_ON_EVENT_NOTE.text}
+              </LocalNote>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 3. The market villages, two-up ─────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Where the markets happen"
-            title="THE MARKET VILLAGES"
-            intro={<p className="v3-body">{WHATS_ON_VILLAGE_NOTE}</p>}
-          />
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2rem" }}>
-            <PhotoFrame photo={WHATS_ON_VILLAGE_PHOTOS[0]} ratio="photo" showCredit />
-            <PhotoFrame photo={WHATS_ON_VILLAGE_PHOTOS[1]} ratio="photo" showCredit />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 4. The markets ─────────────────────────────────────────── */}
-      <section className="v3-section">
+      {/* ── 2. The markets ─────────────────────────────────────────── */}
+      <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
             kicker="Every weekend, all year"
             title="MARKETS"
-            intro={
-              <p className="v3-body">
-                Recurrence only. Start and finish times belong to each market,
-                and they change.
-              </p>
-            }
+            intro={<p className="v3-body">Recurrence only — the times change.</p>}
           />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery
+              photos={WHATS_ON_MARKET_PHOTOS}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
+          </div>
           <div style={{ marginTop: "2.5rem" }}>
             <MarketIndex />
           </div>
         </div>
       </section>
 
-      {/* ── 5. Pull quote ──────────────────────────────────────────── */}
+      {/* ── 3. Pull quote ──────────────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <PullQuote text={WHATS_ON_QUOTE.text} source={WHATS_ON_QUOTE.source} />
         </div>
       </section>
 
-      {/* ── 6. Partner picks and the ad slot ───────────────────────── */}
+      {/* ── 4. Partner picks and the ad slot ───────────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
             kicker="Partner picks"
             title="SOMETHING TO DO BETWEEN EVENTS"
-            intro={
-              <p className="v3-body">
-                The listings we send people to for the days the calendar is
-                quiet. We do not run them and we do not set their prices.
-              </p>
-            }
           />
           <div style={{ marginTop: "2rem" }}>
             <AdSlot slot="section-leaderboard" />
@@ -409,32 +340,12 @@ export default function WhatsOnPage() {
         </div>
       </section>
 
-      {/* ── 7. Where to look, and what else to read ────────────────── */}
+      {/* ── 5. Where to look, and what else to read ────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle kicker="The real dates" title="WHERE TO LOOK THIS WEEK" />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={WHATS_ON_LOOK.map((source) => ({
-                label: source.label,
-                href: source.href,
-                note: "Opens in a new tab.",
-                external: true,
-              }))}
-            />
-          </div>
-
-          <div style={{ marginTop: "3.5rem" }}>
-            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
-            <div style={{ marginTop: "1.75rem" }}>
-              <LinkIndex
-                items={WHATS_ON_RELATED.map((item) => ({
-                  label: item.label,
-                  href: item.href,
-                  note: item.description,
-                }))}
-              />
-            </div>
+          <LinkLine label="The real dates:" items={WHATS_ON_LOOK} external />
+          <div style={{ marginTop: "1rem" }}>
+            <LinkLine label="More from the guide:" items={WHATS_ON_RELATED} />
           </div>
         </div>
       </section>

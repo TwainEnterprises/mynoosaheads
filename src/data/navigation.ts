@@ -3,16 +3,22 @@
  * consumers.
  *
  * Five top-level groups — Destinations, Stay, See & Do, Plan, What's On —
- * each opening a panel of grouped columns plus one short feature. Every
- * column link points at a route that exists in src/app.
+ * each opening a panel of three columns of two or three links. Every link
+ * points at a route that exists in src/app.
  *
- * Australian English. Descriptions are plain sentences, not marketing copy.
+ * MSN-3200 pass 3: the panel carries labels only. A description under a link
+ * that already names its destination is the same sentence twice, so the
+ * field is left empty across the menu. The group summary and the feature
+ * body were the panel's standfirst and its pull quote — both restated the
+ * feature title — so both are empty strings rather than a second telling.
+ *
+ * Australian English.
  */
 
 export type NavLink = {
   label: string;
   href: string;
-  /** One short line under the label in the panel. */
+  /** Left empty across the menu: the label says it. */
   description?: string;
   /** Outbound link — rendered with target/rel and an "opens in a new tab" name. */
   external?: boolean;
@@ -26,6 +32,7 @@ export type NavColumn = {
 export type NavFeature = {
   eyebrow: string;
   title: string;
+  /** Empty: the title and the CTA carry the card. */
   body: string;
   /** Always the group's own hub route. */
   href: string;
@@ -38,6 +45,7 @@ export type NavGroup = {
   label: string;
   /** The hub the group is about — also the panel's "see everything" link. */
   href: string;
+  /** Empty: the feature card says it. */
   summary: string;
   columns: NavColumn[];
   feature: NavFeature;
@@ -52,200 +60,111 @@ export const MEGA_MENU: NavGroup[] = [
     id: "destinations",
     label: "Destinations",
     href: "/destinations",
-    summary:
-      "The headland, the river towns and the hills behind them — where each place is and who it suits.",
+    summary: "",
     columns: [
       {
-        heading: "On the coast",
+        heading: "Coast",
         links: [
-          {
-            label: "All ten destinations",
-            href: "/destinations",
-            description: "Coast, river and country, grouped the way the geography works.",
-          },
-          {
-            label: "Noosa National Park",
-            href: "/noosa-national-park",
-            description: "The coastal walk, the inland tracks and current alerts.",
-          },
-          {
-            label: "Webcams",
-            href: "/webcams",
-            description: "Public cameras around the shire, linked to their operators.",
-          },
+          { label: "Noosa National Park", href: "/noosa-national-park" },
+          { label: "Webcams", href: "/webcams" },
+          { label: "Surf & weather", href: "/surf-and-weather" },
         ],
       },
       {
-        heading: "On the river",
+        heading: "River",
         links: [
-          {
-            label: "Boats & watercraft",
-            href: "/boats-and-watercraft",
-            description: "Ramps, hire and the bar-crossing bulletin.",
-          },
-          {
-            label: "Fishing reports",
-            href: "/fishing-reports",
-            description: "Tides, solunar times and the current Queensland rules.",
-          },
-          {
-            label: "Travel & transport",
-            href: "/travel-and-transport",
-            description: "The Bruce Highway, the airport and the ferry.",
-          },
+          { label: "Boats & watercraft", href: "/boats-and-watercraft" },
+          { label: "Fishing reports", href: "/fishing-reports" },
+          { label: "Travel & transport", href: "/travel-and-transport" },
         ],
       },
       {
-        heading: "Conditions",
+        heading: "Shire",
         links: [
-          {
-            label: "Surf & weather",
-            href: "/surf-and-weather",
-            description: "Swell, wind, tide and UV for the headland.",
-          },
-          {
-            label: "Plan your trip",
-            href: "/plan",
-            description: "Getting here, getting around and the practical questions.",
-          },
+          { label: "All destinations", href: "/destinations" },
+          { label: "Plan your trip", href: "/plan" },
+          { label: "What's on", href: "/whats-on" },
         ],
       },
     ],
     feature: {
       eyebrow: "Destinations",
       title: "Ten places, one shire",
-      body: "Noosa is a string of villages rather than a town. Start with the one that suits the trip you are planning.",
+      body: "",
       href: "/destinations",
-      cta: "See every destination",
+      cta: "Every destination",
     },
   },
   {
     id: "stay",
     label: "Stay",
     href: "/stay",
-    summary:
-      "Where to sleep, what to ask before you book, and what each base costs you in driving.",
+    summary: "",
     columns: [
       {
-        heading: "Where to sleep",
+        heading: "Sleep",
         links: [
-          {
-            label: "Accommodation",
-            href: "/accommodation",
-            description: "Hotels, apartments and holiday houses across the shire.",
-          },
-          {
-            label: "The stay guide",
-            href: "/stay",
-            description: "Nine ways to sleep here, and the questions worth asking.",
-          },
+          { label: "Accommodation", href: "/accommodation" },
+          { label: "The stay guide", href: "/stay" },
         ],
       },
       {
-        heading: "Before you book",
+        heading: "Getting here",
         links: [
-          {
-            label: "Plan your trip",
-            href: "/plan",
-            description: "Getting here, getting around and the practical questions.",
-          },
-          {
-            label: "Travel & transport",
-            href: "/travel-and-transport",
-            description: "Road conditions, the airport and the river ferry.",
-          },
+          { label: "Plan your trip", href: "/plan" },
+          { label: "Travel & transport", href: "/travel-and-transport" },
         ],
       },
       {
-        heading: "While you are here",
+        heading: "While here",
         links: [
-          {
-            label: "Things to do",
-            href: "/things-to-do",
-            description: "Day-by-day ideas across coast, river and hinterland.",
-          },
-          {
-            label: "What's on",
-            href: "/whats-on",
-            description: "Events, markets and school-holiday weeks.",
-          },
+          { label: "Things to do", href: "/things-to-do" },
+          { label: "What's on", href: "/whats-on" },
         ],
       },
     ],
     feature: {
       eyebrow: "Stay",
-      title: "Pick the base, then the bed",
-      body: "A resort on Hastings Street and a farm stay in the hills are both Noosa, and they are different trips. Choose the village first.",
+      title: "Pick the base first",
+      body: "",
       href: "/stay",
-      cta: "Read the stay guide",
+      cta: "The stay guide",
     },
   },
   {
     id: "see-do",
     label: "See & Do",
     href: "/see-do",
-    summary: "What to do on the water, on the land, and in the weeks between events.",
+    summary: "",
     columns: [
       {
-        heading: "On the water",
+        heading: "Water",
         links: [
-          {
-            label: "Surf & weather",
-            href: "/surf-and-weather",
-            description: "Today's swell, wind, tide and UV.",
-          },
-          {
-            label: "Boats & watercraft",
-            href: "/boats-and-watercraft",
-            description: "Hire, public ramps and bar crossings.",
-          },
-          {
-            label: "Fishing reports",
-            href: "/fishing-reports",
-            description: "Where to cast and what the rules say.",
-          },
+          { label: "Surf & weather", href: "/surf-and-weather" },
+          { label: "Boats & watercraft", href: "/boats-and-watercraft" },
+          { label: "Fishing reports", href: "/fishing-reports" },
         ],
       },
       {
-        heading: "On land",
+        heading: "Land",
         links: [
-          {
-            label: "Noosa National Park",
-            href: "/noosa-national-park",
-            description: "The coastal walk, Tanglewood and park alerts.",
-          },
-          {
-            label: "Things to do",
-            href: "/things-to-do",
-            description: "The shire, organised around what people actually do.",
-          },
-          {
-            label: "Webcams",
-            href: "/webcams",
-            description: "Check the beach before you drive to it.",
-          },
+          { label: "Noosa National Park", href: "/noosa-national-park" },
+          { label: "Things to do", href: "/things-to-do" },
+          { label: "Webcams", href: "/webcams" },
         ],
       },
       {
-        heading: "When to come",
+        heading: "When",
         links: [
-          {
-            label: "What's on",
-            href: "/whats-on",
-            description: "The pattern of the year, and who to ask.",
-          },
-          {
-            label: "Destinations",
-            href: "/destinations",
-            description: "Ten places, and what each one suits.",
-          },
+          { label: "What's on", href: "/whats-on" },
+          { label: "Destinations", href: "/destinations" },
         ],
       },
     ],
     feature: {
       eyebrow: "See & Do",
-      title: "What to do between events",
-      body: "The beach, the headland, the river and the hills — in the order that suits the weather you have been given.",
+      title: "Between events",
+      body: "",
       href: "/see-do",
       cta: "Open See & Do",
     },
@@ -254,126 +173,73 @@ export const MEGA_MENU: NavGroup[] = [
     id: "plan",
     label: "Plan",
     href: "/plan",
-    summary: "Getting here, getting around, and the questions everyone asks before they book.",
+    summary: "",
     columns: [
       {
         heading: "Getting here",
         links: [
-          {
-            label: "Travel & transport",
-            href: "/travel-and-transport",
-            description: "Bruce Highway conditions, the airport and the ferry.",
-          },
-          {
-            label: "Surf & weather",
-            href: "/surf-and-weather",
-            description: "The conditions you are travelling into.",
-          },
+          { label: "Travel & transport", href: "/travel-and-transport" },
+          { label: "Surf & weather", href: "/surf-and-weather" },
         ],
       },
       {
         heading: "Getting around",
         links: [
-          {
-            label: "Boats & watercraft",
-            href: "/boats-and-watercraft",
-            description: "River ramps, hire and the bar.",
-          },
-          {
-            label: "Webcams",
-            href: "/webcams",
-            description: "Live views of the places you are choosing between.",
-          },
+          { label: "Boats & watercraft", href: "/boats-and-watercraft" },
+          { label: "Webcams", href: "/webcams" },
         ],
       },
       {
-        heading: "About this guide",
+        heading: "About",
         links: [
-          {
-            label: "About",
-            href: "/about",
-            description: "Who writes this, and what we will not do.",
-          },
-          {
-            label: "Contact",
-            href: "/contact",
-            description: "Tell us about an error or a broken link.",
-          },
-          {
-            label: "Hello, Noosa",
-            href: "/hello-noosa",
-            description: "The short introduction to the shire.",
-          },
+          { label: "About", href: "/about" },
+          { label: "Contact", href: "/contact" },
+          { label: "Hello, Noosa", href: "/hello-noosa" },
         ],
       },
     ],
     feature: {
       eyebrow: "Plan",
-      title: "Getting here, getting around",
-      body: "The practical half of the trip: the drive, the airport, the ferry, and the questions that decide where you stay.",
+      title: "Getting here",
+      body: "",
       href: "/plan",
-      cta: "Open the plan guide",
+      cta: "The plan guide",
     },
   },
   {
     id: "whats-on",
     label: "What's On",
     href: "/whats-on",
-    summary:
-      "Events, markets and school holidays — the pattern of the year, and the link that has the real dates.",
+    summary: "",
     columns: [
       {
-        heading: "The calendar",
+        heading: "Calendar",
         links: [
-          {
-            label: "What's on",
-            href: "/whats-on",
-            description: "Events, markets and school-holiday weeks.",
-          },
-          {
-            label: "Things to do",
-            href: "/things-to-do",
-            description: "What to do on the days between events.",
-          },
+          { label: "What's on", href: "/whats-on" },
+          { label: "Things to do", href: "/things-to-do" },
         ],
       },
       {
         heading: "Conditions",
         links: [
-          {
-            label: "Surf & weather",
-            href: "/surf-and-weather",
-            description: "Swell, wind, tide and UV.",
-          },
-          {
-            label: "Webcams",
-            href: "/webcams",
-            description: "The beach as it is right now.",
-          },
+          { label: "Surf & weather", href: "/surf-and-weather" },
+          { label: "Webcams", href: "/webcams" },
         ],
       },
       {
         heading: "Reading",
         links: [
-          {
-            label: "Hello, Noosa",
-            href: "/hello-noosa",
-            description: "The short introduction to the shire.",
-          },
-          {
-            label: "About",
-            href: "/about",
-            description: "Who writes this guide and how it is paid for.",
-          },
+          { label: "Hello, Noosa", href: "/hello-noosa" },
+          { label: "About", href: "/about" },
         ],
       },
     ],
     feature: {
       eyebrow: "What's On",
-      title: "Events, markets and school holidays",
-      body: "Noosa's calendar has a rhythm rather than a schedule. Here is the pattern, and the organiser to ask.",
+      title: "The year’s pattern",
+      body: "",
       href: "/whats-on",
-      cta: "See what's on",
+      cta: "See what’s on",
     },
   },
 ];
@@ -383,14 +249,13 @@ export const MEGA_MENU: NavGroup[] = [
 /* -------------------------------------------------------------------- */
 
 /**
- * Three links for the drawer, where there is room for them. There is no
+ * Two links for the drawer, where there is room for them. There is no
  * phone number: this site publishes no telephone line.
  */
 export const UTILITY_BAR = {
   links: [
     { label: "Surf & weather", href: "/surf-and-weather" },
     { label: "Webcams", href: "/webcams" },
-    { label: "Park alerts", href: "/noosa-national-park" },
   ] as NavLink[],
   cta: { label: "Plan your trip", href: "/plan" },
 } as const;
@@ -410,8 +275,8 @@ export const HEADER_CTA = {
  * pretending to search page text. The dialog says so.
  */
 const EXTRA_FIND_LINKS: NavLink[] = [
-  { label: "Privacy", href: "/privacy", description: "What we collect, and what we do not." },
-  { label: "Terms", href: "/terms", description: "Advertising, affiliate links and use of this site." },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 export const QUICK_FIND: NavLink[] = (() => {
@@ -419,11 +284,7 @@ export const QUICK_FIND: NavLink[] = (() => {
 
   for (const group of MEGA_MENU) {
     if (!byHref.has(group.href)) {
-      byHref.set(group.href, {
-        label: group.label,
-        href: group.href,
-        description: group.summary,
-      });
+      byHref.set(group.href, { label: group.label, href: group.href });
     }
     for (const column of group.columns) {
       for (const link of column.links) {

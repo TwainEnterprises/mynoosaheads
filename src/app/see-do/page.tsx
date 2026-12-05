@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import type { LibraryPhoto } from "@/data/photo-library";
 import {
   Breadcrumbs,
   LocalNote,
-  PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
@@ -17,14 +18,12 @@ import {
   SEE_DO_BAY_PHOTOS,
   SEE_DO_BEACHES,
   SEE_DO_BEACH_NOTE,
-  SEE_DO_BEACH_PHOTO,
+  SEE_DO_BEACH_PHOTOS,
   SEE_DO_CHECKS,
   SEE_DO_DAYS,
   SEE_DO_DAY_NOTE,
-  SEE_DO_HEADLAND_NOTE,
-  SEE_DO_HEADLAND_PHOTO,
+  SEE_DO_DAY_PHOTOS,
   SEE_DO_HERO,
-  SEE_DO_QUOTE,
   SEE_DO_RELATED,
   SEE_DO_STANDFIRST,
 } from "@/data/seeDo";
@@ -32,12 +31,12 @@ import {
 export const metadata: Metadata = {
   title: "Things to do in Noosa",
   description:
-    "Three ways to spend a day, five beaches and their moods, the headland walk, and the questions worth asking an operator before you book.",
+    "Three ways to spend a day, five beaches and their moods, and the questions worth asking an operator.",
   alternates: { canonical: "/see-do" },
   openGraph: {
     title: "Things to do in Noosa · My Noosa Heads",
     description:
-      "The beach, the headland and the river all fit inside one day here, and none of them needs a ticket.",
+      "The beach, the headland and the river all fit inside one day here.",
     url: "/see-do",
     type: "article",
   },
@@ -105,84 +104,8 @@ function PageHero({
   );
 }
 
-function NumberedList({ items }: { items: { name: string; body: string }[] }) {
-  return (
-    <ol
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "2rem",
-      }}
-    >
-      {items.map((item, index) => (
-        <li
-          key={item.name}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gap: "1.25rem",
-            alignItems: "start",
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              fontFamily: "var(--v3-display)",
-              fontSize: "1.5rem",
-              lineHeight: 1.1,
-              color: "var(--v3-brand-600)",
-              minWidth: "2.25rem",
-            }}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="v3-display-sm">{item.name}</h3>
-            <p className="v3-body" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
-              {item.body}
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function PullQuote({ text, source }: { text: string; source: string }) {
-  return (
-    <figure
-      style={{
-        margin: 0,
-        borderLeft: "2px solid var(--v3-brand-300)",
-        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
-      }}
-    >
-      <blockquote
-        style={{
-          margin: 0,
-          fontFamily: "var(--v3-display)",
-          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
-          lineHeight: 1.35,
-          color: "var(--v3-ink-900)",
-          maxWidth: "38ch",
-        }}
-      >
-        {text}
-      </blockquote>
-      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
-        {source}
-      </figcaption>
-    </figure>
-  );
-}
-
-function LinkIndex({
-  items,
-}: {
-  items: { label: string; href: string; note: string; external?: boolean }[];
-}) {
+/** A short text index: a name and one line, nothing else. */
+function NameIndex({ items }: { items: { name: string; body: string }[] }) {
   return (
     <ul
       style={{
@@ -190,16 +113,42 @@ function LinkIndex({
         margin: 0,
         padding: 0,
         display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
+        gap: "1.25rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
       }}
     >
       {items.map((item) => (
         <li
-          key={item.href + item.label}
+          key={item.name}
           style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
         >
-          {item.external ? (
+          <h3 className="v3-display-sm">{item.name}</h3>
+          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
+            {item.body}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One line of links — the authorities, or the rest of the guide. */
+function LinkLine({
+  label,
+  items,
+  external = false,
+}: {
+  label: string;
+  items: { label: string; href: string }[];
+  external?: boolean;
+}) {
+  return (
+    <p className="v3-body-sm">
+      {label}{" "}
+      {items.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 ? " · " : null}
+          {external ? (
             <a
               className="v3-link"
               href={item.href}
@@ -213,12 +162,9 @@ function LinkIndex({
               {item.label}
             </Link>
           )}
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.note}
-          </p>
-        </li>
+        </Fragment>
       ))}
-    </ul>
+    </p>
   );
 }
 
@@ -233,21 +179,18 @@ export default function SeeDoPage() {
         photo={SEE_DO_HERO}
         kicker="The bay, the headland, the river"
         title="What to do with the days"
-        lede="Most of it needs no ticket: a patrolled beach, a walk around the point, and a river to paddle on when the surf is not cooperating."
+        lede="Most of it needs no ticket: a patrolled beach, a walk around the point, a river to paddle."
       />
 
       <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "See & do" }]} />
       </div>
 
-      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      {/* ── The two rules ──────────────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <TextBlock width="narrow">
-            <p className="v3-lede">{SEE_DO_STANDFIRST[0]}</p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {SEE_DO_STANDFIRST[1]}
-            </p>
+            <p className="v3-lede">{SEE_DO_STANDFIRST}</p>
           </TextBlock>
         </div>
       </section>
@@ -255,12 +198,12 @@ export default function SeeDoPage() {
       {/* ── 1. Three shapes of day ─────────────────────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle
-            kicker="Pick a shape"
-            title="THREE WAYS TO SPEND A DAY"
-          />
+          <SectionTitle kicker="Pick a shape" title="THREE WAYS TO SPEND A DAY" />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery photos={SEE_DO_DAY_PHOTOS} columns={4} ratio="photo" showCredit />
+          </div>
           <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
-            <NumberedList items={SEE_DO_DAYS} />
+            <NameIndex items={SEE_DO_DAYS} />
             <div>
               <LocalNote by={SEE_DO_DAY_NOTE.by}>{SEE_DO_DAY_NOTE.text}</LocalNote>
             </div>
@@ -268,76 +211,44 @@ export default function SeeDoPage() {
         </div>
       </section>
 
-      {/* ── 2. The headland, one wide photograph ──────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <SectionTitle kicker="On foot" title="THE HEADLAND" />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoFrame photo={SEE_DO_HEADLAND_PHOTO} ratio="wide" showCredit />
-          </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
-              {SEE_DO_HEADLAND_NOTE}
-            </p>
-          </TextBlock>
-        </div>
-      </section>
-
-      {/* ── 3. The bays, two-up ────────────────────────────────────── */}
-      <section className="v3-section">
+      {/* ── 2. The bays ────────────────────────────────────────────── */}
+      <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
             kicker="Foot access only"
             title="THE BAYS YOU CAN ONLY WALK TO"
             intro={<p className="v3-body">{SEE_DO_BAY_NOTE}</p>}
           />
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2rem" }}>
-            <PhotoFrame photo={SEE_DO_BAY_PHOTOS[0]} ratio="photo" showCredit />
-            <PhotoFrame photo={SEE_DO_BAY_PHOTOS[1]} ratio="photo" showCredit />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery photos={SEE_DO_BAY_PHOTOS} columns={4} ratio="photo" showCredit />
           </div>
         </div>
       </section>
 
-      {/* ── 4. Five beaches ────────────────────────────────────────── */}
-      <section className="v3-section v3-section--wash">
+      {/* ── 3. Five beaches ────────────────────────────────────────── */}
+      <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle
-            kicker="Which sand"
-            title="FIVE BEACHES, FIVE MOODS"
-            intro={
-              <p className="v3-body">
-                They are all within twenty minutes of each other, and they are
-                not interchangeable.
-              </p>
-            }
-          />
-          <div style={{ marginTop: "2.5rem" }}>
-            <NumberedList items={SEE_DO_BEACHES} />
+          <SectionTitle kicker="Which sand" title="FIVE BEACHES, FIVE MOODS" />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery photos={SEE_DO_BEACH_PHOTOS} columns={3} ratio="photo" showCredit />
           </div>
-          <div style={{ marginTop: "3rem" }}>
-            <PhotoFrame photo={SEE_DO_BEACH_PHOTO} ratio="wide" showCredit />
+          <div style={{ marginTop: "2.5rem" }}>
+            <NameIndex items={SEE_DO_BEACHES} />
           </div>
           <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
+            <p className="v3-body" style={{ marginTop: "2rem" }}>
               {SEE_DO_BEACH_NOTE}
             </p>
           </TextBlock>
         </div>
       </section>
 
-      {/* ── 5. What to ask an operator ─────────────────────────────── */}
-      <section className="v3-section">
+      {/* ── 4. What to ask an operator ─────────────────────────────── */}
+      <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
             kicker="Before you book anything"
             title="WHAT TO ASK AN OPERATOR"
-            intro={
-              <p className="v3-body">
-                The lessons, the cruises and the hire are all run by operators
-                who set their own terms. These are the questions that decide
-                whether the day works.
-              </p>
-            }
           />
           <TextBlock width="normal">
             <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
@@ -354,26 +265,10 @@ export default function SeeDoPage() {
         </div>
       </section>
 
-      {/* ── 6. Pull quote ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
+      {/* ── 5. Partner picks and the ad slot ───────────────────────── */}
+      <section className="v3-section">
         <div className="v3-container">
-          <PullQuote text={SEE_DO_QUOTE.text} source={SEE_DO_QUOTE.source} />
-        </div>
-      </section>
-
-      {/* ── 7. Partner picks and the ad slot ───────────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Partner picks"
-            title="TOURS, HIRE AND TABLES"
-            intro={
-              <p className="v3-body">
-                These are the listings we send people to. We do not run them,
-                we do not set their prices, and we do not take a booking fee.
-              </p>
-            }
-          />
+          <SectionTitle kicker="Partner picks" title="TOURS, HIRE AND TABLES" />
           <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
             <AffiliateRail category="activities" heading="Tours and water activities" />
             <AffiliateRail category="dining" heading="Tables worth booking" />
@@ -384,32 +279,12 @@ export default function SeeDoPage() {
         </div>
       </section>
 
-      {/* ── 8. Check before you go, and what else to read ──────────── */}
-      <section className="v3-section">
+      {/* ── 6. Check before you go, and what else to read ──────────── */}
+      <section className="v3-section v3-section--tight">
         <div className="v3-container">
-          <SectionTitle kicker="Check before you go" title="THE AUTHORITIES" />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={SEE_DO_CHECKS.map((source) => ({
-                label: source.label,
-                href: source.href,
-                note: "Opens in a new tab.",
-                external: true,
-              }))}
-            />
-          </div>
-
-          <div style={{ marginTop: "3.5rem" }}>
-            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
-            <div style={{ marginTop: "1.75rem" }}>
-              <LinkIndex
-                items={SEE_DO_RELATED.map((item) => ({
-                  label: item.label,
-                  href: item.href,
-                  note: item.description,
-                }))}
-              />
-            </div>
+          <LinkLine label="Check before you go:" items={SEE_DO_CHECKS} external />
+          <div style={{ marginTop: "1rem" }}>
+            <LinkLine label="More from the guide:" items={SEE_DO_RELATED} />
           </div>
         </div>
       </section>

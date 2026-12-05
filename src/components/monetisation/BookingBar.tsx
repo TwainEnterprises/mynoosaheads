@@ -21,7 +21,6 @@
  */
 
 import { useEffect, useId, useState } from "react";
-import Link from "next/link";
 
 import {
   AFFILIATE_DISCLOSURE,
@@ -44,9 +43,6 @@ const KIND_LABELS: { kind: BookingKind; label: string }[] = [
 ];
 
 const MAX_GUESTS = 12;
-
-const TEXT_LINK =
-  "text-eucalyptus-800 underline decoration-eucalyptus-300 underline-offset-4 transition hover:text-eucalyptus-900 hover:decoration-eucalyptus-600";
 
 const FIELD =
   "mt-1 w-full rounded border border-paper-300 bg-paper-50 px-3 py-2 text-body text-ink-900 disabled:cursor-not-allowed disabled:bg-paper-100 disabled:text-ink-400";
@@ -242,9 +238,7 @@ export function BookingBar({ className = "", defaultKind = "stay" }: BookingBarP
         ) : null}
 
         <p className="mt-4 text-caption text-ink-600">
-          We search partner sites — prices and availability come from them. We
-          never show a price or a quote here, and the search opens{" "}
-          {partner.name} in a new tab.
+          Prices and availability come from the partner.
         </p>
 
         {partner.note ? (
@@ -258,18 +252,10 @@ export function BookingBar({ className = "", defaultKind = "stay" }: BookingBarP
         <p className="text-caption text-ink-600">{AFFILIATE_DISCLOSURE}</p>
         {partner.placeholder ? (
           <p className="mt-1 text-caption text-ink-600">
-            We have no agreement with {partner.name} yet, so this link carries
-            no commission.
+            No agreement with {partner.name} yet, so this link carries no
+            commission.
           </p>
         ) : null}
-        <p className="mt-1 text-caption text-ink-500">
-          <Link
-            href="/terms#advertising-and-affiliate-links"
-            className={TEXT_LINK}
-          >
-            How we make money
-          </Link>
-        </p>
       </div>
     </div>
   );

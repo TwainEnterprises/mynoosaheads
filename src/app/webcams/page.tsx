@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdSlot } from "@/components/monetisation";
-import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import { PHOTOS } from "@/data/photo-library";
-import { Breadcrumbs, Hero, SectionTitle, TextBlock } from "@/components/ui/v3";
+import { Breadcrumbs, Hero, PhotoGallery, SectionTitle } from "@/components/ui/v3";
 
 export const metadata: Metadata = {
   title: "Webcams",
@@ -23,43 +22,37 @@ const CAMS = [
   {
     name: "Noosa Main Beach",
     operator: "Sunshine Coast Council",
-    description:
-      "The main Noosa Heads camera. Look north-west for the surf club and the flags. Worth a look before the walk down Hastings Street.",
+    description: "Look north-west for the surf club and the flags.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
     name: "Coolum Beach",
     operator: "Sunshine Coast Council",
-    description:
-      "About twenty-five minutes south. Useful when the south-east is running and you want a longer look at the swell.",
+    description: "Twenty-five minutes south, for a longer look at the swell.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
     name: "Mooloolaba Beach",
     operator: "Sunshine Coast Council",
-    description:
-      "Forty minutes north, and a different angle on the same marine district. Handy if you are choosing between the two ends of the coast.",
+    description: "Forty minutes north, in the same marine district.",
     href: "https://www.sunshinecoast.qld.gov.au/Environment/Rivers-and-coast",
   },
   {
     name: "Patrol flags",
     operator: "Surf Life Saving Queensland",
-    description:
-      "SLSQ publishes patrol flags and stills for the patrolled beaches. Use it to confirm which flags are up before you set up on the sand.",
+    description: "Which flags are up on the patrolled beaches.",
     href: "https://www.lifesaving.com.au/",
   },
   {
     name: "Beach pages",
     operator: "Beachsafe",
-    description:
-      "Beachsafe lists every patrolled beach in Australia with hazards, facilities and the current patrol status. Main Beach and Sunshine Beach are both covered.",
+    description: "Hazards, facilities and patrol status for every patrolled beach.",
     href: "https://beachsafe.org.au/",
   },
   {
     name: "Rainfall and river heights",
     operator: "Bureau of Meteorology",
-    description:
-      "The quickest way to see whether the Noosa River is up after a heavy shower. Worth checking before any river crossing.",
+    description: "Whether the Noosa River is up after a heavy shower.",
     href: "https://www.bom.gov.au/qld/flood/",
   },
 ];
@@ -75,7 +68,7 @@ export default function WebcamsPage() {
         priority
         kicker="Check the cam before you check the car keys"
         title="Webcams"
-        lede="A short list of public coastal cameras around Noosa. Where an operator allows an embed with attribution we use it; where they want you on their own page, we link there."
+        lede="A short list of public coastal cameras, linked to the people who run them."
         credit={
           <>
             {hero.caption} Photo:{" "}
@@ -88,18 +81,6 @@ export default function WebcamsPage() {
       />
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Webcams" }]} />
-
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <TextBlock width="narrow">
-            <p className="v3-lede">
-              We don’t scrape or re-host anyone’s feed. Each link below opens the
-              operator’s own page, so what you see is what they are publishing
-              right now rather than a still we cached last week.
-            </p>
-          </TextBlock>
-        </div>
-      </section>
 
       <div className="v3-ad-band v3-ad-band--plain">
         <div className="v3-container">
@@ -143,58 +124,22 @@ export default function WebcamsPage() {
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle kicker="What the cameras see" title="The coast, south to north" />
-          <div className="v3-strip v3-strip--even" style={{ marginTop: "1.75rem" }}>
-            {[PHOTOS.mainBeach, PHOTOS.sunshine, PHOTOS.peregian].map((photo) => (
-              <div className="v3-strip__item" key={photo.url}>
-                <PhotoImage
-                  src={photo.url}
-                  alt={photo.caption}
-                  sizes="(min-width: 900px) 30vw, 92vw"
-                  fallbackLabel={photo.caption}
-                />
-              </div>
-            ))}
-            <p className="v3-strip__note">
-              Main Beach, Sunshine Beach and Peregian. Photographs:{" "}
-              <a
-                href={PHOTOS.mainBeach.commonsPage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="v3-link"
-              >
-                {PHOTOS.mainBeach.author}
-              </a>{" "}
-              ({PHOTOS.mainBeach.licence}),{" "}
-              <a
-                href={PHOTOS.sunshine.commonsPage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="v3-link"
-              >
-                {PHOTOS.sunshine.author}
-              </a>{" "}
-              ({PHOTOS.sunshine.licence}) and{" "}
-              <a
-                href={PHOTOS.peregian.commonsPage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="v3-link"
-              >
-                {PHOTOS.peregian.author}
-              </a>{" "}
-              ({PHOTOS.peregian.licence}) / Wikimedia Commons.
-            </p>
+          <div style={{ marginTop: "1.75rem" }}>
+            <PhotoGallery
+              photos={[PHOTOS.noosaBeachWide, PHOTOS.sunshine, PHOTOS.peregian]}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
           </div>
 
           <aside className="v3-note" style={{ marginTop: "2.5rem" }}>
             <p className="v3-note__title">Attribution</p>
             <div className="v3-note__body">
               <p>
-                Every feed listed here is operated by Sunshine Coast Council, Surf
-                Life Saving Queensland, Beachsafe or the Bureau of Meteorology. If
-                you run a public coastal camera that should be on this page,{" "}
+                Run a public coastal camera that should be on this page?{" "}
                 <Link href="/contact" className="v3-link">
-                  tell us
+                  Tell us
                 </Link>
                 .
               </p>

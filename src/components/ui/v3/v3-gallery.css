@@ -1,0 +1,118 @@
+/* ===========================================================================
+   Photo-led layout helpers.
+
+   Named .v3-gallery- and .v3-strip- so nothing here can reach outside the
+   photo treatments.
+   =========================================================================== */
+
+.v3-gallery {
+  display: grid;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.v3-gallery--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v3-gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v3-gallery--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.v3-gallery__item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.v3-gallery__frame {
+  position: relative;
+  overflow: hidden;
+  background-color: #eef2f1;
+}
+
+.v3-gallery--square .v3-gallery__frame { aspect-ratio: 1 / 1; }
+.v3-gallery--photo .v3-gallery__frame { aspect-ratio: 4 / 3; }
+.v3-gallery--portrait .v3-gallery__frame { aspect-ratio: 3 / 4; }
+
+.v3-gallery__img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  transition: transform 600ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.v3-gallery__item:hover .v3-gallery__img {
+  transform: scale(1.03);
+}
+
+.v3-gallery__caption {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--v3-ink-600);
+}
+
+.v3-gallery__credit {
+  color: var(--v3-ink-400);
+}
+
+/* ── Horizontal strip ───────────────────────────────────────────────────── */
+
+.v3-strip {
+  margin-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.v3-strip__heading {
+  font-family: var(--v3-body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--v3-ink-500);
+  margin: 0 0 1rem;
+}
+
+.v3-strip__track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.v3-strip__item {
+  margin: 0;
+  flex: 0 0 auto;
+  width: min(22rem, 70vw);
+  scroll-snap-align: start;
+}
+
+.v3-strip__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.v3-strip__caption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--v3-ink-600);
+}
+
+@media (max-width: 900px) {
+  .v3-gallery--3,
+  .v3-gallery--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .v3-gallery--3,
+  .v3-gallery--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v3-gallery--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

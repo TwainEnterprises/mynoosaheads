@@ -337,7 +337,9 @@ export function MegaMenu({
                       </div>
 
                       <div className="v3-mega__all">
-                        <p className="v3-caption">{group.summary}</p>
+                        {group.summary ? (
+                          <p className="v3-caption">{group.summary}</p>
+                        ) : null}
                         <Link href={group.href} className="v3-mega__featurelink" onClick={closePanels}>
                           See all {group.label}
                           <span aria-hidden="true">→</span>
@@ -348,7 +350,9 @@ export function MegaMenu({
                     <div className="v3-mega__feature">
                       <p className="v3-eyebrow">{group.feature.eyebrow}</p>
                       <p className="v3-mega__featuretitle">{group.feature.title}</p>
-                      <p className="v3-mega__featurebody">{group.feature.body}</p>
+                      {group.feature.body ? (
+                        <p className="v3-mega__featurebody">{group.feature.body}</p>
+                      ) : null}
                       <Link
                         href={group.feature.href}
                         className="v3-mega__featurelink"

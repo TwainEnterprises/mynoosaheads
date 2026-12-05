@@ -22,7 +22,7 @@ import { areAdsEnabled } from "../../lib/ads";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: `Privacy policy for ${SITE.brand}: what we collect, what advertising and affiliate partners do when you click, and how to opt out. Written for the Privacy Act 1988 (Cth).`,
+  description: `Privacy policy for ${SITE.brand}: what we collect, what advertising and affiliate partners do when you click, and how to opt out.`,
   alternates: { canonical: "/privacy" },
   openGraph: {
     title: `Privacy policy · ${SITE.brand}`,
@@ -59,8 +59,8 @@ export default function PrivacyPage() {
 
           <p className="v3-lede mt-5">
             {adsEnabled
-              ? "We don’t run a newsletter, we don’t have a login, and we don’t run analytics of our own. Advertising on this site is served by Google AdSense, which sets its own cookies. Here is exactly what that means."
-              : "We don’t run a newsletter, we don’t have a login, and we don’t run analytics beyond the numbers our hosting provider gives us. Here is what we hold, and what we don’t."}
+              ? "No newsletter, no login, no analytics of our own. Advertising is served by Google AdSense, which sets its own cookies."
+              : "No newsletter, no login, no analytics beyond our host’s numbers. Here is what we hold, and what we don’t."}
           </p>
         </div>
       </header>
@@ -74,14 +74,12 @@ export default function PrivacyPage() {
                   What we collect
                 </h2>
                 <p className="mt-3">
-                  <strong>Nothing directly.</strong> There is no newsletter, no
-                  login, and no contact form that stores what you send. If you
-                  email us at the address on the{" "}
+                  <strong>Nothing directly.</strong> No form stores what
+                  you send; email the address on the{" "}
                   <Link href="/contact" className={TEXT_LINK}>
                     contact page
-                  </Link>
-                  , we keep your email for as long as it takes to reply and then
-                  file it with the correspondence.
+                  </Link>{" "}
+                  and we keep your message until we have replied.
                 </p>
               </section>
 
@@ -90,10 +88,9 @@ export default function PrivacyPage() {
                   What our hosting provider collects
                 </h2>
                 <p className="mt-3">
-                  Our hosting provider, Vercel, keeps the access logs a web host
-                  needs to run the service: the request IP, the browser, the
-                  page requested and the response code. Vercel publishes its own
-                  privacy policy at{" "}
+                  Vercel keeps the access logs a host needs: request IP,
+                  browser, page requested and response code. We see aggregate
+                  traffic only, and Vercel publishes its own policy at{" "}
                   <a
                     href="https://vercel.com/legal/privacy-policy"
                     target="_blank"
@@ -102,8 +99,7 @@ export default function PrivacyPage() {
                   >
                     vercel.com/legal/privacy-policy
                   </a>
-                  . We don’t see your individual log entries; we only see
-                  aggregate traffic.
+                  .
                 </p>
               </section>
 
@@ -114,24 +110,20 @@ export default function PrivacyPage() {
                 {adsEnabled ? (
                   <>
                     <p className="mt-3">
-                      We set no analytics cookies of our own. Our host may set
-                      the strictly-necessary ones a content delivery network
-                      needs to route a request.
+                      We set no analytics cookies. Our host may set the
+                      strictly necessary ones a content delivery network needs
+                      to route a request.
                     </p>
                     <p>
-                      Because advertising is switched on,{" "}
                       <strong>
                         Google AdSense and its advertising partners set their
                         own cookies
                       </strong>{" "}
-                      when an ad is requested. Those cookies are used to serve
-                      ads, to limit how often you see the same one, and to serve
-                      ads based on your earlier visits to this site and to other
-                      sites. We don’t control those cookies, we can’t read them,
-                      and we don’t receive the personal information behind them.
+                      to serve ads, limit repeats and personalise from your
+                      earlier visits. We can’t read them.
                     </p>
                     <p>
-                      You can turn off personalised advertising in{" "}
+                      Turn off personalised ads in{" "}
                       <a
                         href="https://adssettings.google.com/"
                         target="_blank"
@@ -140,17 +132,15 @@ export default function PrivacyPage() {
                       >
                         Google Ads Settings
                       </a>
-                      , and you can block or delete cookies in your browser. We
-                      don’t use Google Analytics, the Facebook Pixel, or a
-                      tracking pixel of our own.
+                      , or block cookies in your browser.
                     </p>
                   </>
                 ) : (
                   <p className="mt-3">
-                    We set no analytics or advertising cookies. Our host may set
-                    the strictly-necessary ones a content delivery network needs
-                    to route a request. We don’t use Google Analytics, the
-                    Facebook Pixel, or any third-party tracking pixel.
+                    We set no analytics or advertising cookies, and no
+                    third-party tracking pixel. Our host may set the strictly
+                    necessary ones a content delivery network needs to route a
+                    request.
                   </p>
                 )}
               </section>
@@ -163,22 +153,15 @@ export default function PrivacyPage() {
                 {adsEnabled ? (
                   <>
                     <p className="mt-3">
-                      This site carries display advertising served by Google
-                      AdSense. Every ad position is labelled{" "}
-                      <strong>Advertisement</strong>, and the space is set aside
-                      before the page is drawn, so an ad can never be mistaken
-                      for something we wrote.
+                      Display advertising is served by Google AdSense, and
+                      every position is labelled <strong>Advertisement</strong>.
                     </p>
                     <p>
-                      We don’t choose which ads appear and we don’t endorse the
-                      products or services advertised. Advertisers cannot buy
-                      editorial coverage. Advertising revenue helps pay for the
-                      site; it doesn’t change the price you pay for anything, and
-                      it doesn’t change what we publish.
+                      We don’t choose the ads and we don’t endorse them.
+                      Advertisers cannot buy editorial coverage.
                     </p>
                     <p>
-                      Google explains how it uses data from sites that use its
-                      services at{" "}
+                      Google explains how it uses data from partner sites at{" "}
                       <a
                         href="https://policies.google.com/technologies/partner-sites"
                         target="_blank"
@@ -187,43 +170,15 @@ export default function PrivacyPage() {
                       >
                         policies.google.com/technologies/partner-sites
                       </a>
-                      , and the rules we work to are the{" "}
-                      <a
-                        href="https://support.google.com/adsense/answer/48182?hl=en"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={TEXT_LINK}
-                      >
-                        AdSense programme policies
-                      </a>{" "}
-                      and the{" "}
-                      <a
-                        href="https://support.google.com/adsense/answer/1346295?hl=en"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={TEXT_LINK}
-                      >
-                        ad placement policies
-                      </a>
-                      . If you would rather not see personalised ads, use{" "}
-                      <a
-                        href="https://adssettings.google.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={TEXT_LINK}
-                      >
-                        Google Ads Settings
-                      </a>{" "}
-                      or block third-party cookies in your browser.
+                      .
                     </p>
                   </>
                 ) : (
                   <p className="mt-3">
-                    Advertising is not switched on at the moment. No advertising
-                    script loads on this site, no advertising cookie is set, and
-                    no advertising space is shown. If we switch advertising on,
-                    this page will be updated first and the change will be noted
-                    here for at least 30 days.
+                    Advertising is not switched on: no advertising script
+                    loads and no advertising space is shown. If we switch it on,
+                    this page changes first and the change is noted here for at
+                    least 30 days.
                   </p>
                 )}
               </section>
@@ -233,15 +188,12 @@ export default function PrivacyPage() {
                   Third-party services we link to
                 </h2>
                 <p className="mt-3">
-                  When you follow a link off this site — to the Bureau of
-                  Meteorology, to QPWS, to a booking site — you leave us.
-                  Whoever runs that site is responsible for what they collect,
-                  under their own privacy policy. We link to operators that
-                  publish a clear policy; if you find one that doesn’t,{" "}
+                  When you follow a link off this site, that operator’s privacy
+                  policy applies, not ours.{" "}
                   <Link href="/contact" className={TEXT_LINK}>
-                    please tell us
-                  </Link>
-                  .
+                    Tell us
+                  </Link>{" "}
+                  if one publishes no clear policy.
                 </p>
               </section>
 
@@ -250,26 +202,18 @@ export default function PrivacyPage() {
                   Affiliate programmes
                 </h2>
                 <p className="mt-3">
-                  Some links here point to operators we list for your
-                  convenience, and the full statement is in the footer. We have
-                  no signed affiliate agreement with any of them yet, so no
-                  link here earns us a commission, and we do not track whether a
-                  click later turned into a booking. If you click through, the
-                  destination site may set its own cookies — those cookies are
-                  the destination’s, not ours, and we cannot see what is in
-                  them.
+                  Some links point to operators we list for your convenience.
+                  We have no signed affiliate agreement yet, so no link earns us
+                  a commission, and we don’t track what a click becomes.
                 </p>
                 <p>
-                  Every link that could earn us a commission is marked up so
-                  search engines and your browser know it is a commercial link (
+                  Every link that could earn us a commission carries{" "}
                   <code className="font-mono text-caption">
                     rel=&quot;sponsored nofollow noopener&quot;
-                  </code>
-                  ), and the disclosure appears before you click, in line with
-                  the Competition and Consumer Act 2010 (Cth) Schedule 2 (the
-                  Australian Consumer Law). Where we have no agreement with an
-                  operator, the page says plainly that the link carries no
-                  commission. Today that is every operator we link to.
+                  </code>{" "}
+                  and a visible disclosure before you click, in line with the
+                  Competition and Consumer Act 2010 (Cth) Schedule 2 (the
+                  Australian Consumer Law).
                 </p>
               </section>
 
@@ -279,10 +223,9 @@ export default function PrivacyPage() {
                   Spam Act 2003
                 </h2>
                 <p className="mt-3">
-                  We don’t send commercial electronic messages. No newsletter,
-                  no marketing SMS, no push notifications. The Spam Act 2003
-                  (Cth) doesn’t apply to us because we don’t solicit contact with
-                  you.
+                  We send no commercial electronic messages — no newsletter,
+                  no marketing SMS — so the Spam Act 2003 (Cth) doesn’t apply
+                  to us.
                 </p>
               </section>
 
@@ -292,14 +235,12 @@ export default function PrivacyPage() {
                 </h2>
                 <p className="mt-3">
                   Under the Privacy Act 1988 (Cth) and the Australian Privacy
-                  Principles you can ask what personal information we hold
-                  about you, and ask us to correct it if it is wrong. In
-                  practice we hold only the email correspondence you choose to
-                  send. Email{" "}
+                  Principles you can ask what personal information we hold and
+                  ask us to correct it. Email{" "}
                   <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
                     hello@mynoosaheads.com
                   </a>{" "}
-                  and we will reply within 30 days.
+                  and we reply within 30 days.
                 </p>
               </section>
 
@@ -308,12 +249,8 @@ export default function PrivacyPage() {
                   Complaints
                 </h2>
                 <p className="mt-3">
-                  If you have a privacy complaint, please email{" "}
-                  <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
-                    hello@mynoosaheads.com
-                  </a>{" "}
-                  first. If our answer doesn’t satisfy you, you can complain to
-                  the Office of the Australian Information Commissioner at{" "}
+                  Email us first. If our answer doesn’t satisfy you, complain
+                  to the Office of the Australian Information Commissioner at{" "}
                   <a
                     href="https://www.oaic.gov.au/"
                     target="_blank"
@@ -331,43 +268,15 @@ export default function PrivacyPage() {
                   Changes to this policy
                 </h2>
                 <p className="mt-3">
-                  We will update this policy if our practices change. This
-                  version is dated{" "}
+                  This version is dated{" "}
                   <time dateTime="2026-12-04">4 December 2026</time>. Material
-                  changes will be noted at the top of this page for at least 30
+                  changes are noted at the top of this page for at least 30
                   days.
                 </p>
               </section>
             </div>
 
             <aside className="v3-cat__aside">
-              <div className="v3-panel">
-                <p className="v3-panel__heading">In short</p>
-                <ul className="v3-panel__list">
-                  <li className="v3-panel__item">
-                    No newsletter, no email capture
-                  </li>
-                  <li className="v3-panel__item">
-                    No login, no cookies of our own
-                  </li>
-                  {adsEnabled ? (
-                    <>
-                      <li className="v3-panel__item">
-                        AdSense sets its own advertising cookies
-                      </li>
-                      <li className="v3-panel__item">
-                        No analytics or tracking pixel of our own
-                      </li>
-                    </>
-                  ) : (
-                    <li className="v3-panel__item">
-                      No third-party tracking pixels
-                    </li>
-                  )}
-                  <li className="v3-panel__item">Host-level metrics only</li>
-                </ul>
-              </div>
-
               <div className="v3-panel">
                 <p className="v3-panel__heading">Related</p>
                 <ul className="v3-panel__list">

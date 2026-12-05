@@ -31,3 +31,9 @@ export type { LocalNoteProps } from "./LocalNote";
 
 export { TextBlock } from "./TextBlock";
 export type { TextBlockProps } from "./TextBlock";
+
+export { PhotoGallery } from "./PhotoGallery";
+export type { PhotoGalleryProps } from "./PhotoGallery";
+
+export { PhotoStrip } from "./PhotoStrip";
+export type { PhotoStripProps } from "./PhotoStrip";

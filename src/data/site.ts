@@ -166,7 +166,22 @@ export const CATEGORIES = [
  * There is no newsletter field anywhere on the site.
  */
 export const FOOTER_DISCLOSURE = {
+  /**
+   * MSN-3200 pass 3: four columns, internal routes only. The authority lists
+   * ("Where we look", "Local bodies") repeated sources the pages already
+   * name, so they are gone.
+   */
   columns: [
+    {
+      heading: "Explore",
+      links: [
+        { label: "Destinations", href: "/destinations" },
+        { label: "Stay", href: "/stay" },
+        { label: "See & Do", href: "/see-do" },
+        { label: "Plan", href: "/plan" },
+        { label: "What's On", href: "/whats-on" },
+      ],
+    },
     {
       heading: "The guide",
       links: [
@@ -181,16 +196,6 @@ export const FOOTER_DISCLOSURE = {
       ],
     },
     {
-      heading: "Where we look",
-      links: [
-        { label: "BOM Capricornia–Hervey Bay", href: "https://www.bom.gov.au/qld/forecasts/coastal.shtml", external: true },
-        { label: "Open-Meteo", href: "https://open-meteo.com/", external: true },
-        { label: "QLD Traffic", href: "https://qldtraffic.qld.gov.au/", external: true },
-        { label: "Surf Life Saving QLD", href: "https://www.lifesaving.com.au/", external: true },
-        { label: "Beachsafe", href: "https://beachsafe.org.au/", external: true },
-      ],
-    },
-    {
       heading: "About us",
       links: [
         { label: "About", href: "/about" },
@@ -201,29 +206,18 @@ export const FOOTER_DISCLOSURE = {
     {
       heading: "Legal",
       links: [
-        { label: "Privacy", href: "/privacy", disclosure: "Privacy Act 1988 (Cth)" },
-        { label: "Affiliate disclosure", href: "#affiliate-disclosure", disclosure: "ACCC Sch 2" },
-        { label: "Spam Act statement", href: "/privacy#spam-act-2003", disclosure: "Spam Act 2003" },
-      ],
-    },
-    {
-      heading: "Local bodies",
-      links: [
-        { label: "Noosa Council", href: "https://www.noosa.qld.gov.au/", external: true },
-        { label: "Tourism Noosa", href: "https://www.visitnoosa.com.au/", external: true },
-        { label: "Sunshine Coast Council", href: "https://www.sunshinecoast.qld.gov.au/", external: true },
-        { label: "QPWS", href: "https://www.qld.gov.au/environment/parks", external: true },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" },
       ],
     },
   ],
   /**
-   * The longer statement, shown in the footer of every page rather than on
-   * a route most visitors would never find. The block carries
-   * id="affiliate-disclosure" so the Legal column link scrolls here.
+   * The one-line statement. The footer renders its own sentence with the
+   * /privacy link; this string is kept for the layout prop contract.
    */
   complianceBand:
-    "My Noosa Heads is independent. We don’t run a newsletter, collect email addresses, or operate a login. Some links on this site point to operators we list for your convenience — places to stay, things to do, and the official Noosa listings. We have no signed affiliate agreement with any of them, so no link on this site earns us a commission today, and the price you pay is the price the operator shows you. If we do sign an agreement, this statement changes before the link does, and the disclosure always appears before you click. The full statement sits under the Legal column, per the Competition and Consumer Act 2010 (Cth) Schedule 2.",
-  region: "AU · en-AU · Queensland, Australia",
+    "We have no signed affiliate agreement yet, so no link on this site earns us a commission.",
+  region: "Queensland, Australia",
   copyrightYear: 2026,
 } as const;
 

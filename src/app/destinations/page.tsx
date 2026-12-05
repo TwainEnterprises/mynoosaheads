@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
@@ -6,40 +7,36 @@ import { AdSlot, AffiliateRail } from "@/components/monetisation";
 import type { LibraryPhoto } from "@/data/photo-library";
 import {
   Breadcrumbs,
-  LocalNote,
   PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
 import {
   DESTINATIONS,
   DESTINATIONS_BAY_PHOTO,
-  DESTINATIONS_COAST,
   DESTINATIONS_COAST_NOTE,
-  DESTINATIONS_COUNTRY,
+  DESTINATIONS_COAST_PHOTOS,
   DESTINATIONS_COUNTRY_NOTE,
   DESTINATIONS_COUNTRY_PHOTOS,
   DESTINATIONS_DUSK_NOTE,
   DESTINATIONS_DUSK_PHOTO,
   DESTINATIONS_HERO,
-  DESTINATIONS_QUOTE,
   DESTINATIONS_RELATED,
-  DESTINATIONS_RIVER,
   DESTINATIONS_RIVER_NOTE,
+  DESTINATIONS_RIVER_PHOTOS,
   DESTINATIONS_SOURCES,
   DESTINATIONS_STANDFIRST,
-  DESTINATIONS_TOWN_PHOTOS,
 } from "@/data/destinations";
 
 export const metadata: Metadata = {
   title: "Noosa's villages, coast to hinterland",
   description:
-    "Ten places in one shire: the headland and Hastings Street, the river towns, the beach villages to the south, and the hinterland half an hour inland.",
+    "Ten places in one shire: the headland and Hastings Street, the river towns, the beach villages, and the hinterland.",
   alternates: { canonical: "/destinations" },
   openGraph: {
     title: "Noosa's villages · My Noosa Heads",
-    description:
-      "Noosa is a string of villages rather than a town. Here is what each one is, and who it suits.",
+    description: "Noosa is a string of villages rather than a town.",
     url: "/destinations",
     type: "article",
   },
@@ -107,56 +104,23 @@ function PageHero({
   );
 }
 
-function PullQuote({ text, source }: { text: string; source: string }) {
-  return (
-    <figure
-      style={{
-        margin: 0,
-        borderLeft: "2px solid var(--v3-brand-300)",
-        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
-      }}
-    >
-      <blockquote
-        style={{
-          margin: 0,
-          fontFamily: "var(--v3-display)",
-          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
-          lineHeight: 1.35,
-          color: "var(--v3-ink-900)",
-          maxWidth: "38ch",
-        }}
-      >
-        {text}
-      </blockquote>
-      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
-        {source}
-      </figcaption>
-    </figure>
-  );
-}
-
-function LinkIndex({
+/** One line of links — the sources, or the rest of the guide. */
+function LinkLine({
+  label,
   items,
+  external = false,
 }: {
-  items: { label: string; href: string; note: string; external?: boolean }[];
+  label: string;
+  items: { label: string; href: string }[];
+  external?: boolean;
 }) {
   return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
-      }}
-    >
-      {items.map((item) => (
-        <li
-          key={item.href + item.label}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
-        >
-          {item.external ? (
+    <p className="v3-body-sm">
+      {label}{" "}
+      {items.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 ? " · " : null}
+          {external ? (
             <a
               className="v3-link"
               href={item.href}
@@ -170,12 +134,9 @@ function LinkIndex({
               {item.label}
             </Link>
           )}
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.note}
-          </p>
-        </li>
+        </Fragment>
       ))}
-    </ul>
+    </p>
   );
 }
 
@@ -231,7 +192,7 @@ export default function DestinationsPage() {
         photo={DESTINATIONS_HERO}
         kicker="Ten places, one shire"
         title="The villages of Noosa"
-        lede="The headland and its beach, the river towns behind it, the beach villages to the south, and a hinterland half an hour inland."
+        lede="The headland and its beach, the river towns, the beach villages, and a hinterland half an hour inland."
       />
 
       <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
@@ -240,14 +201,11 @@ export default function DestinationsPage() {
         />
       </div>
 
-      {/* ── Standfirst ─────────────────────────────────────────────── */}
+      {/* ── The one mistake ────────────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <TextBlock width="narrow">
-            <p className="v3-lede">{DESTINATIONS_STANDFIRST[0]}</p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {DESTINATIONS_STANDFIRST[1]}
-            </p>
+            <p className="v3-lede">{DESTINATIONS_STANDFIRST}</p>
           </TextBlock>
         </div>
       </section>
@@ -265,44 +223,38 @@ export default function DestinationsPage() {
       {/* ── 2. The coast ──────────────────────────────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle kicker="Where the sea is" title="THE COAST" />
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
-            <TextBlock width="normal">
-              <p className="v3-body">{DESTINATIONS_COAST[0]}</p>
-              <p className="v3-body" style={{ marginTop: "1rem" }}>
-                {DESTINATIONS_COAST[1]}
-              </p>
-            </TextBlock>
-            <div>
-              <LocalNote by={DESTINATIONS_COAST_NOTE.by}>
-                {DESTINATIONS_COAST_NOTE.text}
-              </LocalNote>
-            </div>
+          <SectionTitle
+            kicker="Where the sea is"
+            title="THE COAST"
+            intro={<p className="v3-body">{DESTINATIONS_COAST_NOTE}</p>}
+          />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery
+              photos={DESTINATIONS_COAST_PHOTOS}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
           </div>
         </div>
       </section>
 
-      {/* ── 3. The river towns, two-up ─────────────────────────────── */}
+      {/* ── 3. The river and the town ──────────────────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
-          <SectionTitle kicker="Behind the beach" title="THE RIVER AND THE TOWN" />
-          <TextBlock width="normal">
-            <p className="v3-body" style={{ marginTop: "1.5rem" }}>
-              {DESTINATIONS_RIVER[0]}
-            </p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {DESTINATIONS_RIVER[1]}
-            </p>
-          </TextBlock>
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2.5rem" }}>
-            <PhotoFrame photo={DESTINATIONS_TOWN_PHOTOS[0]} ratio="photo" showCredit />
-            <PhotoFrame photo={DESTINATIONS_TOWN_PHOTOS[1]} ratio="photo" showCredit />
+          <SectionTitle
+            kicker="Behind the beach"
+            title="THE RIVER AND THE TOWN"
+            intro={<p className="v3-body">{DESTINATIONS_RIVER_NOTE}</p>}
+          />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery
+              photos={DESTINATIONS_RIVER_PHOTOS}
+              columns={3}
+              ratio="photo"
+              showCredit
+            />
           </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
-              {DESTINATIONS_RIVER_NOTE}
-            </p>
-          </TextBlock>
         </div>
       </section>
 
@@ -312,43 +264,20 @@ export default function DestinationsPage() {
           <SectionTitle
             kicker="Half an hour inland"
             title="THE COUNTRY BEHIND THE COAST"
+            intro={<p className="v3-body">{DESTINATIONS_COUNTRY_NOTE}</p>}
           />
-          <TextBlock width="normal">
-            <p className="v3-body" style={{ marginTop: "1.5rem" }}>
-              {DESTINATIONS_COUNTRY[0]}
-            </p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {DESTINATIONS_COUNTRY[1]}
-            </p>
-          </TextBlock>
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2.5rem" }}>
-            <PhotoFrame
-              photo={DESTINATIONS_COUNTRY_PHOTOS[0]}
-              ratio="photo"
-              showCredit
-            />
-            <PhotoFrame
-              photo={DESTINATIONS_COUNTRY_PHOTOS[1]}
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery
+              photos={DESTINATIONS_COUNTRY_PHOTOS}
+              columns={3}
               ratio="photo"
               showCredit
             />
           </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
-              {DESTINATIONS_COUNTRY_NOTE}
-            </p>
-          </TextBlock>
         </div>
       </section>
 
-      {/* ── 5. Pull quote ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <PullQuote text={DESTINATIONS_QUOTE.text} source={DESTINATIONS_QUOTE.source} />
-        </div>
-      </section>
-
-      {/* ── 6. The ten places, as a plain index ───────────────────── */}
+      {/* ── 5. The ten places, as a plain index ───────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
@@ -356,8 +285,7 @@ export default function DestinationsPage() {
             title="THE TEN PLACES"
             intro={
               <p className="v3-body">
-                Each line links to the official page for that village, which is
-                where the current detail lives.
+                Each line opens the official page for that village.
               </p>
             }
           />
@@ -367,7 +295,7 @@ export default function DestinationsPage() {
         </div>
       </section>
 
-      {/* ── 7. Closing photograph ──────────────────────────────────── */}
+      {/* ── 6. Closing photograph ──────────────────────────────────── */}
       <section className="v3-section v3-section--tight">
         <div className="v3-container">
           <PhotoFrame photo={DESTINATIONS_DUSK_PHOTO} ratio="wide" showCredit />
@@ -379,19 +307,10 @@ export default function DestinationsPage() {
         </div>
       </section>
 
-      {/* ── 8. Partner picks and the native slot ───────────────────── */}
+      {/* ── 7. Partner picks and the native slot ───────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
-          <SectionTitle
-            kicker="Partner picks"
-            title="WHERE TO BASE YOURSELF"
-            intro={
-              <p className="v3-body">
-                Once the village is chosen, these are the listings we send
-                people to. We hold no rooms and set no prices.
-              </p>
-            }
-          />
+          <SectionTitle kicker="Partner picks" title="WHERE TO BASE YOURSELF" />
           <div style={{ marginTop: "2rem" }}>
             <AdSlot slot="destinations-inline" />
           </div>
@@ -401,32 +320,12 @@ export default function DestinationsPage() {
         </div>
       </section>
 
-      {/* ── 9. Sources and further reading ─────────────────────────── */}
+      {/* ── 8. Sources and further reading ─────────────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
-          <SectionTitle kicker="Check it yourself" title="WHERE THESE FACTS COME FROM" />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={DESTINATIONS_SOURCES.map((source) => ({
-                label: source.label,
-                href: source.href,
-                note: "Opens in a new tab.",
-                external: true,
-              }))}
-            />
-          </div>
-
-          <div style={{ marginTop: "3.5rem" }}>
-            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
-            <div style={{ marginTop: "1.75rem" }}>
-              <LinkIndex
-                items={DESTINATIONS_RELATED.map((item) => ({
-                  label: item.label,
-                  href: item.href,
-                  note: item.description,
-                }))}
-              />
-            </div>
+          <LinkLine label="Check it yourself:" items={DESTINATIONS_SOURCES} external />
+          <div style={{ marginTop: "1rem" }}>
+            <LinkLine label="More from the guide:" items={DESTINATIONS_RELATED} />
           </div>
         </div>
       </section>

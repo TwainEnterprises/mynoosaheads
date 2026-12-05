@@ -197,8 +197,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
   {
     slug: "stay-hotels",
     name: "Hotels and resorts",
-    blurb:
-      "The official Noosa listing of hotels and resorts, from Hastings Street down to Noosaville.",
+    blurb: "The official listing, from Hastings Street down to Noosaville.",
     url: "https://www.visitnoosa.com.au/stay/hotels-resorts",
     category: "stay",
     placeholder: true,
@@ -206,13 +205,12 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.hastings.caption,
     imageCredit: credit(PHOTOS.hastings),
     imageCommonsPage: PHOTOS.hastings.commonsPage,
-    cta: "Open the hotels and resorts listing",
+    cta: "Open the listing",
   },
   {
     slug: "stay-apartments",
     name: "Self-contained apartments",
-    blurb:
-      "Apartments and holiday lets for a longer stay, anywhere from Sunshine Beach to the river.",
+    blurb: "Holiday lets for a longer stay, from Sunshine Beach to the river.",
     url: "https://www.visitnoosa.com.au/stay/self-contained-apartments",
     category: "stay",
     placeholder: true,
@@ -220,13 +218,12 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.sunshine.caption,
     imageCredit: credit(PHOTOS.sunshine),
     imageCommonsPage: PHOTOS.sunshine.commonsPage,
-    cta: "Open the apartments listing",
+    cta: "Open the listing",
   },
   {
     slug: "activities-tours",
     name: "Tours and sights",
-    blurb:
-      "The official listing of tours and sights, from a surf lesson on the point to a run out through the hinterland.",
+    blurb: "A surf lesson on the point, or a run through the hinterland.",
     url: "https://www.visitnoosa.com.au/see-do/tours-sights-to-see",
     category: "activities",
     placeholder: true,
@@ -234,13 +231,12 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.laguna.caption,
     imageCredit: credit(PHOTOS.laguna),
     imageCommonsPage: PHOTOS.laguna.commonsPage,
-    cta: "Open the tours listing",
+    cta: "Open the listing",
   },
   {
     slug: "activities-water",
     name: "On the water",
-    blurb:
-      "Kayaks, boards and boat hire around the Noosa bar and up the river.",
+    blurb: "Kayaks, boards and boat hire around the bar and up the river.",
     url: "https://www.visitnoosa.com.au/see-do/water-activities",
     category: "activities",
     placeholder: true,
@@ -248,13 +244,12 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.riverBoats.caption,
     imageCredit: credit(PHOTOS.riverBoats),
     imageCommonsPage: PHOTOS.riverBoats.commonsPage,
-    cta: "Open the water activities listing",
+    cta: "Open the listing",
   },
   {
     slug: "transport-parking",
     name: "Getting around",
-    blurb:
-      "Parking, airport transfers and coach services on the Sunshine Coast.",
+    blurb: "Parking, airport transfers and coach services on the Sunshine Coast.",
     url: "https://www.visitnoosa.com.au/getting-around",
     category: "transport",
     placeholder: true,
@@ -262,13 +257,12 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.headlandView.caption,
     imageCredit: credit(PHOTOS.headlandView),
     imageCommonsPage: PHOTOS.headlandView.commonsPage,
-    cta: "Open the getting around guide",
+    cta: "Open the listing",
   },
   {
     slug: "dining-tables",
     name: "Eat and drink",
-    blurb:
-      "Hastings Street dining, and the long lunches worth booking ahead for.",
+    blurb: "Hastings Street dining, and the long lunches worth booking ahead.",
     url: "https://www.visitnoosa.com.au/see-do/eat-drink",
     category: "dining",
     placeholder: true,
@@ -276,7 +270,7 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
     imageAlt: PHOTOS.market.caption,
     imageCredit: credit(PHOTOS.market),
     imageCommonsPage: PHOTOS.market.commonsPage,
-    cta: "Open the eat and drink listing",
+    cta: "Open the listing",
   },
 ];
 
@@ -288,14 +282,14 @@ export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
  * the reader clicks.
  */
 export const AFFILIATE_DISCLOSURE =
-  "Some links on this site point to operators we list for your convenience. We have no signed affiliate agreement with any of them yet, so no link on this site earns us a commission today and the price you pay is the price the operator shows you. If we sign one, this statement changes before the link does. We only recommend things we would use ourselves.";
+  "These are affiliate links: we may earn a commission at no extra cost to you, and it does not change the price you pay.";
 
 /**
  * Shown on a column that still carries listings we have no agreement with, so
  * the reader is never told a commercial relationship exists when it does not.
  */
 export const PLACEHOLDER_DISCLOSURE =
-  "We have no agreement with these operators yet, so nothing here earns us a commission. Each link opens the operator’s own public listing, and the price and availability you see there are theirs.";
+  "No agreement with these operators yet, so nothing here earns us a commission.";
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Booking search (BookingBar)
@@ -354,7 +348,7 @@ export const BOOKING_PARTNERS: BookingPartner[] = [
     kind: "stay",
     baseUrl: "https://www.stayz.com.au/holiday-rental-search",
     query: { destination: "query" },
-    note: "Stayz opens its search with your area only — set your dates and guest count on Stayz.",
+    note: "Stayz takes your area only — set dates and guests there.",
     placeholder: true,
     verified: "2026-12-04",
   },
@@ -364,7 +358,7 @@ export const BOOKING_PARTNERS: BookingPartner[] = [
     kind: "stay",
     baseUrl: "https://www.airbnb.com.au/s/Noosa-Heads--Australia/homes",
     query: {},
-    note: "Airbnb opens its Noosa Heads search — set your dates, guest count and exact area on Airbnb.",
+    note: "Airbnb opens Noosa Heads — set dates, guests and area there.",
     placeholder: true,
     verified: "2026-12-04",
   },
@@ -374,7 +368,7 @@ export const BOOKING_PARTNERS: BookingPartner[] = [
     kind: "stay",
     baseUrl: "https://www.expedia.com.au/Hotels",
     query: { destination: "destination" },
-    note: "Expedia opens its hotel search with your area only — set your dates and guest count on Expedia.",
+    note: "Expedia takes your area only — set dates and guests there.",
     placeholder: true,
     verified: "2026-12-04",
   },
@@ -384,7 +378,7 @@ export const BOOKING_PARTNERS: BookingPartner[] = [
     kind: "activities",
     baseUrl: "https://www.visitnoosa.com.au/see-do/tours-sights-to-see",
     query: {},
-    note: "This opens the official Noosa tourism listing. We do not book activities or take a booking fee.",
+    note: "The official Noosa listing. We don’t book activities or take a fee.",
     placeholder: true,
     verified: "2026-12-04",
   },
@@ -394,7 +388,7 @@ export const BOOKING_PARTNERS: BookingPartner[] = [
     kind: "activities",
     baseUrl: "https://www.visitnoosa.com.au/see-do/water-activities",
     query: {},
-    note: "This opens the official Noosa tourism listing. We do not book activities or take a booking fee.",
+    note: "The official Noosa listing. We don’t book activities or take a fee.",
     placeholder: true,
     verified: "2026-12-04",
   },
@@ -473,9 +467,9 @@ export const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? ""
 /** Canonical statement of how the site makes money — used by /terms. */
 export const MONETISATION_MODEL = {
   advertising:
-    "Display advertising is served by Google AdSense when advertising is switched on for this site. While advertising is off, no advertising script is loaded and no advertising cookie is set.",
+    "Display advertising is served by Google AdSense when advertising is switched on. While it is off, no advertising script loads and no advertising cookie is set.",
   affiliate:
-    "Links to booking and listing sites can earn us a commission once an agreement is signed. Until then, every partner link carries no commission and the page says so.",
+    "Partner links can earn us a commission once an agreement is signed. Until then, no partner link carries a commission and the page says so.",
   editorialFirewall:
-    "Advertisers and affiliate programmes cannot buy editorial coverage. Commercial relationships do not change what we publish, and we do not accept payment for a recommendation.",
+    "Advertisers and affiliate programmes cannot buy editorial coverage, and we do not accept payment for a recommendation.",
 } as const;

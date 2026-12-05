@@ -51,11 +51,10 @@ export interface AffiliateRailProps {
 }
 
 /**
- * Shown when a page does not pass its own line. True for every category: we
- * hold no inventory, we quote nothing, and the listing belongs to someone else.
+ * Shown when a page does not pass its own line. One line, no repetition of the
+ * disclosure below: we hold no inventory, so the listing belongs to someone else.
  */
-const DEFAULT_LINE =
-  "We don’t book any of this ourselves. Each link opens a listing run by someone else, where you can see current prices and availability.";
+const DEFAULT_LINE = "Each link opens a listing run by someone else.";
 
 const TEXT_LINK =
   "text-eucalyptus-800 underline decoration-eucalyptus-300 underline-offset-4 transition hover:text-eucalyptus-900 hover:decoration-eucalyptus-600";
@@ -213,10 +212,6 @@ export function AffiliateRail({
             className={TEXT_LINK}
           >
             How we make money
-          </Link>
-          {" · "}
-          <Link href="/privacy#advertising" className={TEXT_LINK}>
-            Advertising and cookies
           </Link>
         </p>
       </footer>

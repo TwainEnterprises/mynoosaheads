@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
@@ -8,35 +9,31 @@ import {
   Breadcrumbs,
   LocalNote,
   PhotoFrame,
+  PhotoGallery,
   SectionTitle,
   TextBlock,
 } from "@/components/ui/v3";
 import {
   STAY_BASES,
   STAY_BASE_NOTE,
+  STAY_BASE_PHOTOS,
   STAY_CHECKS,
-  STAY_CHECK_NOTE,
   STAY_HERO,
-  STAY_QUOTE,
   STAY_RELATED,
   STAY_RIVER_NOTE,
   STAY_RIVER_PHOTO,
   STAY_SOURCES,
-  STAY_STANDFIRST,
   STAY_STYLES,
-  STAY_VILLAGE_NOTE,
-  STAY_VILLAGE_PHOTOS,
 } from "@/data/stay";
 
 export const metadata: Metadata = {
   title: "Where to stay in Noosa",
   description:
-    "Nine ways to sleep in Noosa — resorts on Hastings Street, apartments on the river at Noosaville, holiday houses in the villages, and the questions worth asking before you pay.",
+    "Nine ways to sleep in Noosa — resorts on Hastings Street, apartments on the river at Noosaville, holiday houses in the villages.",
   alternates: { canonical: "/stay" },
   openGraph: {
     title: "Where to stay in Noosa · My Noosa Heads",
-    description:
-      "Pick the village first, then the bed. What each kind of stay suits, and what to ask before a deposit goes anywhere.",
+    description: "Pick the village first, then the bed.",
     url: "/stay",
     type: "article",
   },
@@ -104,84 +101,8 @@ function PageHero({
   );
 }
 
-function NumberedList({ items }: { items: { name: string; body: string }[] }) {
-  return (
-    <ol
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "2rem",
-      }}
-    >
-      {items.map((item, index) => (
-        <li
-          key={item.name}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gap: "1.25rem",
-            alignItems: "start",
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              fontFamily: "var(--v3-display)",
-              fontSize: "1.5rem",
-              lineHeight: 1.1,
-              color: "var(--v3-brand-600)",
-              minWidth: "2.25rem",
-            }}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="v3-display-sm">{item.name}</h3>
-            <p className="v3-body" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
-              {item.body}
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function PullQuote({ text, source }: { text: string; source: string }) {
-  return (
-    <figure
-      style={{
-        margin: 0,
-        borderLeft: "2px solid var(--v3-brand-300)",
-        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
-      }}
-    >
-      <blockquote
-        style={{
-          margin: 0,
-          fontFamily: "var(--v3-display)",
-          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
-          lineHeight: 1.35,
-          color: "var(--v3-ink-900)",
-          maxWidth: "38ch",
-        }}
-      >
-        {text}
-      </blockquote>
-      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
-        {source}
-      </figcaption>
-    </figure>
-  );
-}
-
-function LinkIndex({
-  items,
-}: {
-  items: { label: string; href: string; note: string; external?: boolean }[];
-}) {
+/** A short text index: a name and one line, nothing else. */
+function NameIndex({ items }: { items: { name: string; body: string }[] }) {
   return (
     <ul
       style={{
@@ -189,16 +110,42 @@ function LinkIndex({
         margin: 0,
         padding: 0,
         display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(17rem, 1fr))",
+        gap: "1.25rem 2.5rem",
+        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
       }}
     >
       {items.map((item) => (
         <li
-          key={item.href + item.label}
+          key={item.name}
           style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
         >
-          {item.external ? (
+          <h3 className="v3-display-sm">{item.name}</h3>
+          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
+            {item.body}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One line of links — the sources, or the rest of the guide. */
+function LinkLine({
+  label,
+  items,
+  external = false,
+}: {
+  label: string;
+  items: { label: string; href: string }[];
+  external?: boolean;
+}) {
+  return (
+    <p className="v3-body-sm">
+      {label}{" "}
+      {items.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 ? " · " : null}
+          {external ? (
             <a
               className="v3-link"
               href={item.href}
@@ -212,12 +159,9 @@ function LinkIndex({
               {item.label}
             </Link>
           )}
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.note}
-          </p>
-        </li>
+        </Fragment>
       ))}
-    </ul>
+    </p>
   );
 }
 
@@ -232,24 +176,12 @@ export default function StayPage() {
         photo={STAY_HERO}
         kicker="By the headland, by the bar"
         title="Where to stay in Noosa"
-        lede="Nine ways to sleep, from a Hastings Street resort with a reception desk to a houseboat on the river — and what to ask before you pay."
+        lede="Nine ways to sleep, from a Hastings Street resort to a houseboat on the river."
       />
 
       <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Stay" }]} />
       </div>
-
-      {/* ── Standfirst ─────────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <TextBlock width="narrow">
-            <p className="v3-lede">{STAY_STANDFIRST[0]}</p>
-            <p className="v3-body" style={{ marginTop: "1rem" }}>
-              {STAY_STANDFIRST[1]}
-            </p>
-          </TextBlock>
-        </div>
-      </section>
 
       {/* ── 1. The bases ───────────────────────────────────────────── */}
       <section className="v3-section">
@@ -259,13 +191,15 @@ export default function StayPage() {
             title="PICK THE VILLAGE FIRST"
             intro={
               <p className="v3-body">
-                Five bases, five different weeks. The bed matters less than the
-                street it is on.
+                The bed matters less than the street it is on.
               </p>
             }
           />
+          <div style={{ marginTop: "2rem" }}>
+            <PhotoGallery photos={STAY_BASE_PHOTOS} columns={4} ratio="photo" showCredit />
+          </div>
           <div style={{ marginTop: "2.5rem" }}>
-            <NumberedList items={STAY_BASES} />
+            <NameIndex items={STAY_BASES} />
           </div>
           <div style={{ marginTop: "2.5rem", maxWidth: "34rem" }}>
             <LocalNote by={STAY_BASE_NOTE.by}>{STAY_BASE_NOTE.text}</LocalNote>
@@ -288,26 +222,7 @@ export default function StayPage() {
         </div>
       </section>
 
-      {/* ── 3. The beach villages, two-up ──────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="South of the headland"
-            title="THE BEACH VILLAGES"
-            intro={
-              <p className="v3-body">
-                {STAY_VILLAGE_NOTE}
-              </p>
-            }
-          />
-          <div className="v3-grid v3-grid--2" style={{ marginTop: "2rem" }}>
-            <PhotoFrame photo={STAY_VILLAGE_PHOTOS[0]} ratio="photo" showCredit />
-            <PhotoFrame photo={STAY_VILLAGE_PHOTOS[1]} ratio="photo" showCredit />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 4. The nine styles, as a plain index ───────────────────── */}
+      {/* ── 3. The nine styles, as a plain index ───────────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
           <SectionTitle
@@ -315,74 +230,60 @@ export default function StayPage() {
             title="NINE WAYS TO SLEEP"
             intro={
               <p className="v3-body">
-                We hold no rooms and publish no rates. Each line links to the
-                official listing, which is where the price, the minimum stay
-                and the cancellation terms actually live.
+                Each line opens the official Visit Noosa listing.
               </p>
             }
           />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={STAY_STYLES.map((style) => ({
-                label: style.name,
-                href: style.check.href,
-                note: style.note,
-                external: true,
-              }))}
-            />
-          </div>
+          <TextBlock width="normal">
+            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
+              {STAY_STYLES.map((style) => (
+                <li key={style.name} className="v3-cat__bullet">
+                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
+                    —
+                  </span>
+                  <span>
+                    <a
+                      className="v3-link"
+                      href={style.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {style.name}
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </TextBlock>
         </div>
       </section>
 
-      {/* ── 5. Before you pay ──────────────────────────────────────── */}
+      {/* ── 4. Before you pay ──────────────────────────────────────── */}
       <section className="v3-section">
         <div className="v3-container">
           <SectionTitle
             kicker="Before you pay"
             title="THE FIVE MINUTES THAT MATTER"
           />
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2rem" }}>
-            <TextBlock width="normal">
-              <ul className="v3-cat__bullets">
-                {STAY_CHECKS.map((check) => (
-                  <li key={check} className="v3-cat__bullet">
-                    <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
-                      —
-                    </span>
-                    <span>{check}</span>
-                  </li>
-                ))}
-              </ul>
-            </TextBlock>
-            <div>
-              <LocalNote by={STAY_CHECK_NOTE.by}>{STAY_CHECK_NOTE.text}</LocalNote>
-            </div>
-          </div>
+          <TextBlock width="normal">
+            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
+              {STAY_CHECKS.map((check) => (
+                <li key={check} className="v3-cat__bullet">
+                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
+                    —
+                  </span>
+                  <span>{check}</span>
+                </li>
+              ))}
+            </ul>
+          </TextBlock>
         </div>
       </section>
 
-      {/* ── 6. Pull quote ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <PullQuote text={STAY_QUOTE.text} source={STAY_QUOTE.source} />
-        </div>
-      </section>
-
-      {/* ── 7. Booking, partner picks and the ad slot ──────────────── */}
+      {/* ── 5. Booking, partner picks and the ad slot ──────────────── */}
       <section className="v3-section v3-section--wash">
         <div className="v3-container">
-          <SectionTitle
-            kicker="Partner picks"
-            title="WHERE TO LOOK FOR A ROOM"
-            intro={
-              <p className="v3-body">
-                We hold no inventory, we quote no rates and we do not rank
-                properties. The search below hands your dates to a booking
-                partner, and the partner shows you live availability and the
-                real price.
-              </p>
-            }
-          />
+          <SectionTitle kicker="Partner picks" title="WHERE TO LOOK FOR A ROOM" />
           <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
             <BookingBar />
             <AffiliateRail category="stay" heading="Rooms, apartments and houses" />
@@ -393,32 +294,12 @@ export default function StayPage() {
         </div>
       </section>
 
-      {/* ── 8. Where the facts come from, and what else to read ────── */}
-      <section className="v3-section">
+      {/* ── 6. Sources, and what else to read ──────────────────────── */}
+      <section className="v3-section v3-section--tight">
         <div className="v3-container">
-          <SectionTitle kicker="Check it yourself" title="WHERE THESE FACTS COME FROM" />
-          <div style={{ marginTop: "2rem" }}>
-            <LinkIndex
-              items={STAY_SOURCES.map((source) => ({
-                label: source.label,
-                href: source.href,
-                note: "Opens in a new tab.",
-                external: true,
-              }))}
-            />
-          </div>
-
-          <div style={{ marginTop: "3.5rem" }}>
-            <SectionTitle kicker="Keep reading" title="MORE FROM THE GUIDE" />
-            <div style={{ marginTop: "1.75rem" }}>
-              <LinkIndex
-                items={STAY_RELATED.map((item) => ({
-                  label: item.label,
-                  href: item.href,
-                  note: item.description,
-                }))}
-              />
-            </div>
+          <LinkLine label="Check it yourself:" items={STAY_SOURCES} external />
+          <div style={{ marginTop: "1rem" }}>
+            <LinkLine label="More from the guide:" items={STAY_RELATED} />
           </div>
         </div>
       </section>

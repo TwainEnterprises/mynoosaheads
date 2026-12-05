@@ -1,9 +1,13 @@
 /**
- * SiteFooter — paper, columns of real links, one line of disclosure.
+ * SiteFooter — paper, four columns of real links, one line of disclosure.
  *
- * The disclosure block carries id="affiliate-disclosure", the anchor the
- * Legal column links to, and renders both the short affiliate disclosure
- * and the longer statement. Both are visible on every page.
+ * MSN-3200 pass 3: the sixth and seventh columns repeated authorities the
+ * pages already name, and the two disclosure paragraphs restated each
+ * other. What is left is the links that matter, one sentence of
+ * disclosure with the /privacy link, and the small print.
+ *
+ * The disclosure block carries id="affiliate-disclosure" so the anchor
+ * still resolves.
  *
  * Props stay compatible with the wiring in layout.tsx (columns / region /
  * copyrightYear / complianceBand); all are optional and default to the
@@ -13,8 +17,6 @@
 import Link from "next/link";
 
 import { AdSlot } from "@/components/monetisation";
-import { AFFILIATE_DISCLOSURE } from "@/data/monetisation";
-import { FOOTER_EXPLORE } from "@/data/navigation";
 import { FOOTER_DISCLOSURE, SITE } from "@/data/site";
 
 export type SiteFooterLink = {
@@ -45,7 +47,6 @@ export function SiteFooter(props: SiteFooterProps = {}) {
     }));
   const region = props.region ?? FOOTER_DISCLOSURE.region;
   const copyrightYear = props.copyrightYear ?? FOOTER_DISCLOSURE.copyrightYear;
-  const complianceBand = props.complianceBand ?? FOOTER_DISCLOSURE.complianceBand;
 
   return (
     <footer className="v3-chrome v3-chrome--footer">
@@ -61,10 +62,7 @@ export function SiteFooter(props: SiteFooterProps = {}) {
           <div>
             <p className="v3-footer__brandname">{SITE.brand}</p>
             <p className="v3-footer__tagline">
-              We write about Noosa Heads and the shire around it: the surf, the
-              national park on the point, the river towns, and the hinterland
-              half an hour inland. Everything here is checked against a public
-              source, and we say so when we don’t know something.
+              The surf, the park, the river towns and the hills.
             </p>
             <p className="v3-footer__tagline">
               <a className="v3-footer__link" href={"mailto:" + SITE.email}>
@@ -74,26 +72,17 @@ export function SiteFooter(props: SiteFooterProps = {}) {
           </div>
 
           <div className="v3-footer__disclosure" id="affiliate-disclosure">
-            <p className="v3-footer__disclosure-title">How we make money</p>
-            <p className="v3-footer__disclosure-text">{AFFILIATE_DISCLOSURE}</p>
-            <p className="v3-footer__disclosure-text">{complianceBand}</p>
+            <p className="v3-footer__disclosure-text">
+              No affiliate agreement yet, so no link here earns us a
+              commission — you pay the operator’s price.{" "}
+              <Link href="/privacy" className="v3-footer__link">
+                Privacy policy
+              </Link>
+            </p>
           </div>
         </div>
 
         <div className="v3-footer__cols">
-          <div>
-            <p className="v3-footer__colheading">Explore</p>
-            <ul className="v3-footer__list">
-              {FOOTER_EXPLORE.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="v3-footer__link">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {columns.map((column) => (
             <div key={column.heading}>
               <p className="v3-footer__colheading">{column.heading}</p>
@@ -139,28 +128,6 @@ export function SiteFooter(props: SiteFooterProps = {}) {
             © {copyrightYear} {SITE.brand}. {region}. Not affiliated with
             Tourism Noosa or Noosa Shire Council.
           </p>
-          <ul className="v3-footer__legal-links">
-            <li>
-              <Link href="/privacy" className="v3-footer__link">
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="v3-footer__link">
-                Terms
-              </Link>
-            </li>
-            <li>
-              <Link href="/about" className="v3-footer__link">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="v3-footer__link">
-                Contact
-              </Link>
-            </li>
-          </ul>
         </div>
       </div>
     </footer>

@@ -57,9 +57,8 @@ export default function TermsPage() {
 
           <p className="v3-lede mt-5">
             {SITE.brand} is an editorial publication, not a substitute for
-            official safety advice. These terms are written in plain English,
-            and they sit inside the Australian Consumer Law rather than trying
-            to get around it.
+            official safety advice. These terms sit inside the Australian
+            Consumer Law rather than trying to get around it.
           </p>
         </div>
       </header>
@@ -77,10 +76,10 @@ export default function TermsPage() {
                   1. What this site is
                 </h2>
                 <p className="mt-3">
-                  {SITE.brand} is an independent online publication. It
-                  provides editorial information about the Noosa shire and links
-                  out to public data sources and accommodation operators. It is
-                  not a booking engine, travel agent, or tour operator.
+                  {SITE.brand} is an independent online publication about the
+                  Noosa shire, linking out to public data sources and
+                  accommodation operators. It is not a booking engine, travel
+                  agent or tour operator.
                 </p>
               </section>
 
@@ -89,17 +88,18 @@ export default function TermsPage() {
                   2. No warranty on live data
                 </h2>
                 <p className="mt-3">
-                  The live data tiles on this site (surf, wind, tide, UV, sun
-                  and moon) come from the Bureau of Meteorology and Open-Meteo.
-                  We do our best to keep them accurate. We do not warrant that
-                  the data is current, complete, or fit for any particular
+                  The live data tiles (surf, wind, tide, UV, sun and moon) come
+                  from the Bureau of Meteorology and Open-Meteo.
+                </p>
+                <p>
+                  We don’t warrant that the data is current, complete or fit for
                   purpose.{" "}
                   <strong>
                     Do not rely on this site for safety-critical decisions.
                   </strong>
                 </p>
                 <p>
-                  For bar crossings, defer to the{" "}
+                  For bar crossings defer to the{" "}
                   <a
                     href="https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions"
                     target="_blank"
@@ -108,7 +108,7 @@ export default function TermsPage() {
                   >
                     MSQ bar crossings bulletin
                   </a>
-                  . For coastal conditions, defer to the{" "}
+                  , and for coastal conditions to the{" "}
                   <a
                     href="https://www.bom.gov.au/qld/forecasts/coastal.shtml"
                     target="_blank"
@@ -135,11 +135,10 @@ export default function TermsPage() {
                   3. No warranty on third-party content
                 </h2>
                 <p className="mt-3">
-                  When you click an outbound link, you leave our site. The
-                  destination operator is responsible for the accuracy of their
-                  own content. {SITE.brand} does not warrant the accuracy,
-                  availability, or fitness for purpose of any third-party site
-                  or service linked from this publication.
+                  When you click an outbound link you leave our site, and the
+                  destination operator is responsible for their own content. We
+                  don’t warrant the accuracy, availability or fitness for
+                  purpose of any third-party site.
                 </p>
               </section>
 
@@ -148,17 +147,8 @@ export default function TermsPage() {
                   4. Affiliate disclosure
                 </h2>
                 <p className="mt-3">
-                  Some links on this site point to operators we list for your
-                  convenience. We have no signed affiliate agreement with any
-                  of them yet, so no link on this site earns us a commission
-                  today. The footer carries the full statement, including the
-                  editorial firewall that protects the integrity of the
-                  publication. The full terms for affiliate links, partner
-                  bookings and display advertising are in{" "}
-                  <a href="#advertising-and-affiliate-links" className={TEXT_LINK}>
-                    clauses 10 and 11
-                  </a>{" "}
-                  below.
+                  Every link that could earn us a commission carries a visible
+                  disclosure before you click.
                 </p>
               </section>
 
@@ -169,11 +159,12 @@ export default function TermsPage() {
                 <p className="mt-3">
                   The Competition and Consumer Act 2010 (Cth) Schedule 2 (the
                   Australian Consumer Law) provides statutory guarantees that
-                  cannot be excluded. Nothing in these terms is intended to
-                  exclude, restrict, or modify any such guarantee, or any
-                  liability for failure to comply with one. Where our
-                  publication is of a kind ordinarily acquired for personal,
-                  domestic, or household use, you may be entitled to a
+                  cannot be excluded, and nothing here excludes, restricts or
+                  modifies them.
+                </p>
+                <p>
+                  Where our publication is of a kind ordinarily acquired for
+                  personal, domestic or household use, you may be entitled to a
                   replacement or refund for a major failure.
                 </p>
               </section>
@@ -183,15 +174,14 @@ export default function TermsPage() {
                   6. Intellectual property
                 </h2>
                 <p className="mt-3">
-                  The editorial copy on this site is published by {SITE.brand}{" "}
-                  and is licensed under Creative Commons Attribution 4.0
-                  International (CC BY 4.0). You may reuse the copy with
-                  attribution. Brand marks, logos, and photography from third
-                  parties are the property of their respective owners; see{" "}
+                  Our editorial copy is published under Creative Commons
+                  Attribution 4.0 International (CC BY 4.0); reuse it with
+                  attribution. Brand marks, logos and third-party photography
+                  belong to their owners —{" "}
                   <Link href="/contact" className={TEXT_LINK}>
-                    the contact page
+                    tell us
                   </Link>{" "}
-                  for image-credit corrections.
+                  about a credit error.
                 </p>
               </section>
 
@@ -200,12 +190,12 @@ export default function TermsPage() {
                   7. Reporting errors
                 </h2>
                 <p className="mt-3">
-                  We correct errors promptly when they’re reported. Please email{" "}
+                  We correct errors promptly. Email{" "}
                   <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
                     hello@mynoosaheads.com
                   </a>{" "}
-                  with the page URL, the issue, and (ideally) a citation to a
-                  public source that supports the correction.
+                  with the page URL, the issue and, ideally, a public source
+                  that supports the correction.
                 </p>
               </section>
 
@@ -214,10 +204,9 @@ export default function TermsPage() {
                   8. Changes to these terms
                 </h2>
                 <p className="mt-3">
-                  We may update these terms from time to time. This version is
-                  dated{" "}
+                  This version is dated{" "}
                   <time dateTime="2026-12-04">4 December 2026</time>. Material
-                  changes will be noted at the top of this page for at least 30
+                  changes are noted at the top of this page for at least 30
                   days.
                 </p>
               </section>
@@ -242,39 +231,33 @@ export default function TermsPage() {
                   </h2>
                   {adsEnabled ? (
                     <p className="mt-3">
-                      This site carries display advertising served by Google
-                      AdSense. Every ad position is labelled{" "}
-                      <strong>Advertisement</strong>, and the space is set aside
-                      before the page is drawn, so an ad can never be mistaken
-                      for something we wrote.
+                      Display advertising is served by Google AdSense, and
+                      every position is labelled{" "}
+                      <strong>Advertisement</strong>.
                     </p>
                   ) : (
                     <p className="mt-3">
-                      Advertising is not switched on at the moment: no
-                      advertising script loads on this site and no advertising
-                      space is shown. The rest of this clause applies if and
-                      when advertising is switched on.
+                      Advertising is not switched on: no advertising script
+                      loads and no advertising space is shown. The rest of this
+                      clause applies if we switch it on.
                     </p>
                   )}
                   <p>
-                    We don’t choose which ads appear and we don’t endorse the
-                    products or services advertised. Advertising is not
-                    editorial: advertisers cannot buy coverage, and advertising
-                    revenue doesn’t change what we publish or what we
-                    recommend. It helps pay for the site, and it doesn’t change
-                    the price you pay for anything.
+                    We don’t choose the ads and we don’t endorse them.
+                    Advertisers cannot buy coverage, and advertising revenue
+                    doesn’t change what we publish or the price you pay.
                   </p>
                   <p>
-                    Advertising on this site is subject to the Competition and
-                    Consumer Act 2010 (Cth) Schedule 2 (the Australian Consumer
-                    Law), including its misleading or deceptive conduct
-                    provisions. If you think an ad shown here is misleading,
-                    please{" "}
+                    Advertising here is subject to the Competition and Consumer
+                    Act 2010 (Cth) Schedule 2, including its misleading or
+                    deceptive conduct provisions.
+                  </p>
+                  <p>
                     <Link href="/contact" className={TEXT_LINK}>
-                      tell us
+                      Tell us
                     </Link>{" "}
-                    and we will pass it to Google. The ACCC publishes general
-                    guidance on advertising and promotions at{" "}
+                    about a misleading ad and we’ll pass it to Google. The ACCC
+                    publishes guidance at{" "}
                     <a
                       href="https://www.accc.gov.au/consumers/advertising-and-promotions"
                       target="_blank"
@@ -287,10 +270,8 @@ export default function TermsPage() {
                   </p>
                   <p>
                     Google and its advertising partners may set their own
-                    cookies when an ad is requested, and may use them to serve
-                    ads based on your earlier visits to this site and to other
-                    sites. We don’t control those cookies. What we do and don’t
-                    collect, and how to opt out, is set out on the{" "}
+                    cookies. What we do and don’t collect, and how to opt out,
+                    is on the{" "}
                     <Link href="/privacy#advertising" className={TEXT_LINK}>
                       privacy policy
                     </Link>
@@ -303,34 +284,27 @@ export default function TermsPage() {
                     11. Affiliate links, bookings and partner sites
                   </h2>
                   <p className="mt-3">
-                    Some outbound links on this site point to operators we
-                    list for your convenience. We have no signed affiliate
-                    agreement with any of them yet, so no link on this site earns
-                    us a commission today. We tell you before you click, not
-                    after: every link that could earn us a commission carries{" "}
+                    Some outbound links point to operators we list for your
+                    convenience. We have no signed affiliate agreement with any
+                    of them yet, so no link on this site earns us a commission
+                    today.
+                  </p>
+                  <p>
+                    Every link that could earn us a commission carries{" "}
                     <code className="font-mono text-caption">
                       rel=&quot;sponsored nofollow noopener&quot;
                     </code>{" "}
                     and sits next to a visible disclosure.
                   </p>
                   <p>
-                    Where we have no agreement with an operator — which today is
-                    every operator — the page says so and the link carries no
-                    commission. We don’t imply a commercial relationship that
-                    doesn’t exist.
+                    <strong>We are not a booking engine:</strong> we don’t take
+                    bookings, hold rooms or quote prices. The search strip hands
+                    your search to a partner, and availability, prices and
+                    cancellation terms are theirs.
                   </p>
                   <p>
-                    <strong>We are not a booking engine.</strong> We don’t take
-                    bookings, we don’t hold rooms, and we don’t quote prices.
-                    The search strip on this site hands your search to a partner
-                    site; availability, prices, cancellation terms and any
-                    booking you make are the partner’s, shown live on their site,
-                    and can change without notice. Clause 3 applies to every
-                    partner site we link to.
-                  </p>
-                  <p>
-                    Editorial firewall: commercial relationships don’t influence
-                    what we write, and we don’t accept payment for a
+                    Editorial firewall: commercial relationships don’t
+                    influence what we write, and we don’t accept payment for a
                     recommendation.
                   </p>
                 </section>
@@ -338,55 +312,6 @@ export default function TermsPage() {
             </div>
 
             <aside className="v3-cat__aside">
-              <div className="v3-panel">
-                <p className="v3-panel__heading">Defer to the authority</p>
-                <ul className="v3-panel__list">
-                  <li className="v3-panel__item">
-                    <a
-                      href="https://www.msq.qld.gov.au/Safety/Bar-crossings-and-coastal-conditions"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={TEXT_LINK}
-                    >
-                      MSQ bar crossings bulletin
-                    </a>
-                  </li>
-                  <li className="v3-panel__item">
-                    <a
-                      href="https://www.bom.gov.au/qld/forecasts/coastal.shtml"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={TEXT_LINK}
-                    >
-                      BOM Capricornia–Hervey Bay forecast
-                    </a>
-                  </li>
-                  <li className="v3-panel__item">
-                    <a
-                      href="https://parks.qld.gov.au/park-alerts"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={TEXT_LINK}
-                    >
-                      QPWS park alerts
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="v3-panel">
-                <p className="v3-panel__heading">Reporting errors</p>
-                <p className="v3-panel__note">
-                  Send the page URL, the issue, and (ideally) a citation to a
-                  public source that supports the correction.
-                </p>
-                <p className="v3-panel__note">
-                  <a href="mailto:hello@mynoosaheads.com" className={TEXT_LINK}>
-                    hello@mynoosaheads.com
-                  </a>
-                </p>
-              </div>
-
               <div className="v3-panel">
                 <p className="v3-panel__heading">Related</p>
                 <ul className="v3-panel__list">
