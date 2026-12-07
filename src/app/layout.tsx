@@ -4,7 +4,7 @@ import { Caveat, Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import "./site.css";
 
-import { SiteFooter, SiteHeader } from "@/components/site";
+import { Chrome } from "@/components/site/Chrome";
 import { AdProviderScript } from "@/components/commercial";
 import { SITE } from "@/data/site";
 
@@ -102,11 +102,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <AdProviderScript />
-        <SiteHeader />
+        <Chrome />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter />
       </body>
     </html>
   );
