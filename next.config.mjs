@@ -51,10 +51,10 @@ const nextConfig = {
       { source: "/things-to-do", destination: "/see-do", permanent: true },
       {
         source: "/noosa-national-park",
-        destination: "/destinations/noosa-national-park",
+        destination: "/see-do/national-park",
         permanent: true,
       },
-      { source: "/boats-and-watercraft", destination: "/see-do/boating", permanent: true },
+      { source: "/boats-and-watercraft", destination: "/see-do/water", permanent: true },
       { source: "/travel-and-transport", destination: "/plan", permanent: true },
       { source: "/webcams", destination: "/plan/webcams", permanent: true },
       { source: "/fishing-reports", destination: "/fishing", permanent: true },

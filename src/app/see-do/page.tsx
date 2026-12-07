@@ -1,293 +1,332 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
-import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
 
-import { AdSlot, AffiliateRail } from "@/components/monetisation";
-import type { LibraryPhoto } from "@/data/photo-library";
 import {
-  Breadcrumbs,
+  Byline,
+  Figure,
+  IndexList,
   LocalNote,
-  PhotoGallery,
+  PageShell,
+  Photo,
+  PhotoCredit,
   SectionTitle,
-  TextBlock,
-} from "@/components/ui/v3";
-import {
-  SEE_DO_ASK,
-  SEE_DO_BAY_NOTE,
-  SEE_DO_BAY_PHOTOS,
-  SEE_DO_BEACHES,
-  SEE_DO_BEACH_NOTE,
-  SEE_DO_BEACH_PHOTOS,
-  SEE_DO_CHECKS,
-  SEE_DO_DAYS,
-  SEE_DO_DAY_NOTE,
-  SEE_DO_DAY_PHOTOS,
-  SEE_DO_HERO,
-  SEE_DO_RELATED,
-  SEE_DO_STANDFIRST,
-} from "@/data/seeDo";
+  SourceList,
+} from "@/components/site";
+import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
+import { SITE } from "@/data/site";
+
+/**
+ * /see-do — the hub, on the T3c index template.
+ *
+ * Eight children, in the order a first visit needs them, then four days that
+ * show how the section is used. Seven patterns, each used once. Nothing here
+ * is ranked and nothing here is paid for.
+ */
 
 export const metadata: Metadata = {
-  title: "Things to do in Noosa",
+  title: "What to see and do in the shire",
   description:
-    "Three ways to spend a day, five beaches and their moods, and the questions worth asking an operator.",
+    "Eight pages on the things the Noosa Shire is actually good at: the beaches, the national park, the walks, the water, the surf, the fishing, the kids and the rain.",
   alternates: { canonical: "/see-do" },
-  openGraph: {
-    title: "Things to do in Noosa · My Noosa Heads",
-    description:
-      "The beach, the headland and the river all fit inside one day here.",
-    url: "/see-do",
-    type: "article",
-  },
 };
 
-/* ---------------------------------------------------------------------- */
-/* Page furniture                                                          */
-/* ---------------------------------------------------------------------- */
+/** The date a person last read this page against its sources. */
+const CHECKED = "7 December 2026";
 
-function PageHero({
-  photo,
-  kicker,
-  title,
-  lede,
-}: {
-  photo: LibraryPhoto;
-  kicker: string;
-  title: string;
-  lede: string;
-}) {
-  return (
-    <header className="v3-hero">
-      <div className="v3-hero__media">
-        <PhotoImage
-          src={photo.url}
-          alt={photo.caption}
-          priority
-          sizes="100vw"
-          className="v3-hero__image"
-          fallbackLabel={photo.caption}
-        />
-      </div>
-      <div className="v3-hero__scrim" aria-hidden="true" />
-      <div className="v3-hero__inner">
-        <p
-          className="v3-flourish v3-flourish--on-dark"
-          style={{ fontSize: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)" }}
-        >
-          {kicker}
-        </p>
-        <h1
-          className="v3-hero__title"
-          style={{
-            fontFamily: "var(--v3-body)",
-            fontWeight: 500,
-            textTransform: "uppercase",
-            letterSpacing: "0.18em",
-            fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem)",
-            lineHeight: 1.14,
-            maxWidth: "24ch",
-          }}
-        >
-          {title}
-        </h1>
-        <p className="v3-hero__lede">{lede}</p>
-        <p className="v3-hero__credit">
-          {photo.caption} · Photo:{" "}
-          <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
-            {photo.author} / Wikimedia Commons
-          </a>{" "}
-          · {photo.licence}
-        </p>
-      </div>
-    </header>
-  );
+function photo(key: string): LibraryPhoto {
+  const record = ALL_PHOTOS[key];
+  if (!record) {
+    throw new Error(`See & Do hub: ${key} is not in the photograph library`);
+  }
+  return record;
 }
 
-/** A short text index: a name and one line, nothing else. */
-function NameIndex({ items }: { items: { name: string; body: string }[] }) {
-  return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.25rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
-      }}
-    >
-      {items.map((item) => (
-        <li
-          key={item.name}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
-        >
-          <h3 className="v3-display-sm">{item.name}</h3>
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.body}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const HERO = "wildNoosaNationalPark2";
 
-/** One line of links — the authorities, or the rest of the guide. */
-function LinkLine({
-  label,
-  items,
-  external = false,
-}: {
-  label: string;
-  items: { label: string; href: string }[];
-  external?: boolean;
-}) {
-  return (
-    <p className="v3-body-sm">
-      {label}{" "}
-      {items.map((item, index) => (
-        <Fragment key={item.href}>
-          {index > 0 ? " · " : null}
-          {external ? (
-            <a
-              className="v3-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.label}
-            </a>
-          ) : (
-            <Link className="v3-link" href={item.href}>
-              {item.label}
-            </Link>
-          )}
-        </Fragment>
-      ))}
-    </p>
-  );
-}
+/** The eight children, in the order the section uses them. */
+const CHILDREN = [
+  {
+    href: "/see-do/beaches",
+    label: "The beaches",
+    key: "beachNoosaHeadsbeach4",
+    line: "Which sand is patrolled, which bay needs a walk, and where the flags are.",
+  },
+  {
+    href: "/see-do/national-park",
+    label: "Noosa National Park",
+    key: "wildFlickrbrewbooksBanksia2",
+    line: "The tracks that start at the end of the street, and the alerts that close them.",
+  },
+  {
+    href: "/see-do/walks",
+    label: "Walks",
+    key: "walkway",
+    line: "Four walks, the distances the park publishes, and the one that needs water.",
+  },
+  {
+    href: "/see-do/water",
+    label: "On the water",
+    key: "waterNoosawaters",
+    line: "The river, the ferry, the hire, and the bar that catches people out.",
+  },
+  {
+    href: "/see-do/surf",
+    label: "Surf",
+    key: "longboards",
+    line: "The point, the beach breaks, and what the wind does to both.",
+  },
+  {
+    href: "/see-do/fishing",
+    label: "Fishing",
+    key: "waterBeachfishingat2",
+    line: "The river, the rocks and the beach, with the rules that apply to each.",
+  },
+  {
+    href: "/see-do/with-kids",
+    label: "With kids",
+    key: "beachSandcastleat",
+    line: "The calm water, the short walks, and the ferry ride that buys an hour.",
+  },
+  {
+    href: "/see-do/rainy-day",
+    label: "When it rains",
+    key: "beachNoosaNo",
+    line: "What still works in a downpour, and what closes.",
+  },
+];
 
-/* ---------------------------------------------------------------------- */
-/* Page                                                                    */
-/* ---------------------------------------------------------------------- */
+/** Four shapes of day, each with the page that goes with it. */
+const DAYS = [
+  {
+    href: "/see-do/beaches",
+    section: "The beaches",
+    title: "A day on the sand",
+    key: "beachNoosaHeadsbeach5",
+    line: "Main Beach in the morning, the boardwalk for lunch, and Little Cove before the light goes.",
+  },
+  {
+    href: "/see-do/walks",
+    section: "Walks",
+    title: "A day on foot",
+    key: "beachCaterpillartrain",
+    line: "The coastal track out to the bays, with the bus back from the far end.",
+  },
+  {
+    href: "/see-do/water",
+    section: "On the water",
+    title: "A day on the river",
+    key: "waterNoosavillefromNoosa2",
+    line: "A paddle from the foreshore, the ferry across, and the light on the Terrace at the end of it.",
+  },
+  {
+    href: "/see-do/rainy-day",
+    section: "When it rains",
+    title: "A day in the rain",
+    key: "beachNoosaRUCField",
+    line: "The drive through the country towns, and the surf club window when it clears.",
+  },
+];
+
+const SOURCES = [
+  { label: "Visit Noosa — destinations", href: "https://www.visitnoosa.com.au/destinations" },
+  {
+    label: "Noosa Council — beaches and beach safety",
+    href: "https://www.noosa.qld.gov.au/Community/About-Noosa/Noosa-Beaches-Beach-Safety",
+  },
+  { label: "QPWS — Noosa National Park", href: "https://parks.qld.gov.au/parks/noosa" },
+  { label: "QPWS — park alerts", href: "https://parks.qld.gov.au/park-alerts" },
+];
 
 export default function SeeDoPage() {
   return (
-    <div className="v3-root">
-      <PageHero
-        photo={SEE_DO_HERO}
-        kicker="The bay, the headland, the river"
-        title="What to do with the days"
-        lede="Most of it needs no ticket: a patrolled beach, a walk around the point, a river to paddle."
-      />
-
-      <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "See & do" }]} />
-      </div>
-
-      {/* ── The two rules ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <TextBlock width="narrow">
-            <p className="v3-lede">{SEE_DO_STANDFIRST}</p>
-          </TextBlock>
+    <PageShell
+      pattern="P01"
+      kicker="Eight ways to spend a day"
+      title="What to see and do in the shire"
+      standfirst="Eight pages, one for each thing the shire is genuinely good at, and the honest version of every one of them."
+      hero={
+        <Photo photo={photo(HERO)} ratio="wide" priority caption={false} credit={false} sizes="100vw" />
+      }
+      heroCredit={<PhotoCredit photo={photo(HERO)} />}
+      breadcrumbs={[{ label: "See & Do" }]}
+    >
+      <section className="pat-intro">
+        <div className="page">
+          <div className="pat-intro__body copy stack-24">
+            <p className="type-b2">
+              The list of things to do here is shorter than the brochures suggest, and that is the
+              point. A day in the shire is a beach, a walk, a paddle, a drive or a table, and the
+              eight pages below are the ones worth planning around. Most of what they describe needs
+              no ticket, and most of it starts from the same few car parks.
+            </p>
+            <p className="type-b2">
+              Eating has its own section and the markets have their own calendar, so neither is
+              repeated here. Where a rule, a fee or a patrol hour applies, the page links the
+              authority that publishes it. We do not print a number that will be wrong by summer.
+            </p>
+            <Byline author={SITE.editor.name} role={SITE.editor.role} checked={CHECKED} />
+            <SourceList sources={SOURCES} retrieved={CHECKED} />
+          </div>
         </div>
       </section>
 
-      {/* ── 1. Three shapes of day ─────────────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle kicker="Pick a shape" title="THREE WAYS TO SPEND A DAY" />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoGallery photos={SEE_DO_DAY_PHOTOS} columns={4} ratio="photo" showCredit />
-          </div>
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
-            <NameIndex items={SEE_DO_DAYS} />
-            <div>
-              <LocalNote by={SEE_DO_DAY_NOTE.by}>{SEE_DO_DAY_NOTE.text}</LocalNote>
+      <section className="pat-grid">
+        <div className="page">
+          <SectionTitle
+            kicker="The eight"
+            title="Eight pages, in the order a first visit needs them"
+            intro={
+              <p>
+                The order runs from the sand to the river to the weather. Nothing here is ranked,
+                and nothing here is paid for.
+              </p>
+            }
+          />
+          <ul className="collection">
+            {CHILDREN.map((child, index) => (
+              <li key={child.href} className="collection__cell">
+                <p className="collection__label type-l1">
+                  <span className="collection__num num">{String(index + 1).padStart(2, "0")}</span>
+                  <Link href={child.href}>{child.label}</Link>
+                </p>
+                <Figure photo={photo(child.key)} ratio="card" zoom />
+                <p className="collection__line type-b3">{child.line}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="pat-list">
+        <div className="page">
+          <SectionTitle
+            kicker="Where to start"
+            title="Four days, and the page that goes with each"
+            intro={<p>If you have one day, one of these is the right shape for it.</p>}
+          />
+          <ul className="guide-list">
+            {DAYS.map((day) => (
+              <li key={day.title} className="guide-item">
+                <div>
+                  <Figure photo={photo(day.key)} ratio="card" zoom sizes="(max-width: 639px) 100vw, 200px" />
+                </div>
+                <div className="guide-item__text">
+                  <p className="type-l2">{day.section}</p>
+                  <h3 className="type-h1">
+                    <Link href={day.href}>{day.title}</Link>
+                  </h3>
+                  <p className="type-b3">{day.line}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="pat-pair">
+        <div className="page">
+          <SectionTitle
+            kicker="Before you plan"
+            title="Three things that decide the day"
+            intro={<p>None of these is a rule. All of them change what the day looks like.</p>}
+          />
+          <div className="pat-pair__grid">
+            <div className="stack-12">
+              <h3 className="type-h2">The car park is the constraint</h3>
+              <p className="type-b3">
+                The headland car park and the bays along Hastings Street fill early in summer and
+                are time-limited. The bus interchange at Noosa Junction is the shire&apos;s hub, and the
+                council publishes both the parking rules and the routes.
+              </p>
+            </div>
+            <div className="stack-12">
+              <h3 className="type-h2">The flags are the authority</h3>
+              <p className="type-b3">
+                Main Beach, Sunshine Beach and Peregian are patrolled in a marked section, and the
+                sign at the top of the sand lists the warnings for the day. The bays inside the
+                national park are not watched at all.
+              </p>
+            </div>
+            <div className="stack-12">
+              <h3 className="type-h2">The rain is short and heavy</h3>
+              <p className="type-b3">
+                The subtropics do not drizzle. A downpour can close a track and flood a road for an
+                afternoon. The park posts alerts, the bureau posts the forecast, and both are worth
+                reading before you set out.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. The bays ────────────────────────────────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
+      <section className="pat-index">
+        <div className="page">
           <SectionTitle
-            kicker="Foot access only"
-            title="THE BAYS YOU CAN ONLY WALK TO"
-            intro={<p className="v3-body">{SEE_DO_BAY_NOTE}</p>}
+            kicker="Not on this page"
+            title="The things people look for that live elsewhere"
+            tight
           />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoGallery photos={SEE_DO_BAY_PHOTOS} columns={4} ratio="photo" showCredit />
-          </div>
+          <IndexList
+            groups={[
+              {
+                heading: "Eating and drinking",
+                links: [
+                  { label: "Eat & Drink", href: "/eat-drink" },
+                  { label: "Coffee and breakfast", href: "/eat-drink/coffee-and-breakfast" },
+                ],
+              },
+              {
+                heading: "Shopping",
+                links: [
+                  { label: "Hastings Street", href: "/destinations/hastings-street" },
+                  { label: "Noosa Junction", href: "/destinations/noosa-junction" },
+                ],
+              },
+              {
+                heading: "Arts and culture",
+                links: [
+                  { label: "What's on", href: "/whats-on" },
+                  { label: "Noosa Regional Gallery", href: "https://www.noosaregionalgallery.com.au/" },
+                ],
+              },
+              {
+                heading: "Today",
+                links: [
+                  { label: "Surf & weather", href: "/surf-and-weather" },
+                  { label: "Fishing report", href: "/fishing" },
+                ],
+              },
+            ]}
+          />
         </div>
       </section>
 
-      {/* ── 3. Five beaches ────────────────────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle kicker="Which sand" title="FIVE BEACHES, FIVE MOODS" />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoGallery photos={SEE_DO_BEACH_PHOTOS} columns={3} ratio="photo" showCredit />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <NameIndex items={SEE_DO_BEACHES} />
-          </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "2rem" }}>
-              {SEE_DO_BEACH_NOTE}
+      <section className="pat-note">
+        <div className="page pat-note__grid">
+          <LocalNote accent="Two things a day.">
+            <p>
+              The distances are short and the light is good for ten hours. Two things a day is a
+              full day here. Three is a week in three days, and you will remember none of it.
             </p>
-          </TextBlock>
+          </LocalNote>
         </div>
       </section>
 
-      {/* ── 4. What to ask an operator ─────────────────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Before you book anything"
-            title="WHAT TO ASK AN OPERATOR"
-          />
-          <TextBlock width="normal">
-            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
-              {SEE_DO_ASK.map((question) => (
-                <li key={question} className="v3-cat__bullet">
-                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
-                    —
-                  </span>
-                  <span>{question}</span>
-                </li>
-              ))}
-            </ul>
-          </TextBlock>
-        </div>
-      </section>
-
-      {/* ── 5. Partner picks and the ad slot ───────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle kicker="Partner picks" title="TOURS, HIRE AND TABLES" />
-          <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
-            <AffiliateRail category="activities" heading="Tours and water activities" />
-            <AffiliateRail category="dining" heading="Tables worth booking" />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <AdSlot slot="see-do-rail" />
+      <section className="pat-cta">
+        <div className="page">
+          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
+            <p className="kicker type-l1">Before you go</p>
+            <h2 className="type-d2">The water changes by the hour, and one page says so</h2>
+            <p className="type-b2">
+              Swell, wind, tide and UV are pulled from the bureau and the marine forecast through
+              the day. Read them before you choose between the point and the beach.
+            </p>
+            <Link className="button button--primary" href="/surf-and-weather">
+              See the surf and weather page
+            </Link>
           </div>
         </div>
       </section>
-
-      {/* ── 6. Check before you go, and what else to read ──────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <LinkLine label="Check before you go:" items={SEE_DO_CHECKS} external />
-          <div style={{ marginTop: "1rem" }}>
-            <LinkLine label="More from the guide:" items={SEE_DO_RELATED} />
-          </div>
-        </div>
-      </section>
-    </div>
+    </PageShell>
   );
 }

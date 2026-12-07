@@ -219,7 +219,7 @@ export default function DestinationsPage() {
               <h3 className="type-h2">The car is the constraint</h3>
               <p className="type-b3">
                 Parking at the headland and on Hastings Street is scarce and time-limited, and the
-                bus interchange at Noosa Junction is the shire's hub. Choose the base that lets you
+                bus interchange at Noosa Junction is the shire&apos;s hub. Choose the base that lets you
                 leave the car where it is.
               </p>
             </div>

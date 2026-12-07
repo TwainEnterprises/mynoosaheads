@@ -14,6 +14,7 @@
  */
 
 export { AdSlot, type AdSlotProps } from "./AdSlot";
+export { AdProviderScript } from "./AdProviderScript";
 export { AffiliateRail, type AffiliateRailProps } from "./AffiliateRail";
 export {
   OperatorCta,

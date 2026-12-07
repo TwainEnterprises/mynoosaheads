@@ -1,66 +1,95 @@
-# MSN-3200 — Monetisation & v3 operating notes
+# Monetisation — the operating procedure
 
-**Status:** v3 rework in progress (branch `feat/MSN-3200-visitnoosa-rework`, base commit `9d8d9e9`).
-**Goal:** rework the site to the look, feel and feature set of
-[visitnoosa.com.au](https://www.visitnoosa.com.au/), and make it commercially
-viable through (a) display advertising and (b) affiliate partnerships for
-accommodation/lettings and activities.
+Everything here follows [docs/research-commercial-model.md](research-commercial-model.md),
+which measured how comparable guide sites actually earn.
 
-## 1. Commercial model
+## The one thing to remember
 
-| Lever | What it is | Where it appears |
-|---|---|---|
-| Display advertising | Google AdSense units, reserved layout slots so there is no CLS | leaderboard under the homepage hero, in-article units, rails on `/stay` and `/see-do`, footer band |
-| Affiliate — accommodation | Hotel, resort, self-contained apartment, holiday-letting and caravan partners | `/stay` rails, homepage affiliate rail, booking bar |
-| Affiliate — activities | Tours, surf lessons, whale watching, water activities, hinterland drives | `/see-do` rails, `/whats-on` |
-| Affiliate — transport & dining | Parking, airport transfer, coach, restaurant booking | `/plan`, `/see-do` |
+**Direct referral beats everything else.** Measured per 1,000 sessions on a
+stay page: a direct accommodation referral is worth about **A$209**, an OTA
+affiliate about **A$84**, an experiences affiliate about **A$14**, and display
+advertising about **A$10**. Noosa's visitor economy is overnight stays — 88% of
+visitor spend. So the sales effort goes into operators and their own pages, and
+the advertising is a rounding error that should never cost the reader anything.
 
-Every affiliate surface renders the canonical disclosure string
-(`AFFILIATE_DISCLOSURE` in `src/data/monetisation.ts`) and every outbound
-affiliate link carries `rel="sponsored nofollow noopener"`.
+## What is built, and when it switches on
 
-## 2. Environment
+| Unit | Component | Switches on when | Renders nothing when |
+|---|---|---|---|
+| Display ad | `<AdSlot slot="..." />` | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is set | the client id is unset — no script is loaded at all |
+| Partner rail | `<AffiliateRail partners={...} />` | a partner is signed and listed in `src/data/commercial.ts` | no partner is signed, so no reader is told a commission exists |
+| Book direct | `<OperatorCta operator={...} />` | an operator record carries a booking URL | the operator has no booking URL |
 
-| Variable | Required | Effect |
-|---|---|---|
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | no | Ads are OFF when unset. No ad script and no tracker is served. When set, the AdSense loader and the slot units are rendered. |
-| `NEXT_PUBLIC_ADSENSE_SLOTS` | no | Optional JSON map of slot key -> network slot id, for wiring real ad units before an account exists. |
+**Nothing commercial appears until it is real.** That is deliberate: the
+affiliate disclosure says "we may earn a commission", so if nothing earns, the
+site must not imply otherwise.
 
-Nothing commercial ships without Tim setting the client id. The default build
-is therefore tracker-free, which keeps the existing privacy page truthful.
+## Turning advertising on
 
-## 3. Turning ads on
+1. Create or confirm the Google AdSense account for `mynoosaheads.com`.
+2. Add `NEXT_PUBLIC_ADSENSE_CLIENT_ID=ca-pub-...` to the environment. It is
+   ignored unless it matches `/^ca-pub-\d{6,}$/`.
+3. Map each slot key in `src/data/commercial.ts` to its ad unit id, in code or
+   through `NEXT_PUBLIC_ADSENSE_SLOTS`.
+4. Redeploy and check: one unit renders, no unit leaves an empty hole on a
+   phone, and the privacy page still describes exactly what is being served.
 
-1. Create/confirm the Google AdSense account for `mynoosaheads.com`.
-2. Add `NEXT_PUBLIC_ADSENSE_CLIENT_ID=ca-pub-...` to the Vercel project
-   (Production + Preview).
-3. Map each slot key in `AD_SLOTS` to the ad unit id in the AdSense console,
-   either in code or via `NEXT_PUBLIC_ADSENSE_SLOTS`.
-4. Redeploy. Confirm one ad unit renders, that no unit is empty-but-tall on
-   mobile, and that the privacy page still matches what is actually served.
+### The placement rules (measured, not guessed)
 
-## 4. Signing affiliate partners
+- Commercial units take **no more than 8% of page height** in total.
+- One in-article unit per **1,200–1,500 words**, never closer than 2,400px to
+  the previous one.
+- The first commercial unit on a page is **never above the first 300 words**.
+  The reader gets the answer first.
+- A page carries **at most one** booking widget, below the editorial answer.
+- Every compensated outbound link is `rel="sponsored nofollow noopener"`.
 
-1. Agree the commercial terms (commission, cookie window, deep-link format,
-   brand rules) and record the partner in `AFFILIATE_PARTNERS` with its
-   tracking URL.
-2. Set `placeholder: false` and remove the placeholder copy.
-3. Confirm the disclosure wording still matches the AU ACCC "clear and
-   conspicuous" expectation on every surface that shows the link.
+## Signing an operator
 
-## 5. Commercial-data rules for this site
+1. Agree the commercial terms: commission, cookie window, deep-link format,
+   brand rules, and whether the listing is a paid placement.
+2. Add the operator to `src/data/operators.ts` with their real name, place,
+   category, one honest line and their booking URL.
+3. Add them to `PARTNERS` in `src/data/commercial.ts`. The block then renders
+   with its own label and its own disclosure naming the partner and the fee.
+4. If the operator has paid for a listing, the item carries a "Sponsored"
+   label. If it has not, it must not.
+5. Check the disclosure still reads true on the page it appears on.
 
-- No invented prices, ratings, phone numbers, addresses, availability or
-  "official" claims — a wrong quote on a travel site is a trust and legal
-  problem, not a copy problem.
-- Prices shown must be labelled as indicative and sourced.
-- Ad and affiliate labels are visible, never disguised as editorial.
+## The rules for a commercial block
 
-## 6. Routes added in v3
+Seven parts, in this order: a **label**, a **photograph**, the **operator's
+real name**, **one honest line** a reader can check, **one plain link**, **a
+price only if it is live and real**, and **a disclosure if it is paid**.
 
-`/stay`, `/see-do`, `/destinations`, `/whats-on`, `/plan`.
+Never: a logo on a photograph, a superlative, a rating we cannot verify, a
+nightly rate presented as a total, or a block that blurs into the editorial
+list.
 
-## 7. Rollout
+## Disclosure is a per-block job
 
-v3 is developed on `feat/MSN-3200-visitnoosa-rework`. Promotion to `main`
-is a separate, explicit decision by Tim after review of the local build.
+The ACCC test is the overall impression a reader gets of the page, so a generic
+sentence in the footer is not enough. Every block that pays us carries its own
+one-line disclosure, naming the partner and the fee and stating that the price
+does not change. The site-wide statement in the footer and in `/privacy` is
+the backstop, not the disclosure.
+
+## The two things to fix when an agreement is signed
+
+- The affiliate disclosure changes from "may earn a commission" to the
+  arrangement actually in force.
+- The clause in `/terms` that says advertisers cannot buy coverage becomes
+  false the moment we sell an enhanced listing. Change it in the same edit.
+
+## The ranking, for when there is time
+
+1. Direct accommodation referral — `/stay`, every operator page.
+2. "Book direct" call to action on every operator page.
+3. OTA accommodation affiliate rail — the long tail we cannot sign.
+4. Stay-page availability band.
+5. Enhanced listings — sold annually, the most predictable line.
+6. Activities affiliate.
+7. Dining booking affiliate.
+8. Display advertising — rail.
+9. Newsletter sponsorship — one slot per send.
+10. Display advertising — in-article.

@@ -141,7 +141,7 @@ const noosaHeads: Place = {
   photos: photos([
     "headlandView",
     "beachNoosaHeadsSLSC",
-    "beachLittleCoveNoosa4",
+    "beachLittleCoveNoosa5",
     "beachNoosaHeadsMain",
     "beachNoosaHeadsMain2",
     "beachNoosaHeadsMain3",
@@ -173,7 +173,7 @@ const noosaHeads: Place = {
         "People come for the swimming and the walking, and for the fact that both start from the same street. Main Beach is the patrolled one; the flags and the sign at the top of the beach are the authority on the day, not this page. Little Cove, around the corner, has no lifesaving service and a sign that says so.",
         "The honest part: the headland car park fills early in summer, the walk back from the far end of the beach is longer than it looks, and the sand at the river end goes in and out with the tide and the dredging.",
       ],
-      figures: photos(["beachNoosaHeadsSLSC", "beachLittleCoveNoosa4"]),
+      figures: photos(["beachNoosaHeadsSLSC", "beachNoosaHeadsbeach"]),
     },
     {
       kind: "strip",

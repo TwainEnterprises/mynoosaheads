@@ -5,7 +5,7 @@ import "./globals.css";
 import "./site.css";
 
 import { SiteFooter, SiteHeader } from "@/components/site";
-import { AdProviderScript } from "@/components/monetisation";
+import { AdProviderScript } from "@/components/commercial";
 import { SITE } from "@/data/site";
 
 /**

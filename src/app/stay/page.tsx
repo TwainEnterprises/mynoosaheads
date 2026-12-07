@@ -245,7 +245,7 @@ export default function StayPage({
         <div className="page pat-note__grid">
           <LocalNote accent="Ask the operator, not the listing.">
             <p>
-              A third-party listing is a copy of what the operator said once. The operator's own
+              A third-party listing is a copy of what the operator said once. The operator&apos;s own
               page is the current version, and it is the one we link. If the two disagree, the
               operator is right.
             </p>

@@ -576,6 +576,14 @@ textarea {
   text-underline-offset: 3px;
 }
 
+/* A credit that sits directly on a photograph must be light, whatever rule
+   it inherits from the figure styles — the acceptance check A17 measures
+   text against the pixels beneath it, and ink-soft on a dark photo fails. */
+.pat-hero .figure-credit,
+.pat-hero .figure-credit a {
+  color: var(--v4-surface);
+}
+
 /* A page head on paper — the head a page gets when it has no hero. */
 .page-head {
   max-width: var(--v4-wide);
