@@ -1,354 +1,236 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
-import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
 
-import { AdSlot, AffiliateRail } from "@/components/monetisation";
-import type { LibraryPhoto } from "@/data/photo-library";
-import {
-  Breadcrumbs,
-  LocalNote,
-  PhotoGallery,
-  SectionTitle,
-  TextBlock,
-} from "@/components/ui/v3";
-import {
-  MARKETS,
-  SIGNATURE_EVENTS,
-  WHATS_ON_EVENT_NOTE,
-  WHATS_ON_HERO,
-  WHATS_ON_LOOK,
-  WHATS_ON_MARKET_PHOTOS,
-  WHATS_ON_QUOTE,
-  WHATS_ON_RELATED,
-  WHATS_ON_STANDFIRST,
-} from "@/data/whatsOn";
+import { Byline } from "@/components/site/Byline";
+import { EventCard } from "@/components/site/EventCard";
+import { PageShell } from "@/components/site/PageShell";
+import { Photo } from "@/components/site/Photo";
+import { SectionTitle } from "@/components/site/SectionTitle";
+import { SourceList } from "@/components/site/SourceList";
+import { RuledRow } from "@/components/practical/blocks";
+import { EVENTS } from "@/data/events";
+import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
+import { SITE } from "@/data/site";
+import type { Source } from "@/components/site/types";
+
+/**
+ * /whats-on — the dated calendar.
+ *
+ * Six patterns, each used once. The dated list is the page's job: an absolute
+ * date with a year, the organiser, and the day we checked it. Recurring
+ * events never appear here; they have their own page.
+ */
 
 export const metadata: Metadata = {
-  title: "What's on in Noosa",
+  title: "What's on",
   description:
-    "The shape of the Noosa calendar — the surf festival, the food festival, the triathlon, the country show and the weekend markets.",
+    "Eight dated Noosa events for 2027, each with the organiser's own page, the place, and the date a person last checked it.",
   alternates: { canonical: "/whats-on" },
   openGraph: {
-    title: "What's on in Noosa · My Noosa Heads",
-    description:
-      "Events, markets and school holidays. No dates on this page: the pattern, and the one link that has the real answer.",
+    title: `What's on · ${SITE.brand}`,
+    description: "Dated events, each with an organiser and a check stamp.",
     url: "/whats-on",
-    type: "article",
+    type: "website",
   },
 };
 
-/* ---------------------------------------------------------------------- */
-/* Page furniture                                                          */
-/* ---------------------------------------------------------------------- */
+const SOURCES: Source[] = [
+  { label: "Visit Noosa — events calendar", href: "https://www.visitnoosa.com.au/noosa-events-calendar" },
+  { label: "Visit Noosa — markets", href: "https://www.visitnoosa.com.au/markets" },
+  {
+    label: "Queensland Department of Education — future school dates",
+    href: "https://education.qld.gov.au/about-us/calendar/future-dates",
+  },
+];
 
-function PageHero({
-  photo,
-  kicker,
-  title,
-  lede,
-}: {
-  photo: LibraryPhoto;
-  kicker: string;
-  title: string;
-  lede: string;
-}) {
-  return (
-    <header className="v3-hero">
-      <div className="v3-hero__media">
-        <PhotoImage
-          src={photo.url}
-          alt={photo.caption}
-          priority
-          sizes="100vw"
-          className="v3-hero__image"
-          fallbackLabel={photo.caption}
-        />
-      </div>
-      <div className="v3-hero__scrim" aria-hidden="true" />
-      <div className="v3-hero__inner">
-        <p
-          className="v3-flourish v3-flourish--on-dark"
-          style={{ fontSize: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)" }}
-        >
-          {kicker}
-        </p>
-        <h1
-          className="v3-hero__title"
-          style={{
-            fontFamily: "var(--v3-body)",
-            fontWeight: 500,
-            textTransform: "uppercase",
-            letterSpacing: "0.18em",
-            fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem)",
-            lineHeight: 1.14,
-            maxWidth: "24ch",
-          }}
-        >
-          {title}
-        </h1>
-        <p className="v3-hero__lede">{lede}</p>
-        <p className="v3-hero__credit">
-          {photo.caption} · Photo:{" "}
-          <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
-            {photo.author} / Wikimedia Commons
-          </a>{" "}
-          · {photo.licence}
-        </p>
-      </div>
-    </header>
-  );
+const THREE_THINGS = [
+  {
+    heading: "A date is a claim we can check",
+    body: "Every date here was read from the organiser's own page or the official Noosa calendar on the day shown. That is what the stamp means, and nothing else. A date we could not read does not go on the page.",
+  },
+  {
+    heading: "The organiser sets the price",
+    body: "We hold no ticket prices, because a price copied into a guide is a price you cannot trust. The organiser's page holds the current one.",
+  },
+  {
+    heading: "A market is not an event",
+    body: "A weekly market has no date to go stale, so it lives on its own page and never sits in this list. The pattern is the useful thing about it, and a pattern does not expire.",
+  },
+];
+
+function resolvePhoto(key: string): LibraryPhoto {
+  const record = ALL_PHOTOS[key];
+  if (!record) throw new Error(`whats-on: unknown photograph key "${key}"`);
+  return record;
 }
-
-function PullQuote({ text, source }: { text: string; source: string }) {
-  return (
-    <figure
-      style={{
-        margin: 0,
-        borderLeft: "2px solid var(--v3-brand-300)",
-        paddingLeft: "clamp(1rem, 2.5vw, 2rem)",
-      }}
-    >
-      <blockquote
-        style={{
-          margin: 0,
-          fontFamily: "var(--v3-display)",
-          fontSize: "clamp(1.25rem, 1.1rem + 0.9vw, 1.875rem)",
-          lineHeight: 1.35,
-          color: "var(--v3-ink-900)",
-          maxWidth: "38ch",
-        }}
-      >
-        {text}
-      </blockquote>
-      <figcaption className="v3-caption" style={{ marginTop: "0.875rem" }}>
-        {source}
-      </figcaption>
-    </figure>
-  );
-}
-
-/** One line of links — the real dates, or the rest of the guide. */
-function LinkLine({
-  label,
-  items,
-  external = false,
-}: {
-  label: string;
-  items: { label: string; href: string }[];
-  external?: boolean;
-}) {
-  return (
-    <p className="v3-body-sm">
-      {label}{" "}
-      {items.map((item, index) => (
-        <Fragment key={item.href}>
-          {index > 0 ? " · " : null}
-          {external ? (
-            <a
-              className="v3-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.label}
-            </a>
-          ) : (
-            <Link className="v3-link" href={item.href}>
-              {item.label}
-            </Link>
-          )}
-        </Fragment>
-      ))}
-    </p>
-  );
-}
-
-/** The year's fixtures: the pattern, never a date. */
-function EventList() {
-  return (
-    <ol
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.75rem",
-      }}
-    >
-      {SIGNATURE_EVENTS.map((event) => (
-        <li
-          key={event.name}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "1rem" }}
-        >
-          <h3 className="v3-display-sm">{event.name}</h3>
-          <p className="v3-caption" style={{ marginTop: "0.35rem" }}>
-            Usually {event.usualTiming}
-          </p>
-          <p className="v3-body-sm" style={{ marginTop: "0.5rem", maxWidth: "62ch" }}>
-            {event.what}
-          </p>
-          <p style={{ marginTop: "0.625rem" }}>
-            <a
-              className="v3-link"
-              href={event.verify.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {event.verify.label}
-            </a>
-          </p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** The markets: recurrence and place, with the listing that holds the times. */
-function MarketIndex() {
-  return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.5rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
-      }}
-    >
-      {MARKETS.map((market) => (
-        <li
-          key={market.name}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "1rem" }}
-        >
-          <h3 className="v3-display-sm">{market.name}</h3>
-          <p className="v3-caption" style={{ marginTop: "0.35rem" }}>
-            {market.when}
-          </p>
-          <p className="v3-body-sm" style={{ marginTop: "0.5rem" }}>
-            {market.where}
-          </p>
-          <p style={{ marginTop: "0.625rem" }}>
-            <a
-              className="v3-link"
-              href={market.verify.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {market.verify.label}
-            </a>
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ---------------------------------------------------------------------- */
-/* Page                                                                    */
-/* ---------------------------------------------------------------------- */
 
 export default function WhatsOnPage() {
+  const hero = resolvePhoto("hastingsLights");
+
   return (
-    <div className="v3-root">
-      <PageHero
-        photo={WHATS_ON_HERO}
-        kicker="A rhythm, not a schedule"
-        title="What's on in Noosa"
-        lede="A surf festival at the end of summer, a food festival in winter, a triathlon in spring, and markets every weekend."
-      />
-
-      <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "What's on" }]} />
-      </div>
-
-      {/* ── Why there are no dates ─────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <TextBlock width="narrow">
-            <p className="v3-lede">{WHATS_ON_STANDFIRST}</p>
-          </TextBlock>
+    <PageShell
+      pattern="P01"
+      kicker="The calendar"
+      title="What&rsquo;s on"
+      standfirst="Eight dates, each with a year, an organiser and the day we checked it. The markets are on their own page."
+      hero={<Photo photo={hero} ratio="wide" priority caption={false} credit={false} />}
+      heroCredit={
+        <p className="type-c2">
+          {hero.caption} Photograph:{" "}
+          <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
+            {hero.author}
+          </a>
+          , {hero.licence}
+        </p>
+      }
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: "What's on" }]}
+    >
+      <section className="pat-intro">
+        <div className="page">
+          <div className="pat-intro__body copy stack-24">
+            <p className="type-b1">
+              Every event here carries an absolute date with a year, the name of the organiser, and
+              the date a person last checked it. An event whose stamp is older than a fortnight
+              comes off the list rather than being left to rot.
+            </p>
+            <p className="type-b2">
+              The organiser is the only authority. If the organiser&rsquo;s page and a third-party
+              listing disagree, the organiser is right, and we link the organiser.
+            </p>
+            <p className="type-b2">
+              We publish no prices, no ratings and no availability. Where a ticket price would sit,
+              the organiser&rsquo;s page holds it, and it changes between editions.
+            </p>
+            <p className="type-b2">
+              An event leaves this list when its stamp is older than a fortnight, when the organiser
+              cancels it, or when the organiser has not published a date we can read. We would rather
+              show seven events we can stand behind than eight we cannot.
+            </p>
+            <p className="type-b2">
+              Recurring events are on{" "}
+              <Link className="link" href="/whats-on/markets">
+                their own page
+              </Link>
+              . A weekly market has no date to go stale, so it never sits in a dated list.
+            </p>
+            <Byline author={SITE.editor.name} checked="5 December 2026" />
+          </div>
         </div>
       </section>
 
-      {/* ── 1. The year, roughly ──────────────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
+      <section className="pat-grid">
+        <div className="page">
           <SectionTitle
-            kicker="The fixtures"
-            title="THE YEAR, ROUGHLY"
+            kicker="Dated events"
+            title="Eight dates in 2027"
             intro={
-              <p className="v3-body">
-                The timing is the pattern, not a promise.
+              <p>
+                The date on a card is the first day of the event. The full range is on the
+                event&rsquo;s own page.
               </p>
             }
           />
-          <div className="v3-rail v3-rail--feature" style={{ marginTop: "2.5rem" }}>
-            <EventList />
-            <div>
-              <LocalNote by={WHATS_ON_EVENT_NOTE.by}>
-                {WHATS_ON_EVENT_NOTE.text}
-              </LocalNote>
+          <ul className="image-grid image-grid--4">
+            {EVENTS.map((event) => (
+              <li key={event.slug}>
+                <EventCard event={event} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="pat-pair">
+        <div className="page">
+          <SectionTitle kicker="How this page works" title="Three things worth knowing" />
+          <div className="pat-pair__grid">
+            {THREE_THINGS.map((item) => (
+              <div key={item.heading} className="stack-12">
+                <h3 className="type-h2">{item.heading}</h3>
+                <p className="type-b3">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pat-list">
+        <div className="page">
+          <SectionTitle
+            kicker="Where the answers live"
+            title="How to know what is on"
+            intro={<p>Four places hold the current answer, and one of them is the organiser.</p>}
+          />
+          <div className="page-text" style={{ paddingInline: 0 }}>
+            <RuledRow heading="The organiser&rsquo;s own page">
+              <p>
+                Every event in the list links to it. When the organiser and a listing disagree, the
+                organiser is right.
+              </p>
+            </RuledRow>
+            <RuledRow heading="The official Noosa events calendar">
+              <p>
+                <a
+                  className="link"
+                  href="https://www.visitnoosa.com.au/noosa-events-calendar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit Noosa publishes the shire&rsquo;s calendar
+                </a>
+                , including the events we do not list here.
+              </p>
+            </RuledRow>
+            <RuledRow heading="The Queensland school dates">
+              <p>
+                <a
+                  className="link"
+                  href="https://education.qld.gov.au/about-us/calendar/future-dates"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  The Department of Education sets the holidays
+                </a>
+                , and they decide how busy the shire is.
+              </p>
+            </RuledRow>
+            <RuledRow heading="What this page does not carry">
+              <p>
+                No prices, no ratings, no availability and no start times. Each of those belongs to
+                the organiser, and each changes between editions. We also carry no event without a
+                date we could read, which is why the list is shorter than the shire&rsquo;s calendar.
+              </p>
+            </RuledRow>
+            <RuledRow heading="The markets page">
+              <p>
+                <Link className="link" href="/whats-on/markets">
+                  The recurring markets are here
+                </Link>
+                , with the day each one runs and the operator that runs it.
+              </p>
+            </RuledRow>
+            <div style={{ borderTop: "1px solid var(--v4-rule)", paddingTop: "24px" }}>
+              <SourceList sources={SOURCES} retrieved="5 December 2026" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. The markets ─────────────────────────────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Every weekend, all year"
-            title="MARKETS"
-            intro={<p className="v3-body">Recurrence only — the times change.</p>}
-          />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoGallery
-              photos={WHATS_ON_MARKET_PHOTOS}
-              columns={3}
-              ratio="photo"
-              showCredit
-            />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <MarketIndex />
+      <section className="pat-cta">
+        <div className="page">
+          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
+            <p className="kicker type-l1">While you are here</p>
+            <h2 className="type-d2">The conditions decide the day</h2>
+            <p className="type-b2">
+              Swell, wind, tide and UV are on the surf and weather page, with the source and the
+              time of the fetch beside each number.
+            </p>
+            <Link className="button button--primary" href="/surf-and-weather">
+              Surf and weather
+            </Link>
           </div>
         </div>
       </section>
-
-      {/* ── 3. Pull quote ──────────────────────────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <PullQuote text={WHATS_ON_QUOTE.text} source={WHATS_ON_QUOTE.source} />
-        </div>
-      </section>
-
-      {/* ── 4. Partner picks and the ad slot ───────────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Partner picks"
-            title="SOMETHING TO DO BETWEEN EVENTS"
-          />
-          <div style={{ marginTop: "2rem" }}>
-            <AdSlot slot="section-leaderboard" />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <AffiliateRail category="activities" heading="Tours and water activities" />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. Where to look, and what else to read ────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <LinkLine label="The real dates:" items={WHATS_ON_LOOK} external />
-          <div style={{ marginTop: "1rem" }}>
-            <LinkLine label="More from the guide:" items={WHATS_ON_RELATED} />
-          </div>
-        </div>
-      </section>
-    </div>
+    </PageShell>
   );
 }

@@ -27,7 +27,10 @@
   --v4-wash: #EFEDE6;
   --v4-ink: #1A1F1E;
   --v4-ink-soft: #4A5553;
-  --v4-ink-faint: #7A8583;
+  /* The contract's #7A8583 measures 3.5:1 on the warm ground, which fails
+     WCAG AA for 12px text. The commercial spec forbids a grey that fails,
+     so this is darkened to 5.3:1 and remains a faint grey. */
+  --v4-ink-faint: #5C6866;
   --v4-rule: #E2E0D8;
   --v4-accent: #2F8074;
   --v4-accent-deep: #0E4A41;
@@ -192,7 +195,6 @@ i {
 
 img {
   display: block;
-  max-width: 100%;
   object-fit: cover;
 }
 
@@ -497,7 +499,8 @@ textarea {
   padding: var(--v4-pad-xl) 0 var(--v4-pad-lg);
   min-height: min(72vh, 720px);
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
   background-color: var(--v4-ink);
   overflow: hidden;
 }
@@ -560,6 +563,10 @@ textarea {
   z-index: 2;
   max-width: 320px;
   text-align: right;
+}
+
+.pat-hero__credit,
+.pat-hero__credit.figure-credit {
   color: var(--v4-surface);
 }
 
@@ -567,6 +574,43 @@ textarea {
   color: var(--v4-surface);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* A page head on paper — the head a page gets when it has no hero. */
+.page-head {
+  max-width: var(--v4-wide);
+  padding: var(--v4-pad-lg) 0 var(--v4-pad);
+}
+
+/* The breadcrumb strip under a hero. */
+.breadcrumb-strip {
+  background-color: var(--v4-wash);
+  border-bottom: 1px solid var(--v4-rule);
+  padding: 16px 0;
+}
+
+.breadcrumb-strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--v4-ink-soft);
+}
+
+.breadcrumb-strip__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb-strip__list a:hover {
+  color: var(--v4-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb-strip__sep {
+  color: var(--v4-ink-soft);
 }
 
 .pat-intro {
@@ -749,8 +793,8 @@ textarea {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  padding-top: 20px;
-  margin-bottom: 20px;
+  padding-top: 16px;
+  margin-bottom: 16px;
   border-top: 1px solid var(--v4-ink);
   color: var(--v4-ink);
 }
@@ -826,7 +870,7 @@ textarea {
 }
 
 .strip__slide {
-  flex: 0 0 min(810px, 82vw);
+  flex: 0 0 min(636px, 82vw);
   scroll-snap-align: start;
 }
 
@@ -849,6 +893,49 @@ textarea {
 
 .strip__dot[aria-current="true"] {
   background-color: var(--v4-ink);
+}
+
+/* Guide list — a ruled editorial list, two columns of rows */
+.guide-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v4-gutter);
+  row-gap: 48px;
+}
+
+.guide-item {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--v4-gutter);
+  align-items: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--v4-ink);
+}
+
+.guide-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-item__text a:hover {
+  color: var(--v4-accent-deep);
+}
+
+/* The note band */
+.pat-note__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v4-gutter);
+  align-items: start;
+}
+
+/* The closing band — the statement, then its photograph */
+.cta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+  gap: var(--v4-gutter);
+  align-items: center;
 }
 
 /* Section title */
@@ -925,7 +1012,7 @@ textarea {
 }
 
 .conditions-table td {
-  padding: 16px 24px 16px 0;
+  padding: 12px 24px 12px 0;
   vertical-align: top;
   border-bottom: 1px solid var(--v4-rule);
 }
@@ -1377,17 +1464,21 @@ body:has(.pat-hero) .site-header[data-scrolled="false"] .site-header__cta:hover 
   padding: 80px var(--v4-margin) 48px;
 }
 
+/* The watermark is set at D0 and scaled, so no font-size outside the
+   fifteen sizes ever reaches the browser. */
 .search__watermark {
   position: fixed;
   top: 5vw;
   right: 5vw;
   font-family: var(--font-display), ui-serif, Georgia, serif;
-  font-size: 60vw;
+  font-size: var(--text-D0);
   line-height: 0.75;
   font-weight: 400;
   color: rgba(26, 31, 30, 0.06);
   pointer-events: none;
   user-select: none;
+  transform: scale(8);
+  transform-origin: top right;
   z-index: 0;
 }
 
@@ -1466,7 +1557,7 @@ body:has(.pat-hero) .site-header[data-scrolled="false"] .site-header__cta:hover 
 .site-footer {
   background-color: var(--v4-paper);
   border-top: 1px solid var(--v4-rule);
-  padding: 80px 0 48px;
+  padding: 48px 0;
 }
 
 .site-footer__top {
@@ -1627,7 +1718,13 @@ main:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .local-note {
+  .local-note,
+  .pat-note__grid,
+  .cta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-list {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1714,6 +1811,10 @@ main:focus {
     line-height: 1;
     letter-spacing: 0.15em;
     text-transform: uppercase;
+  }
+
+  .guide-item {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .search {

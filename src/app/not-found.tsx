@@ -1,30 +1,52 @@
-import { CTAButton } from "@/components/ui/v3";
+import Link from "next/link";
+
+import { IndexList } from "@/components/site";
+import { NAV, UTILITY } from "@/data/nav";
 
 /**
- * 404. Rendered inside the root layout, so the chrome is already loaded.
+ * 404 — the six sections, the conditions page and the contact page. It does
+ * not apologise at length.
  */
 export default function NotFound() {
   return (
-    <div className="v3-root">
-      <section className="v3-error">
-        <div className="v3-error__inner">
-          <p className="v3-eyebrow">404</p>
-          <h1 className="v3-display-lg">We can’t find that page</h1>
-          <p className="v3-lede">
-            The page you were after doesn’t exist, or it has moved. Start from
-            the front page, or go straight to today’s conditions.
+    <div className="page-shell">
+      <div className="page">
+        <header className="page-head stack-16">
+          <p className="kicker type-l1">Not found</p>
+          <h1 className="type-d1">That page is not here</h1>
+          <p className="type-b1">
+            The address may have changed, or it may never have existed. The
+            guide is below.
           </p>
-          <div className="v3-error__actions">
-            <CTAButton href="/" variant="primary">
-              Back to home
-            </CTAButton>
-            <CTAButton href="/surf-and-weather" variant="outline">
-              Today’s surf &amp; weather
-            </CTAButton>
-            <CTAButton href="/contact" variant="outline">
-              Report a broken link
-            </CTAButton>
-          </div>
+        </header>
+      </div>
+
+      <section className="pat-index">
+        <div className="page">
+          <IndexList
+            groups={[
+              ...NAV.map((item) => ({
+                heading: item.label,
+                links: [
+                  { label: `All ${item.label.toLowerCase()}`, href: item.href },
+                  ...item.children.map((child) => ({
+                    label: child.label,
+                    href: child.href,
+                  })),
+                ],
+              })),
+              {
+                heading: "Elsewhere",
+                links: UTILITY.map((item) => ({
+                  label: item.label,
+                  href: item.href,
+                })),
+              },
+            ]}
+          />
+          <p className="stack-24 type-b3">
+            Still nothing? <Link className="link" href="/contact">Write to us</Link>.
+          </p>
         </div>
       </section>
     </div>

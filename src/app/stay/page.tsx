@@ -1,308 +1,273 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
-import { PhotoImage } from "@/components/ui/v3/PhotoImage";
 import Link from "next/link";
 
-import { AdSlot, AffiliateRail, BookingBar } from "@/components/monetisation";
-import type { LibraryPhoto } from "@/data/photo-library";
 import {
-  Breadcrumbs,
+  Byline,
+  Figure,
   LocalNote,
-  PhotoFrame,
-  PhotoGallery,
+  PageShell,
+  Photo,
+  PhotoCredit,
+  PhotoStrip,
   SectionTitle,
-  TextBlock,
-} from "@/components/ui/v3";
-import {
-  STAY_BASES,
-  STAY_BASE_NOTE,
-  STAY_BASE_PHOTOS,
-  STAY_CHECKS,
-  STAY_HERO,
-  STAY_RELATED,
-  STAY_RIVER_NOTE,
-  STAY_RIVER_PHOTO,
-  STAY_SOURCES,
-  STAY_STYLES,
-} from "@/data/stay";
+  SourceList,
+} from "@/components/site";
+import { OperatorDirectory } from "@/app/_components/OperatorDirectory";
+import { NO_AGREEMENT_DISCLOSURE } from "@/data/commercial";
+import { OPERATORS_CHECKED, operatorsInCategory } from "@/data/operators";
+import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
+import { SITE } from "@/data/site";
+
+/**
+ * /stay — where to stay, on the T3c index template with the operator list.
+ *
+ * The page is a category page first: six ways to stay, the places they sit
+ * in, and the honest notes about booking. Under that is the list of operators
+ * we hold, filtered by place and by type through the query string.
+ *
+ * It does not call itself a booking directory, because it is not one. We hold
+ * no operator photographs, no prices, no ratings and no signed agreements, so
+ * the cards carry none of those things and every link goes to the operator's
+ * own site.
+ */
 
 export const metadata: Metadata = {
-  title: "Where to stay in Noosa",
+  title: "Where to stay",
   description:
-    "Nine ways to sleep in Noosa — resorts on Hastings Street, apartments on the river at Noosaville, holiday houses in the villages.",
+    "Six ways to stay in the Noosa Shire, the places each one sits in, and the operators we have checked against their own sites. No prices, no ratings, no availability.",
   alternates: { canonical: "/stay" },
-  openGraph: {
-    title: "Where to stay in Noosa · My Noosa Heads",
-    description: "Pick the village first, then the bed.",
-    url: "/stay",
-    type: "article",
-  },
 };
 
-/* ---------------------------------------------------------------------- */
-/* Page furniture                                                          */
-/* ---------------------------------------------------------------------- */
-
-function PageHero({
-  photo,
-  kicker,
-  title,
-  lede,
-}: {
-  photo: LibraryPhoto;
-  kicker: string;
-  title: string;
-  lede: string;
-}) {
-  return (
-    <header className="v3-hero">
-      <div className="v3-hero__media">
-        <PhotoImage
-          src={photo.url}
-          alt={photo.caption}
-          priority
-          sizes="100vw"
-          className="v3-hero__image"
-          fallbackLabel={photo.caption}
-        />
-      </div>
-      <div className="v3-hero__scrim" aria-hidden="true" />
-      <div className="v3-hero__inner">
-        <p
-          className="v3-flourish v3-flourish--on-dark"
-          style={{ fontSize: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)" }}
-        >
-          {kicker}
-        </p>
-        <h1
-          className="v3-hero__title"
-          style={{
-            fontFamily: "var(--v3-body)",
-            fontWeight: 500,
-            textTransform: "uppercase",
-            letterSpacing: "0.18em",
-            fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem)",
-            lineHeight: 1.14,
-            maxWidth: "24ch",
-          }}
-        >
-          {title}
-        </h1>
-        <p className="v3-hero__lede">{lede}</p>
-        <p className="v3-hero__credit">
-          {photo.caption} · Photo:{" "}
-          <a href={photo.commonsPage} target="_blank" rel="noopener noreferrer">
-            {photo.author} / Wikimedia Commons
-          </a>{" "}
-          · {photo.licence}
-        </p>
-      </div>
-    </header>
-  );
+function photo(key: string): LibraryPhoto {
+  const record = ALL_PHOTOS[key];
+  if (!record) throw new Error(`Stay page: ${key} is not in the photograph library`);
+  return record;
 }
 
-/** A short text index: a name and one line, nothing else. */
-function NameIndex({ items }: { items: { name: string; body: string }[] }) {
+const HERO = "townBeachfronthotelHastings3";
+
+/** The six ways to stay, as the IA names them. */
+const TYPES = [
+  {
+    slug: "hotels-resorts",
+    label: "Hotels and resorts",
+    key: "townBeachfronthotelHastings2",
+    line: "The beachfront strip and the hill above it. Walk to the sand and to dinner.",
+  },
+  {
+    slug: "apartments",
+    label: "Apartments",
+    key: "townNoosaQuays",
+    line: "Self-contained, on the river or a street back from the beach. The usual week-long base.",
+  },
+  {
+    slug: "houses",
+    label: "Houses and holiday letting",
+    key: "waterHousesinNoosa",
+    line: "A whole house through an agency, with a kitchen and a street to park in.",
+  },
+  {
+    slug: "caravan-camping",
+    label: "Caravan and camping",
+    key: "beachScolou",
+    line: "The river bank, the North Shore and the northern beaches, where the sand is the road.",
+  },
+  {
+    slug: "retreats-bed-breakfast",
+    label: "Retreats and bed and breakfast",
+    key: "wildMountTinbeerwah",
+    line: "The hinterland towns and the quiet water. We hold no operator of this kind yet.",
+  },
+  {
+    slug: "unique-stays",
+    label: "Unique stays",
+    key: "waterNoosaHarbourResort",
+    line: "Waterfront, hinterland and the hard to categorise. We hold no operator of this kind yet.",
+  },
+];
+
+/** Where you might wake up. Eight slides, so the run is a run. */
+const STRIP = [
+  "townBeachfronthotelHastings",
+  "townHotelHastingsStreet",
+  "townOceanfronthotel",
+  "townHolidayresorton",
+  "townBoardwalkinNoosa",
+  "beachNoosaHeadsMain4",
+  "townNoosaHeadsboardwalk",
+  "beachCastawaystoLake",
+];
+
+const SOURCES = [
+  { label: "Visit Noosa — where to stay", href: "https://www.visitnoosa.com.au/stay" },
+  {
+    label: "Noosa Council — parking and transport",
+    href: "https://www.noosa.qld.gov.au/Services-and-Facilities/Parking-and-Transport",
+  },
+  {
+    label: "Noosa Council — dog friendly areas",
+    href: "https://www.noosa.qld.gov.au/Community/About-Noosa/Animals-and-Pets/Dog-Friendly-Areas",
+  },
+  { label: "QPWS — Cooloola Recreation Area", href: "https://parks.qld.gov.au/parks/cooloola" },
+];
+
+export default function StayPage({
+  searchParams,
+}: {
+  searchParams?: { place?: string; type?: string };
+}) {
+  const stay = operatorsInCategory("stay");
+  const active = {
+    place: typeof searchParams?.place === "string" ? searchParams.place : undefined,
+    type: typeof searchParams?.type === "string" ? searchParams.type : undefined,
+  };
+
   return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: 0,
-        padding: 0,
-        display: "grid",
-        gap: "1.25rem 2.5rem",
-        gridTemplateColumns: "repeat(auto-fit, minmax(19rem, 1fr))",
-      }}
+    <PageShell
+      pattern="P01"
+      kicker="Where to stay"
+      title="Where to stay"
+      standfirst="Six ways to sleep in the shire, and the honest difference between them. Pick the base before the room."
+      hero={
+        <Photo photo={photo(HERO)} ratio="wide" priority caption={false} credit={false} sizes="100vw" />
+      }
+      heroCredit={<PhotoCredit photo={photo(HERO)} />}
+      breadcrumbs={[{ label: "Stay" }]}
     >
-      {items.map((item) => (
-        <li
-          key={item.name}
-          style={{ borderTop: "1px solid var(--v3-line)", paddingTop: "0.875rem" }}
-        >
-          <h3 className="v3-display-sm">{item.name}</h3>
-          <p className="v3-body-sm" style={{ marginTop: "0.4rem" }}>
-            {item.body}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** One line of links — the sources, or the rest of the guide. */
-function LinkLine({
-  label,
-  items,
-  external = false,
-}: {
-  label: string;
-  items: { label: string; href: string }[];
-  external?: boolean;
-}) {
-  return (
-    <p className="v3-body-sm">
-      {label}{" "}
-      {items.map((item, index) => (
-        <Fragment key={item.href}>
-          {index > 0 ? " · " : null}
-          {external ? (
-            <a
-              className="v3-link"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.label}
-            </a>
-          ) : (
-            <Link className="v3-link" href={item.href}>
-              {item.label}
-            </Link>
-          )}
-        </Fragment>
-      ))}
-    </p>
-  );
-}
-
-/* ---------------------------------------------------------------------- */
-/* Page                                                                    */
-/* ---------------------------------------------------------------------- */
-
-export default function StayPage() {
-  return (
-    <div className="v3-root">
-      <PageHero
-        photo={STAY_HERO}
-        kicker="By the headland, by the bar"
-        title="Where to stay in Noosa"
-        lede="Nine ways to sleep, from a Hastings Street resort to a houseboat on the river."
-      />
-
-      <div className="v3-container" style={{ paddingBlock: "0.875rem" }}>
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Stay" }]} />
-      </div>
-
-      {/* ── 1. The bases ───────────────────────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
-          <SectionTitle
-            kicker="Where to wake up"
-            title="PICK THE VILLAGE FIRST"
-            intro={
-              <p className="v3-body">
-                The bed matters less than the street it is on.
-              </p>
-            }
-          />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoGallery photos={STAY_BASE_PHOTOS} columns={4} ratio="photo" showCredit />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <NameIndex items={STAY_BASES} />
-          </div>
-          <div style={{ marginTop: "2.5rem", maxWidth: "34rem" }}>
-            <LocalNote by={STAY_BASE_NOTE.by}>{STAY_BASE_NOTE.text}</LocalNote>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. The river, one wide photograph ──────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <SectionTitle kicker="The river side" title="THE OTHER HALF OF NOOSA" />
-          <div style={{ marginTop: "2rem" }}>
-            <PhotoFrame photo={STAY_RIVER_PHOTO} ratio="wide" showCredit />
-          </div>
-          <TextBlock width="narrow">
-            <p className="v3-body" style={{ marginTop: "1.25rem" }}>
-              {STAY_RIVER_NOTE}
+      <section className="pat-intro">
+        <div className="page">
+          <div className="pat-intro__body copy stack-24">
+            <p className="type-b2">
+              The shire is not one place to sleep. Hastings Street is the beachfront strip, Noosa
+              Junction is the bus hub and the bars, Noosaville is the river, and the hinterland is
+              quiet. The base decides the week: how far the sand is, whether you need a car, and
+              what the street sounds like at eleven at night.
             </p>
-          </TextBlock>
+            <p className="type-b2">
+              We do not print prices, ratings or availability, because we cannot verify any of them
+              and a wrong number is worse than no number. Every operator below was checked against
+              its own site on the date shown, and every link goes to that site.
+            </p>
+            <Byline author={SITE.editor.name} role={SITE.editor.role} checked={OPERATORS_CHECKED} />
+            <SourceList sources={SOURCES} retrieved={OPERATORS_CHECKED} />
+          </div>
         </div>
       </section>
 
-      {/* ── 3. The nine styles, as a plain index ───────────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
+      <section className="pat-grid">
+        <div className="page">
           <SectionTitle
-            kicker="What kind of bed"
-            title="NINE WAYS TO SLEEP"
+            kicker="By type"
+            title="Six ways to stay, and what each one is for"
             intro={
-              <p className="v3-body">
-                Each line opens the official Visit Noosa listing.
+              <p>
+                Each of these is a different week. The filter under the list shows the operators we
+                hold in that type.
               </p>
             }
           />
-          <TextBlock width="normal">
-            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
-              {STAY_STYLES.map((style) => (
-                <li key={style.name} className="v3-cat__bullet">
-                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
-                    —
-                  </span>
-                  <span>
-                    <a
-                      className="v3-link"
-                      href={style.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {style.name}
-                    </a>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </TextBlock>
+          <ul className="collection">
+            {TYPES.map((type, index) => (
+              <li key={type.slug} className="collection__cell">
+                <p className="collection__label type-l1">
+                  <span className="collection__num num">{String(index + 1).padStart(2, "0")}</span>
+                  <Link href={`/stay?type=${type.slug}`}>{type.label}</Link>
+                </p>
+                <Figure photo={photo(type.key)} ratio="card" zoom />
+                <p className="collection__line type-b3">{type.line}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* ── 4. Before you pay ──────────────────────────────────────── */}
-      <section className="v3-section">
-        <div className="v3-container">
+      <section className="pat-strip">
+        <div className="page">
+          <PhotoStrip label="Where you might wake up" photos={STRIP.map(photo)} ratio="photo" />
+        </div>
+      </section>
+
+      <section className="pat-directory">
+        <div className="page">
           <SectionTitle
-            kicker="Before you pay"
-            title="THE FIVE MINUTES THAT MATTER"
+            kicker="The operators we hold"
+            title="Every place to stay we have checked, by place and by type"
+            intro={
+              <p>
+                We hold no photographs of these businesses, so the cards carry none. We hold no
+                commercial relationship with any of them, so no link here earns us anything.
+              </p>
+            }
           />
-          <TextBlock width="normal">
-            <ul className="v3-cat__bullets" style={{ marginTop: "2rem" }}>
-              {STAY_CHECKS.map((check) => (
-                <li key={check} className="v3-cat__bullet">
-                  <span aria-hidden="true" style={{ color: "var(--v3-brand-600)" }}>
-                    —
-                  </span>
-                  <span>{check}</span>
-                </li>
-              ))}
-            </ul>
-          </TextBlock>
+          <OperatorDirectory operators={stay} basePath="/stay" active={active} noun="places to stay" />
+          <p className="type-c2" style={{ marginTop: "24px", maxWidth: "var(--v4-text)" }}>
+            {NO_AGREEMENT_DISCLOSURE}
+          </p>
         </div>
       </section>
 
-      {/* ── 5. Booking, partner picks and the ad slot ──────────────── */}
-      <section className="v3-section v3-section--wash">
-        <div className="v3-container">
-          <SectionTitle kicker="Partner picks" title="WHERE TO LOOK FOR A ROOM" />
-          <div className="v3-stack-lg" style={{ marginTop: "2rem" }}>
-            <BookingBar />
-            <AffiliateRail category="stay" heading="Rooms, apartments and houses" />
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <AdSlot slot="section-leaderboard" />
+      <section className="pat-pair">
+        <div className="page">
+          <SectionTitle
+            kicker="Before you book"
+            title="Three things worth knowing"
+            intro={<p>None of these is a rule. All of them change what a week here costs.</p>}
+          />
+          <div className="pat-pair__grid">
+            <div className="stack-12">
+              <h3 className="type-h2">The school holidays are the calendar</h3>
+              <p className="type-b3">
+                The Queensland school holiday weeks are the busiest of the year, and the minimum
+                stay rises with them. The Department of Education publishes the dates; the
+                operators publish their own terms.
+              </p>
+            </div>
+            <div className="stack-12">
+              <h3 className="type-h2">Dogs are a rule, not a preference</h3>
+              <p className="type-b3">
+                The beaches and the park have dog restrictions, and the council publishes the map.
+                Ask the operator in writing before you book, because a pet-friendly room is not the
+                same as a dog-friendly beach.
+              </p>
+            </div>
+            <div className="stack-12">
+              <h3 className="type-h2">Getting around decides the base</h3>
+              <p className="type-b3">
+                If you are not driving, the Junction is the bus hub and the ferry crosses from
+                Tewantin. If you are driving, the car parks at the headland fill early in summer.
+                The council publishes both.
+              </p>            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 6. Sources, and what else to read ──────────────────────── */}
-      <section className="v3-section v3-section--tight">
-        <div className="v3-container">
-          <LinkLine label="Check it yourself:" items={STAY_SOURCES} external />
-          <div style={{ marginTop: "1rem" }}>
-            <LinkLine label="More from the guide:" items={STAY_RELATED} />
+      <section className="pat-note">
+        <div className="page pat-note__grid">
+          <LocalNote accent="Ask the operator, not the listing.">
+            <p>
+              A third-party listing is a copy of what the operator said once. The operator's own
+              page is the current version, and it is the one we link. If the two disagree, the
+              operator is right.
+            </p>
+          </LocalNote>
+        </div>
+      </section>
+
+      <section className="pat-cta">
+        <div className="page">
+          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
+            <p className="kicker type-l1">Before you commit</p>
+            <h2 className="type-d2">Read the place before you read the room</h2>
+            <p className="type-b2">
+              The ten place pages say what each base is actually like, what it is close to and
+              what it is not. It takes five minutes and it is the cheapest part of the booking.
+            </p>
+            <Link className="button button--primary" href="/destinations">
+              See the ten places
+            </Link>
           </div>
         </div>
       </section>
-    </div>
+    </PageShell>
   );
 }

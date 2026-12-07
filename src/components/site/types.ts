@@ -7,8 +7,10 @@
  */
 
 import type { LibraryPhoto } from "@/data/photo-index";
+import type { NavChild, NavItem } from "@/data/nav";
 
 export type { LibraryPhoto };
+export type { NavChild, NavItem };
 
 /** One of the six named aspect ratios. One ratio per grid. */
 export type PhotoRatio = "wide" | "photo" | "card" | "square" | "portrait";
@@ -56,13 +58,3 @@ export type IndexGroup = {
   links: Source[];
 };
 
-export type NavChild = {
-  label: string;
-  href: string;
-};
-
-export type NavItem = {
-  label: string;
-  href: string;
-  children: NavChild[];
-};

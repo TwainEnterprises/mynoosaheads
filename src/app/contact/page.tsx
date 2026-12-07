@@ -1,100 +1,70 @@
 import type { Metadata } from "next";
 
-import { PHOTOS } from "@/data/photo-library";
-import { Breadcrumbs, Hero, PhotoGallery, SectionTitle } from "@/components/ui/v3";
+import { Byline } from "@/components/site/Byline";
+import { PageShell } from "@/components/site/PageShell";
+import { FactTable } from "@/components/practical/blocks";
+import { SITE } from "@/data/site";
+
 import { ContactForm } from "./ContactForm";
-import "../../components/ui/v2/v2.css";
+
+/**
+ * /contact — one address, one form, no storage.
+ *
+ * A notice page: the title block and the body, and nothing else. There is no
+ * hero photograph, because a contact page with a full-bleed image is a page
+ * trying to be something else.
+ */
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with My Noosa Heads — error reports, broken links, coverage suggestions and affiliation enquiries. The form opens your email client; nothing is stored.",
+    "Corrections, questions and complaints for My Noosa Heads, to one email address, with a form that stores nothing.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact · My Noosa Heads",
-    description: "Error reports, broken links and suggestions.",
+    title: `Contact · ${SITE.brand}`,
+    description: "Corrections, questions and complaints, to one address.",
     url: "/contact",
     type: "article",
   },
 };
 
 export default function ContactPage() {
-  const hero = PHOTOS.peregianShops;
-
   return (
-    <div className="v3-root">
-      <Hero
-        variant="short"
-        image={{ src: hero.url, alt: hero.caption }}
-        priority
-        kicker="We reply within a few days"
-        title="Get in touch"
-        lede="The form opens your email client with a message pre-filled. Nothing is stored."
-        credit={
-          <>
-            {hero.caption} Photo:{" "}
-            <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
-              {hero.author} / Wikimedia Commons
-            </a>{" "}
-            · {hero.licence}
-          </>
-        }
-      />
-
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
-
-      <section className="v3-section" id="send-a-message">
-        <div className="v3-container">
-          <div className="v3-rail v3-rail--feature">
-            <div>
-              <SectionTitle kicker="Send a message" title="Use the form, or email direct" />
-              <div style={{ marginTop: "2rem", maxWidth: "40rem" }}>
-                <ContactForm />
-              </div>
-            </div>
-
-            <aside className="v3-cat__aside">
-              <div className="v3-panel">
-                <p className="v3-panel__heading">What we’re good at</p>
-                <ul className="v3-panel__list">
-                  <li className="v3-panel__item">Errors on a page — include the address</li>
-                  <li className="v3-panel__item">Outbound links that have broken</li>
-                  <li className="v3-panel__item">Suggestions for more of Noosa</li>
-                  <li className="v3-panel__item">Enquiries from local operators</li>
-                </ul>
-              </div>
-
-              <div className="v3-panel">
-                <p className="v3-panel__heading">Response time</p>
-                <p className="v3-panel__item">
-                  We aim to reply within three working days.
-                </p>
-              </div>
-
-              <div className="v3-panel">
-                <p className="v3-panel__heading">Urgent safety issues</p>
-                <p className="v3-panel__item">
-                  We are not an emergency service. For something happening on
-                  the beach right now, call{" "}
-                  <a className="v3-link" href="tel:000">
-                    000
-                  </a>
-                  .
-                </p>
-              </div>
-            </aside>
-          </div>
-
-          <div style={{ marginTop: "3rem" }}>
-            <PhotoGallery
-              photos={[PHOTOS.market, PHOTOS.hastings, PHOTOS.riverTown]}
-              columns={3}
-              ratio="photo"
-              showCredit
-            />
+    <PageShell
+      pattern="P03"
+      kicker="One address"
+      title="Contact"
+      standfirst="Corrections, questions and complaints all go to the same place, and a correction is the one we want most."
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+    >
+      <section className="pat-intro">
+        <div className="page">
+          <div className="pat-intro__body copy stack-24">
+            <p className="type-b2">
+            Email{" "}
+            <a className="link" href={`mailto:${SITE.email}`}>
+              {SITE.email}
+            </a>
+            . Include the page address if you are reporting an error, and a public source if you have
+            one. We correct errors promptly and we leave the note rather than quietly editing a fact
+            that was wrong.
+          </p>
+          <FactTable
+            title="How to reach us"
+            rows={[
+              { label: "Email", value: SITE.email },
+              { label: "What to include", value: "The page address, and a source if you have one" },
+              { label: "Response", value: "We reply within 30 days" },
+              { label: "Storage", value: "The form below stores nothing" },
+            ]}
+          />
+          <Byline author={SITE.editor.name} checked="5 December 2026" />
+          <div style={{ borderTop: "1px solid var(--v4-rule)", paddingTop: "24px" }}>
+            <ContactForm />
           </div>
         </div>
+      </div>
       </section>
-    </div>
+    </PageShell>
   );
 }

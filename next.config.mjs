@@ -7,6 +7,10 @@ import { withSentryConfig } from "@sentry/nextjs";
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    // The visual spec's acceptance check A25: every content image carries a
+    // srcset drawn from this exact set of widths.
+    deviceSizes: [576, 768, 992, 1200, 1800],
+    imageSizes: [180, 360, 576],
     // Sprint 1.5 (MSN-2958 / TSK-2958-02): photo wire-up via next/image.
     // Wikimedia Commons is the source of truth for category-page imagery
     // (per Albert's `photo_inventory.md`). Allow `upload.wikimedia.org`
@@ -33,6 +37,33 @@ const nextConfig = {
   },
   trailingSlash: false,
   poweredByHeader: false,
+
+  /**
+   * The old URLs the rebuild keeps (docs/v4-build-contract.md §2).
+   *
+   * Redirects are evaluated before the filesystem, so an old route that still
+   * has a page file behind it still redirects. Two lane-local aliases are
+   * included so both spellings of the access and dogs pages resolve.
+   */
+  async redirects() {
+    return [
+      { source: "/accommodation", destination: "/stay", permanent: true },
+      { source: "/things-to-do", destination: "/see-do", permanent: true },
+      {
+        source: "/noosa-national-park",
+        destination: "/destinations/noosa-national-park",
+        permanent: true,
+      },
+      { source: "/boats-and-watercraft", destination: "/see-do/boating", permanent: true },
+      { source: "/travel-and-transport", destination: "/plan", permanent: true },
+      { source: "/webcams", destination: "/plan/webcams", permanent: true },
+      { source: "/fishing-reports", destination: "/fishing", permanent: true },
+      { source: "/hello-noosa", destination: "/about", permanent: true },
+      { source: "/styleguide", destination: "/", permanent: true },
+      { source: "/plan/dogs", destination: "/plan/pets", permanent: true },
+      { source: "/plan/access", destination: "/plan/accessibility", permanent: true },
+    ];
+  },
 };
 
 // Sentry build-time config is only applied when SENTRY_DSN is set; this

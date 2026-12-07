@@ -1,45 +1,47 @@
-import type { Metadata } from "next";
-import { Fraunces, Inter, Caveat } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Caveat, Fraunces, Inter } from "next/font/google";
 
 import "./globals.css";
-import "./v2-chrome.css";
-import "./v3-chrome.css";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import "./site.css";
+
+import { SiteFooter, SiteHeader } from "@/components/site";
 import { AdProviderScript } from "@/components/monetisation";
-import { SITE, FOOTER_DISCLOSURE } from "@/data/site";
+import { SITE } from "@/data/site";
 
 /**
  * Root layout.
  *
- * Typography: Fraunces (display), Inter (body), Caveat (handwriting accent).
- * Each is configured with display: "swap" so the page never flashes.
+ * Fraunces is the voice: it carries every headline, every sentence and every
+ * caption, and it is loaded as a variable font with the optical-size axis so
+ * the type can be set at the size it is read at. Inter is the interface —
+ * navigation, labels, buttons, inputs. Caveat is the hand-written accent and
+ * appears once a page at most.
  *
- * The advertising loader renders nothing unless a valid publisher id is
- * configured, so with advertising off no advertising script and no
- * advertising cookie reaches the browser — which is what /privacy says.
+ * site.css is the whole v4 system. globals.css stays only for the Tailwind
+ * layers and the legacy tokens other files still reference; every rule in
+ * site.css is unlayered, so it wins over both.
  */
 
 const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
 });
 
 const caveat = Caveat({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-accent",
-  weight: ["400", "500", "600"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
@@ -78,18 +80,15 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: "/favicon.svg",
   },
 };
 
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FFFFFF",
+  themeColor: "#F7F5F0",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -107,15 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter
-          columns={FOOTER_DISCLOSURE.columns.map((col) => ({
-            heading: col.heading,
-            links: [...col.links],
-          }))}
-          region={FOOTER_DISCLOSURE.region}
-          copyrightYear={FOOTER_DISCLOSURE.copyrightYear}
-          complianceBand={FOOTER_DISCLOSURE.complianceBand}
-        />
+        <SiteFooter />
       </body>
     </html>
   );
