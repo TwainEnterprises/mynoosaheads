@@ -173,7 +173,7 @@ export default function PracticalPage({ params }: { params: { slug: string } }) 
       <section className="pat-cta">
         <div className="page">
           <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Checked, and dated</p>
+            <p className="kicker type-l1">Dated, and due a check</p>
             <h2 className="type-d2">A page past its date is flagged, not left to rot</h2>
             <p className="type-b2">
               Safety and access are checked every ninety days, parking every six months, and the

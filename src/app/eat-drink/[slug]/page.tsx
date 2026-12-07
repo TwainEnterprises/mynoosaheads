@@ -684,7 +684,7 @@ export default function EatingPage({
             noun="places to eat"
           />
           <p className="type-c2" style={{ marginTop: "24px", maxWidth: "var(--v4-text)" }}>
-            {NO_AGREEMENT_DISCLOSURE} Checked against each operator&apos;s own site on{" "}
+            {NO_AGREEMENT_DISCLOSURE} Details taken from each operator&apos;s own site on{" "}
             {OPERATORS_CHECKED}.
           </p>
         </div>

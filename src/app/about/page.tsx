@@ -151,6 +151,14 @@ export default function AboutPage() {
                 as verified, indicative or sponsored.
               </p>
             </RuledRow>
+            <RuledRow heading="What the word written means">
+              <p>
+                Written is the date we put the page together. It is not a claim that a person has
+                read it against its sources — that is what Checked means, and we only use it when
+                it is true. Every page here says when it was written and when it is next due a
+                check.
+              </p>
+            </RuledRow>
             <div style={{ borderTop: "1px solid var(--v4-rule)", paddingTop: "24px" }}>
               <SourceList
                 sources={SOURCES}

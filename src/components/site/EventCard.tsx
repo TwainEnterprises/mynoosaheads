@@ -39,7 +39,7 @@ export function EventCard({ event, className }: EventCardProps) {
       <h3 className="event-card__name type-h1">{event.name}</h3>
       <p className="event-card__line type-b3">{event.oneLine}</p>
       <p className="type-c2">
-        {event.organiser} · Checked {event.checked}
+        {event.organiser} · Listed {event.checked}
       </p>
       {isExternal(event.href) ? (
         <a
