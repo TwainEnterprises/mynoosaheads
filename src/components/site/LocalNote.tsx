@@ -1,24 +1,12 @@
 /**
- * LocalNote — a quiet aside, and the one hand-written accent on a page.
- *
- * The accent is Caveat at A1. It appears once per page and never twice in a
- * section; the rest of the note is set in Fraunces like everything else.
+ * A note in the margin, in the script face. Used two or three times a page,
+ * never as a labelled component everywhere.
  */
-
-import type { ReactNode } from "react";
-
-export type LocalNoteProps = {
-  /** The hand-written line. One per page. */
-  accent?: string;
-  children: ReactNode;
-  className?: string;
-};
-
-export function LocalNote({ accent, children, className }: LocalNoteProps) {
+export function LocalNote({ children, by }: { children: string; by?: string }) {
   return (
-    <div className={className ? `local-note ${className}` : "local-note"}>
-      {accent ? <p className="local-note__accent type-a1">{accent}</p> : <span />}
-      <div className="local-note__body type-b2">{children}</div>
-    </div>
+    <aside className="s-note">
+      <p className="s-note__text">{children}</p>
+      {by ? <p className="s-note__by">{by}</p> : null}
+    </aside>
   );
 }

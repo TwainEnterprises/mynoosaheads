@@ -1,45 +1,29 @@
-/**
- * SectionTitle — the eyebrow, the heading and the one-paragraph introduction
- * that every section opens with.
- */
-
 import type { ReactNode } from "react";
 
-export type SectionTitleProps = {
+export interface SectionTitleProps {
+  /** Small script line above the heading. */
   kicker?: string;
   title: string;
   intro?: ReactNode;
-  /** h2 for a section, h3 for a block inside one. */
-  level?: 2 | 3;
-  /** A tighter gap, for a compact band. */
-  tight?: boolean;
+  align?: "left" | "center";
   className?: string;
-};
+  as?: "h1" | "h2" | "h3";
+}
 
+/** The heading style the whole site uses: capitals, letterspaced, quiet. */
 export function SectionTitle({
   kicker,
   title,
   intro,
-  level = 2,
-  tight = false,
-  className,
+  align = "left",
+  className = "",
+  as: Tag = "h2",
 }: SectionTitleProps) {
-  const Heading = level === 3 ? "h3" : "h2";
-  const type = level === 3 ? "type-d3" : "type-d2";
-
   return (
-    <div
-      className={[
-        "section-title",
-        tight ? "section-title--tight" : "",
-        className ?? "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {kicker ? <p className="kicker type-l1">{kicker}</p> : null}
-      <Heading className={`section-title__head ${type}`}>{title}</Heading>
-      {intro ? <div className="section-title__intro type-b2">{intro}</div> : null}
+    <div className={`s-titleblock s-titleblock--${align} ${className}`}>
+      {kicker ? <p className="s-kicker">{kicker}</p> : null}
+      <Tag className="s-title">{title}</Tag>
+      {intro ? <div className="s-titleblock__intro">{intro}</div> : null}
     </div>
   );
 }

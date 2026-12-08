@@ -1,67 +1,28 @@
 /**
- * The v4 component library.
+ * The site kit. Every page is built from these.
  *
- * Every build lane imports from here. The names and props are the contract in
- * docs/v4-build-contract.md §5; additive optional props are allowed, and
- * nothing here may be renamed.
+ * The look: white ground, a sans for everything, capitals and letterspacing
+ * for headings, one script accent, a serif only for a pull quote. The
+ * photographs do the work.
  */
-
-export { PageShell } from "./PageShell";
-export type { PageShellProps, BreadcrumbItem } from "./PageShell";
-
-export { Photo, PhotoCredit } from "./Photo";
-export type { PhotoProps } from "./Photo";
-
-export { Figure } from "./Figure";
-export type { FigureProps } from "./Figure";
-
-export { ImageGrid } from "./ImageGrid";
-export type { ImageGridProps } from "./ImageGrid";
-
-export { PhotoStrip } from "./PhotoStrip";
-export type { PhotoStripProps } from "./PhotoStrip";
-
-export { SectionTitle } from "./SectionTitle";
-export type { SectionTitleProps } from "./SectionTitle";
-
-export { Byline } from "./Byline";
-export type { BylineProps } from "./Byline";
-
-export { SourceList } from "./SourceList";
-export type { SourceListProps } from "./SourceList";
-
-export { ConditionsTable } from "./ConditionsTable";
-export type { ConditionsTableProps } from "./ConditionsTable";
-
-export { EventCard } from "./EventCard";
-export type { EventCardProps } from "./EventCard";
-
-export { OperatorCard } from "./OperatorCard";
-export type { OperatorCardProps } from "./OperatorCard";
-
-export { DirectoryGrid } from "./DirectoryGrid";
-export type { DirectoryGridProps, DirectoryFilter } from "./DirectoryGrid";
-
-export { Quote } from "./Quote";
-export type { QuoteProps } from "./Quote";
-
-export { LocalNote } from "./LocalNote";
-export type { LocalNoteProps } from "./LocalNote";
-
-export { IndexList } from "./IndexList";
-export type { IndexListProps } from "./IndexList";
-
 export { SiteHeader } from "./SiteHeader";
 export { SiteFooter } from "./SiteFooter";
-
-export type {
-  LibraryPhoto,
-  PhotoRatio,
-  Operator,
-  OperatorCategory,
-  Event,
-  Source,
-  IndexGroup,
-  NavChild,
-  NavItem,
-} from "./types";
+export { Hero } from "./Hero";
+export { Photo, type PhotoProps, type PhotoRatio } from "./Photo";
+export { PhotoGrid, type PhotoGridProps } from "./PhotoGrid";
+export { PhotoStrip } from "./PhotoStrip";
+export { SectionTitle, type SectionTitleProps } from "./SectionTitle";
+export { PageShell, type PageShellProps } from "./PageShell";
+export { Breadcrumbs, type BreadcrumbItem } from "./Breadcrumbs";
+export { Quote } from "./Quote";
+export { LocalNote } from "./LocalNote";
+export { Byline, type BylineProps } from "./Byline";
+export { SourceList, type Source } from "./SourceList";
+export { SubscribeBand } from "./SubscribeBand";
+export { ConditionsStrip, type ConditionsCell } from "./ConditionsStrip";
+export { PlacesRow, type PlaceCard } from "./PlacesRow";
+export { ListingRow, type ListingItem } from "./ListingRow";
+export { DatesList, type DateItem } from "./DatesList";
+export { IndexList, type IndexItem } from "./IndexList";
+export { OperatorCard, type OperatorCardProps } from "./OperatorCard";
+export { EventCard, type EventCardProps } from "./EventCard";

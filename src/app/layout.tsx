@@ -103,9 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <AdProviderScript />
         <Chrome />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   );

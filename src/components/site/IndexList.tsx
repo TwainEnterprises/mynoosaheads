@@ -1,39 +1,17 @@
-/**
- * IndexList — a plain link index in columns.
- *
- * Groups get a heading and a rule; a flat list is rendered as one column.
- */
+export interface IndexItem {
+  label: string;
+  href: string;
+  meta?: string;
+}
 
-import Link from "next/link";
-
-import type { IndexGroup, Source } from "./types";
-
-export type IndexListProps = {
-  groups?: IndexGroup[];
-  items?: Source[];
-  className?: string;
-};
-
-export function IndexList({ groups, items, className }: IndexListProps) {
-  const resolved: IndexGroup[] =
-    groups ?? (items ? [{ heading: "", links: items }] : []);
-
+/** A plain index of links, in columns. */
+export function IndexList({ items, columns = 3 }: { items: IndexItem[]; columns?: 2 | 3 | 4 }) {
   return (
-    <ul className={className ? `index-list ${className}` : "index-list"}>
-      {resolved.map((group) => (
-        <li key={group.heading || "index"} className="index-list__group">
-          {group.heading ? (
-            <p className="index-list__heading type-l1">{group.heading}</p>
-          ) : null}
-          <ul className="index-list__items">
-            {group.links.map((link) => (
-              <li key={link.href}>
-                <Link className="index-list__link type-b3" href={link.href}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <ul className={`s-index s-index--${columns}`}>
+      {items.map((item) => (
+        <li key={item.href}>
+          <a href={item.href}>{item.label}</a>
+          {item.meta ? <span className="s-index__meta"> — {item.meta}</span> : null}
         </li>
       ))}
     </ul>

@@ -1,57 +1,52 @@
-/**
- * OperatorCard — one operator, as the directory shows it.
- *
- * The image is the only place on the site with a 12px radius. An operator
- * with no photograph gets a typographic panel: never a grey box, never a
- * stock photograph.
- *
- * The booking button is not rendered here. It belongs to the commercial
- * layer, which owns the label, the link attributes and the disclosure; pass
- * it in as children.
- */
-
+import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
-import { Photo } from "./Photo";
-import type { Operator } from "./types";
+import type { LibraryPhoto } from "@/data/photo-index";
 
-function isExternal(href: string): boolean {
-  return /^https?:\/\//.test(href);
+export interface OperatorCardProps {
+  name: string;
+  line: string;
+  place: string;
+  photo?: LibraryPhoto;
+  href?: string;
+  /** Shown when the listing is paid for. */
+  sponsored?: boolean;
+  /** The disclosure that sits under a paid or affiliate link. */
+  note?: string;
 }
 
-export type OperatorCardProps = {
-  operator: Operator;
-  /** The commercial call to action, rendered by the commercial layer. */
-  children?: ReactNode;
-  className?: string;
-};
-
-export function OperatorCard({ operator, children, className }: OperatorCardProps) {
+/** One operator, shown the way a magazine shows a recommendation. */
+export function OperatorCard({
+  name,
+  line,
+  place,
+  photo,
+  href,
+  sponsored = false,
+  note,
+}: OperatorCardProps) {
   return (
-    <article className={className ? `operator-card ${className}` : "operator-card"}>
-      {operator.photo ? (
-        <Photo photo={operator.photo} ratio="card" caption={false} />
-      ) : (
-        <div className="figure-frame figure-frame--card">
-          <p className="photo-panel type-c1">{operator.name}</p>
-        </div>
-      )}
-      <p className="operator-card__meta type-l2">{operator.place}</p>
-      <h3 className="type-h2">
-        {isExternal(operator.href) ? (
-          <a href={operator.href} target="_blank" rel="noopener noreferrer">
-            {operator.name}
-          </a>
-        ) : (
-          <Link href={operator.href}>{operator.name}</Link>
-        )}
-      </h3>
-      <p className="operator-card__line type-b3">{operator.oneLine}</p>
-      {operator.disclosure ? (
-        <p className="operator-card__disclosure type-c1">{operator.disclosure}</p>
+    <article className="s-card">
+      {photo ? (
+        <span className="s-photo" style={{ aspectRatio: "3 / 2", display: "block" }}>
+          <Image
+            src={photo.url}
+            alt={photo.caption}
+            fill
+            sizes="(max-width: 900px) 50vw, 33vw"
+            style={{ objectFit: "cover" }}
+          />
+        </span>
       ) : null}
-      {children ? <div className="operator-card__cta">{children}</div> : null}
+      <div className="s-card__body">
+        <p className="s-card__name">
+          {href ? <Link href={href}>{name}</Link> : name}
+          {sponsored ? <span className="s-card__flag">Sponsored</span> : null}
+        </p>
+        <p className="s-card__line">{line}</p>
+        <p className="s-listing__meta">{place}</p>
+        {note ? <p className="s-card__note">{note}</p> : null}
+      </div>
     </article>
   );
 }
