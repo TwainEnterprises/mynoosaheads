@@ -20,7 +20,7 @@ export function SubscribeBand({
             <button type="button">Subscribe</button>
           </form>
         </div>
-        <p className="s-note">
+        <p className="s-note s-note--plain">
           Written by the people who live here. No list-sharing, no sold addresses.
         </p>
       </div>

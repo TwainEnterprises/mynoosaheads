@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Byline } from "@/components/site/Byline";
-import { EventCard } from "@/components/site/EventCard";
-import { PageShell } from "@/components/site/PageShell";
-import { Photo } from "@/components/site/Photo";
-import { SectionTitle } from "@/components/site/SectionTitle";
-import { SourceList } from "@/components/site/SourceList";
-import { FactTable, RuledRow } from "@/components/practical/blocks";
+import {
+  Breadcrumbs,
+  Byline,
+  EventCard,
+  Hero,
+  LocalNote,
+  PageShell,
+  Photo,
+  SectionTitle,
+  SourceList,
+} from "@/components/site";
 import {
   EVENTS,
   EVENT_SLUGS,
@@ -20,6 +24,7 @@ import {
 } from "@/data/events";
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
 import { SITE } from "@/data/site";
+import { MARKETS_LEDE, MARKETS_RULES, MARKETS_STANDFIRST } from "@/data/whatsOn";
 
 /**
  * /whats-on/[slug] — one event, or the recurring markets.
@@ -27,6 +32,9 @@ import { SITE } from "@/data/site";
  * An event page's job is currency rather than description: the date with a
  * year, the organiser, the place, and the day we checked it. The markets page
  * exists so a weekly market never has to sit in a dated list.
+ *
+ * Each page carries one script accent, the hero kicker, so the note below it
+ * is the plain version of the same component.
  */
 
 const MONTHS = [
@@ -44,26 +52,27 @@ const MONTHS = [
   "December",
 ];
 
-function parts(iso: string) {
+/** Read an ISO date without a Date, so no timezone can move the day. */
+function dayOf(iso: string): { day: number; month: string; year: number } {
   const [year, month, day] = iso.split("-").map(Number);
-  return { year, month, day };
+  return { day, month: MONTHS[month - 1], year };
 }
 
 /** An absolute date with a year, and a range when the event runs for days. */
-function formatRange(startIso: string, endIso?: string): string {
-  const start = parts(startIso);
-  if (!endIso) return `${start.day} ${MONTHS[start.month - 1]} ${start.year}`;
-  const end = parts(endIso);
-  if (start.year === end.year && start.month === end.month) {
-    return `${start.day}–${end.day} ${MONTHS[end.month - 1]} ${end.year}`;
+function whenLabel(date: string, endDate?: string): string {
+  const start = dayOf(date);
+  if (!endDate) return `${start.day} ${start.month} ${start.year}`;
+  const end = dayOf(endDate);
+  if (end.year === start.year && end.month === start.month) {
+    return `${start.day}–${end.day} ${start.month} ${start.year}`;
   }
-  if (start.year === end.year) {
-    return `${start.day} ${MONTHS[start.month - 1]} – ${end.day} ${MONTHS[end.month - 1]} ${end.year}`;
+  if (end.year === start.year) {
+    return `${start.day} ${start.month} – ${end.day} ${end.month} ${end.year}`;
   }
-  return `${start.day} ${MONTHS[start.month - 1]} ${start.year} – ${end.day} ${MONTHS[end.month - 1]} ${end.year}`;
+  return `${start.day} ${start.month} ${start.year} – ${end.day} ${end.month} ${end.year}`;
 }
 
-function resolvePhoto(key: string): LibraryPhoto {
+function photo(key: string): LibraryPhoto {
   const record = ALL_PHOTOS[key];
   if (!record) throw new Error(`whats-on: unknown photograph key "${key}"`);
   return record;
@@ -104,114 +113,118 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 }
 
 function MarketsPage() {
-  const hero = resolvePhoto("townNoosafarmersmarket2");
-
   return (
     <PageShell
-      pattern="P01"
-      kicker="Recurring"
-      title="Markets"
-      standfirst="Eight markets that run to a pattern rather than a date, each linked to the operator that runs it."
-      hero={<Photo photo={hero} ratio="wide" priority caption={false} credit={false} />}
-      heroCredit={
-        <p className="type-c2">
-          {hero.caption} Photograph:{" "}
-          <a href={hero.commonsPage} target="_blank" rel="noopener noreferrer">
-            {hero.author}
-          </a>
-          , {hero.licence}
-        </p>
+      head={
+        <Hero
+          photo={photo("townNoosafarmersmarket2")}
+          kicker="Recurring"
+          title="Markets"
+          line={MARKETS_STANDFIRST}
+          above={
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "What's on", href: "/whats-on" },
+                { label: "Markets" },
+              ]}
+            />
+          }
+        />
       }
-      breadcrumbs={[
-        { label: "Home", href: "/" },
-        { label: "What's on", href: "/whats-on" },
-        { label: "Markets" },
-      ]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            <p className="type-b1">
-              A market has no date to go stale, so it never sits in the dated list. This page holds
-              the pattern instead: the day each market runs, the place, and the operator.
-            </p>
-            <p className="type-b2">
-              We publish no opening hours and no stall fees. The operator publishes both, and the
-              hours change between seasons more often than the day does.
-            </p>
-            <p className="type-b2">
-              The recurrences below were read from the official Noosa markets listing and from the
-              operators&rsquo; own pages on the date shown. If a market has moved, the operator is
-              right and we are wrong.
-            </p>
-            <Byline author={SITE.editor.name} checked="5 December 2026" />
-            <SourceList sources={RECURRING_SOURCES} retrieved="5 December 2026" />
+      {/* ── Why a market is not an event ───────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">{MARKETS_LEDE}</p>
+      </section>
+
+      {/* ── The markets, and who runs them ─────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle
+          as="h2"
+          title="The markets, and who runs them"
+          intro={<p className="s-lede">Each row names the day, the place and the operator.</p>}
+        />
+        <ul className="s-list" style={{ marginTop: "1.25rem" }}>
+          {RECURRING.map((market) => (
+            <li className="s-list__row" key={market.slug}>
+              <span className="s-list__name">
+                {market.name}
+                <br />
+                <a href={market.href} rel="noreferrer noopener" target="_blank">
+                  {market.operator}
+                </a>
+              </span>
+              <span className="s-list__meta">
+                {market.when} · {market.where}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ── The pattern, and the caveats ───────────────────────────── */}
+      <section className="s-band s-band--wash">
+        <div className="s-pair">
+          <div>
+            <SectionTitle as="h2" title="How to read a pattern" />
+            <div className="s-faq" style={{ marginTop: "1rem" }}>
+              {MARKETS_RULES.map((rule) => (
+                <div className="s-faq__item" key={rule.heading}>
+                  <p className="s-faq__q">{rule.heading}</p>
+                  <p className="s-faq__a">{rule.body}</p>
+                </div>
+              ))}
+            </div>
           </div>
+          <Photo photo={photo("market")} ratio="portrait" sizes="(max-width: 900px) 100vw, 34vw" />
         </div>
       </section>
 
-      <section className="pat-list">
-        <div className="page">
-          <SectionTitle
-            kicker="Every week and every month"
-            title="The markets, and who runs them"
-            intro={<p>Each row names the day, the place and the operator&rsquo;s own page.</p>}
-          />
-          <div className="page-text" style={{ paddingInline: 0 }}>
-            {RECURRING.map((market) => (
-              <RuledRow key={market.slug} heading={market.name}>
-                <p>
-                  <span className="type-l2">{market.when} · </span>
-                  {market.where}
-                </p>
-                <p>{market.oneLine}</p>
-                <p>
-                  <a
-                    className="link"
-                    href={market.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {market.operator}
-                  </a>
-                </p>
-              </RuledRow>
+      {/* ── The dated list lives elsewhere ─────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle as="h2" title="The dates are on the other page" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          Eight events in 2027, each with an organiser and a check stamp. The markets are spread
+          from Peregian Beach to Pomona, and the parking page covers the part that usually goes
+          wrong.
+        </p>
+        <ul className="s-dates" style={{ marginTop: "1.25rem" }}>
+          {[...EVENTS]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(0, 4)
+            .map((event) => (
+              <EventCard
+                key={event.slug}
+                name={event.name}
+                when={whenLabel(event.date, event.endDate)}
+                where={event.place}
+                href={event.href}
+              />
             ))}
-            <div style={{ borderTop: "1px solid var(--v4-rule)", paddingTop: "24px" }} />
-          </div>
-        </div>
+        </ul>
+        <p style={{ marginTop: "1.25rem" }}>
+          <Link className="s-link" href="/whats-on">
+            All the dates
+          </Link>
+        </p>
+        <p style={{ marginTop: "1rem" }}>
+          <Link className="s-link" href="/plan/parking">
+            Parking
+          </Link>
+        </p>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="Dated events"
-            title="The dates, on the other page"
-            intro={<p>Eight events in 2027, each with an organiser and a check stamp.</p>}
-          />
-          <ul className="image-grid image-grid--4">
-            {EVENTS.slice(0, 4).map((event) => (
-              <li key={event.slug}>
-                <EventCard event={event} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Before you go</p>
-            <h2 className="type-d2">Getting there is half the market</h2>
-            <p className="type-b2">
-              The markets are spread from Peregian Beach to Pomona, and the parking page covers the
-              part that usually goes wrong.
-            </p>
-            <Link className="button button--primary" href="/plan/parking">
-              Parking
-            </Link>
-          </div>
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight">
+        <Byline
+          author={SITE.editor.name}
+          role={SITE.editor.role}
+          written="5 December 2026"
+          next="5 June 2027"
+        />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={RECURRING_SOURCES} />
         </div>
       </section>
     </PageShell>
@@ -223,88 +236,107 @@ function EventPage({ slug }: { slug: string }) {
   if (!event) notFound();
 
   const others = otherEvents(event.slug, 4);
-  const dateLabel = formatRange(event.date, event.endDate);
+  const dateLabel = whenLabel(event.date, event.endDate);
 
   return (
     <PageShell
-      pattern="P01"
-      kicker={dateLabel}
-      title={event.name}
-      standfirst={event.oneLine}
-      hero={<Photo photo={event.photo} ratio="wide" priority caption={false} credit={false} />}
-      heroCredit={
-        <p className="type-c2">
-          {event.photo.caption} Photograph:{" "}
-          <a href={event.photo.commonsPage} target="_blank" rel="noopener noreferrer">
-            {event.photo.author}
-          </a>
-          , {event.photo.licence}
-        </p>
+      head={
+        <Hero
+          photo={event.photo}
+          kicker={dateLabel}
+          title={event.name}
+          line={event.oneLine}
+          above={
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "What's on", href: "/whats-on" },
+                { label: event.name },
+              ]}
+            />
+          }
+        />
       }
-      breadcrumbs={[
-        { label: "Home", href: "/" },
-        { label: "What's on", href: "/whats-on" },
-        { label: event.name },
-      ]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            {event.what.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)} className="type-b2">
-                {paragraph}
-              </p>
-            ))}
-            <FactTable title={event.facts.title} rows={event.facts.rows} />
-            <p className="type-b3">
-              <span className="type-l2">Organiser · </span>
-              {event.organiser}.{" "}
-              <a
-                className="link"
-                href={event.organiserHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open the organiser&rsquo;s page
+      {/* ── What it is ─────────────────────────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">{event.what[0]}</p>
+        {event.what.slice(1).map((paragraph) => (
+          <p className="s-lede" key={paragraph.slice(0, 48)}>
+            {paragraph}
+          </p>
+        ))}
+      </section>
+
+      {/* ── The facts ──────────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <div className="s-pair">
+          <div>
+            <SectionTitle as="h2" title={event.facts.title} />
+            <table className="s-table" style={{ marginTop: "1.25rem" }}>
+              <tbody>
+                {event.facts.rows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    <td>{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="s-lede" style={{ marginTop: "1.5rem" }}>
+              The organiser is the authority:{" "}
+              <a href={event.organiserHref} rel="noreferrer noopener" target="_blank">
+                {event.organiser}&rsquo;s own page
               </a>
+              .
             </p>
-            <Byline author={SITE.editor.name} checked={event.checked} />
-            <SourceList sources={event.sources} retrieved={event.checked} />
+          </div>
+          <div>
+            <LocalNote plain>
+              We hold no ticket prices. The organiser&rsquo;s page holds the current one, and it
+              changes between editions.
+            </LocalNote>
           </div>
         </div>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="More dates"
-            title="Other events in 2027"
-            intro={<p>Each one carries the organiser and the day we checked it.</p>}
-          />
-          <ul className="image-grid image-grid--4">
-            {others.map((other) => (
-              <li key={other.slug}>
-                <EventCard event={other} />
-              </li>
-            ))}
-          </ul>
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight">
+        <Byline
+          author={SITE.editor.name}
+          role={SITE.editor.role}
+          written={event.checked}
+          next="19 December 2026"
+        />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={event.sources} />
         </div>
       </section>
 
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">While you are here</p>
-            <h2 className="type-d2">The school holidays are the other calendar</h2>
-            <p className="type-b2">
-              The Queensland Department of Education sets the dates, and they decide how busy the
-              shire is. The seasons page covers both calendars.
-            </p>
-            <Link className="button button--primary" href="/plan/seasons">
-              Seasons
-            </Link>
-          </div>
-        </div>
+      {/* ── The other dates ────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle
+          as="h2"
+          title="Other events in 2027"
+          intro={<p className="s-lede">Each one carries the organiser and the day we checked it.</p>}
+        />
+        <ul className="s-dates" style={{ marginTop: "1.25rem" }}>
+          {others.map((other) => (
+            <EventCard
+              key={other.slug}
+              name={other.name}
+              when={whenLabel(other.date, other.endDate)}
+              where={other.place}
+              href={other.href}
+              note={`${other.organiser} · checked ${other.checked}`}
+            />
+          ))}
+        </ul>
+        <p style={{ marginTop: "1.5rem" }}>
+          <Link className="s-link" href="/plan/seasons">
+            The school holidays are the other calendar
+          </Link>
+        </p>
       </section>
     </PageShell>
   );

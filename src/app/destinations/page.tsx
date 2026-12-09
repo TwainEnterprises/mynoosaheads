@@ -3,24 +3,29 @@ import Link from "next/link";
 
 import {
   Byline,
-  Figure,
-  LocalNote,
+  Hero,
+  IndexList,
   PageShell,
-  Photo,
-  PhotoCredit,
+  PlacesRow,
   SectionTitle,
   SourceList,
+  type PlaceCard,
 } from "@/components/site";
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
 import { PLACES, PLACES_CHECKED } from "@/data/places";
 import { SITE } from "@/data/site";
 
 /**
- * /destinations — the hub, on the T3c index template.
+ * /destinations — the ten places, as a row and as an index.
  *
- * A hub is edited, not chronological: the ten places appear in the order a
- * reader needs them, and the order changes only when the content model does.
- * Six patterns, each used once.
+ * A hub is edited, not chronological: the places appear in the order a reader
+ * needs them, and the order changes only when the content model does. The
+ * photograph row is for choosing; the plain index under it is for reading the
+ * page the way a list is read.
+ *
+ * The page's one script accent is the hero kicker, so it carries no newsletter
+ * band: the band's own note is set in the script face and would make two.
+ * Nothing here is ranked and nothing here is paid for.
  */
 
 export const metadata: Metadata = {
@@ -28,6 +33,13 @@ export const metadata: Metadata = {
   description:
     "The ten places of the Noosa Shire: the headland, the strip, the Junction, the river, the southern beaches, the park bays, Tewantin, the country and the coast beyond.",
   alternates: { canonical: "/destinations" },
+  openGraph: {
+    title: `Destinations · ${SITE.brand}`,
+    description:
+      "The ten places of the Noosa Shire, what each one is for, and which base suits the trip you are planning.",
+    url: "/destinations",
+    type: "website",
+  },
 };
 
 function photo(key: string): LibraryPhoto {
@@ -40,59 +52,35 @@ function photo(key: string): LibraryPhoto {
 
 const HERO = "riverTown";
 
-/** One photograph per place, in the order the places are listed. */
+/**
+ * One photograph per place, none of them used twice on this page. The keys
+ * are the library's; the caption and the credit come with them.
+ */
 const PLACE_KEYS = [
-  "beachNoosaHeadsbeach2",
+  "beachNoosaHeadsMain",
   "townHastingsStreetNoosa",
-  "townTransLinkbusNo",
-  "waterNoosaRiverdownstream",
+  "townNoosaBusStation",
+  "townGympieTerraceNoosaville",
   "sunshineClub",
-  "beachPeregianBeach2",
-  "beachLittleCoveNoosa2",
-  "tewahant",
+  "peregianShops",
+  "graniteBay",
+  "townMainstreetTewantin",
   "cooroyTown",
-  "beachCherryVentureTeewah",
+  "wildCooloolaRegionGreat2",
 ];
 
-/** The line under each place in the collection. */
+/** One line under each place in the row, in the order the places are listed. */
 const PLACE_LINES = [
-  "The bay, the beach and the park, all within a walk.",
-  "One street, the sand on one side and the shops on the other.",
-  "The bus interchange, the bars and the coffee.",
+  "The patrolled beach, the park over the point and the river mouth.",
+  "One street, with the sand on one side and the shops on the other.",
+  "The bus interchange, the bars and the coffee, ten minutes up the hill.",
   "The river, the marina and most of the apartments.",
   "An exposed surf beach at the end of the coastal walk.",
-  "A patrolled beach and a market twice a month.",
+  "A patrolled beach, a square of shops, and a market twice a month.",
   "The bays you can only reach on foot, and the Spit.",
-  "The marina, the main street and the ferry.",
+  "The marina, the main street and the ferry to the North Shore.",
   "Cooroy, Pomona and the hills behind the coast.",
   "Teewah, the Cooloola coast and K'Gari.",
-];
-
-const FEATURED = [
-  {
-    href: "/destinations/noosa-heads",
-    key: "beachNoosaHeadsMain2",
-    title: "Noosa Heads",
-    line: "Start here if you have three days: the patrolled beach, the park on the point and the river mouth at the end of the street.",
-  },
-  {
-    href: "/destinations/noosaville",
-    key: "waterTheBoathouseFloating",
-    title: "Noosaville",
-    line: "Start here if you want the water rather than the sand, and an apartment that costs less than the beachfront.",
-  },
-  {
-    href: "/destinations/other-beaches",
-    key: "beachAlexandriaBay",
-    title: "The park bays and the Spit",
-    line: "Start here if you want the coast without a road behind it. Bring water, and check the park's alerts.",
-  },
-  {
-    href: "/destinations/noosa-country",
-    key: "wildCooroyHotel",
-    title: "Noosa Country",
-    line: "Start here if you have a car and a day to spare: two small towns, the hills, and the lake at the end of the river.",
-  },
 ];
 
 const SOURCES = [
@@ -105,152 +93,84 @@ const SOURCES = [
   { label: "QPWS — Cooloola Recreation Area", href: "https://parks.qld.gov.au/parks/cooloola" },
 ];
 
+if (PLACE_KEYS.length !== PLACES.length || PLACE_LINES.length !== PLACES.length) {
+  throw new Error(
+    `Destinations hub: ${PLACES.length} places, ${PLACE_KEYS.length} photographs, ${PLACE_LINES.length} lines`,
+  );
+}
+
+const ROW: PlaceCard[] = PLACES.map((place, index) => ({
+  slug: place.slug,
+  name: place.name,
+  line: PLACE_LINES[index],
+  photo: photo(PLACE_KEYS[index]),
+}));
+
+/** The plain index: every place on the page, and the line its hero carries. */
+const INDEX = PLACES.map((place) => ({
+  label: place.name,
+  href: `/destinations/${place.slug}`,
+  meta: place.kicker,
+}));
+
 export default function DestinationsPage() {
   return (
     <PageShell
-      pattern="P01"
-      kicker="The shire, in ten places"
-      title="Destinations"
-      standfirst="The common mistake is treating the shire as one place. These are the ten, and they are not interchangeable."
-      hero={
-        <Photo photo={photo(HERO)} ratio="wide" priority caption={false} credit={false} sizes="100vw" />
+      head={
+        <Hero
+          photo={photo(HERO)}
+          kicker="The shire, in ten places"
+          title="Destinations"
+          line="Ten places, and they are not interchangeable."
+        />
       }
-      heroCredit={<PhotoCredit photo={photo(HERO)} />}
-      breadcrumbs={[{ label: "Destinations" }]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            <p className="type-b2">
-              Noosa is a shire, not a town. The headland, the strip, the Junction, the river and the
-              country are different places with different shops, different beaches and different
-              traffic, and the drive between two of them can be twenty minutes or five. Pick the
-              base first, then work out what is within reach of it.
-            </p>
-            <p className="type-b2">
-              Each place below answers the same questions in the same order: what it is, why people
-              come, what it is actually like, where to eat, where to stay and how to get there.
-              Where a figure would normally sit, the page links the authority that publishes it.
-            </p>
-            <Byline author={SITE.editor.name} role={SITE.editor.role} checked={PLACES_CHECKED} />
-            <SourceList sources={SOURCES} retrieved={PLACES_CHECKED} />
-          </div>
+      {/* ── The introduction ───────────────────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">
+          Noosa is a shire, not a town. The headland, the strip, the Junction, the river and the
+          country are different places with different shops, different beaches and different
+          traffic, and the drive between two of them can be twenty minutes or five. I would pick
+          the base first, then work out what is within reach of it. These are the ten.
+        </p>
+      </section>
+
+      {/* ── The ten, as a row ──────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle title="The ten places, and what each one is for" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          The order is deliberate: the coast first, then the river, then the towns behind it.
+          Nothing here is ranked, and nothing here is paid for.
+        </p>
+        <div style={{ marginTop: "1.5rem" }}>
+          <PlacesRow places={ROW} />
         </div>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="The ten"
-            title="Ten places, and the one that suits the trip you are planning"
-            intro={
-              <p>
-                The order is deliberate: the coast first, then the river, then the towns behind it.
-                Nothing here is ranked, and nothing here is paid for.
-              </p>
-            }
-          />
-          <ul className="collection">
-            {PLACES.map((place, index) => (
-              <li key={place.slug} className="collection__cell">
-                <p className="collection__label type-l1">
-                  <span className="collection__num num">{String(index + 1).padStart(2, "0")}</span>
-                  <Link href={`/destinations/${place.slug}`}>{place.name}</Link>
-                </p>
-                <Figure photo={photo(PLACE_KEYS[index])} ratio="card" zoom />
-                <p className="collection__line type-b3">{PLACE_LINES[index]}</p>
-              </li>
-            ))}
-          </ul>
+      {/* ── The same ten, as a plain index ─────────────────────────── */}
+      <section className="s-band s-band--wash">
+        <SectionTitle title="The same ten, as a plain list" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          No photographs here, only the names and the line each place opens with. Every place page
+          answers the same questions in the same order: what it is, four things worth knowing, where
+          to eat, where to stay and how to get there. Read the place before the room; it is the
+          cheapest part of the booking.
+        </p>
+        <div style={{ marginTop: "1.25rem" }}>
+          <IndexList items={INDEX} columns={3} />
         </div>
+        <p style={{ marginTop: "1.5rem" }}>
+          <Link className="s-link" href="/stay">
+            Where to stay, by place and by type
+          </Link>
+        </p>
       </section>
 
-      <section className="pat-list">
-        <div className="page">
-          <SectionTitle
-            kicker="Where to start"
-            title="Four places, for four different trips"
-            intro={<p>If you have not been before, one of these is the right first base.</p>}
-          />
-          <ul className="guide-list">
-            {FEATURED.map((item) => (
-              <li key={item.href} className="guide-item">
-                <div>
-                  <Figure photo={photo(item.key)} ratio="card" zoom sizes="(max-width: 639px) 100vw, 200px" />
-                </div>
-                <div className="guide-item__text">
-                  <p className="type-l2">Place</p>
-                  <h3 className="type-h1">
-                    <Link href={item.href}>{item.title}</Link>
-                  </h3>
-                  <p className="type-b3">{item.line}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="pat-pair">
-        <div className="page">
-          <SectionTitle
-            kicker="Before you choose"
-            title="Three things worth knowing about the shire"
-            intro={<p>These are the three that change where you should stay.</p>}
-          />
-          <div className="pat-pair__grid">
-            <div className="stack-12">
-              <h3 className="type-h2">The names are local</h3>
-              <p className="type-b3">
-                Nobody here calls the whole place Noosa. There is the Heads, the Junction, the Ville,
-                Tewantin and the country, and each has its own shops and its own traffic. Get the
-                name wrong and the drive doubles.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">The beach is not the only water</h3>
-              <p className="type-b3">
-                The river runs from the bar past Noosaville and Tewantin to the lake at Cootharaba,
-                and a ferry crosses it. On a still evening the water at Gympie Terrace is worth the
-                drive, and it is a different day out from the sand.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">The car is the constraint</h3>
-              <p className="type-b3">
-                Parking at the headland and on Hastings Street is scarce and time-limited, and the
-                bus interchange at Noosa Junction is the shire&apos;s hub. Choose the base that lets you
-                leave the car where it is.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="pat-note">
-        <div className="page pat-note__grid">
-          <LocalNote accent="Pick the base, not the beach.">
-            <p>
-              Most of the disappointment in Noosa comes from booking a room and then discovering
-              what the place is like. Read the place page before the room, and the week works.
-            </p>
-          </LocalNote>
-        </div>
-      </section>
-
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Next</p>
-            <h2 className="type-d2">Where to stay, and what each base is good for</h2>
-            <p className="type-b2">
-              The stay directory lists the operators we hold, by place and by type, with no price
-              and no rating, because we cannot verify either.
-            </p>
-            <Link className="button button--primary" href="/stay">
-              Where to stay
-            </Link>
-          </div>
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight s-band--rule">
+        <Byline author={SITE.editor.name} role={SITE.editor.role} written={PLACES_CHECKED} />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={SOURCES} />
         </div>
       </section>
     </PageShell>

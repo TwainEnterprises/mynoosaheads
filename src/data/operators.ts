@@ -10,17 +10,19 @@
  *   - No price, no rating, no availability, no phone number, no opening hour.
  *     We cannot verify any of them live, so none of them is printed.
  *   - No photograph of an operator's premises. We hold none, and a picture of
- *     a different property is a lie about the one it sits under. The cards
- *     render a typographic panel instead.
- *   - No commercial relationship is claimed. `partner` is never set, so no
- *     link here carries rel="sponsored" and no reader is told a commission
- *     exists when it does not (research-commercial-model.md L-19).
- *   - Every card carries its own one-line disclosure naming the operator.
- *   - The action says what the link does. "Book direct" only where the link
- *     goes to the operator's own booking page.
+ *     a different property is a lie about the one it sits under. The stay
+ *     directory shows a photograph of the place an operator sits in, and says
+ *     so on the page.
+ *   - No commercial relationship is claimed, so no link here carries
+ *     rel="sponsored" and no reader is told a commission exists when it does
+ *     not (research-commercial-model.md L-19).
+ *   - Every record carries its own one-line disclosure naming the operator.
+ *   - The action says what the link does. It is never "Book now" and never
+ *     "Enquire".
+ *
+ * The type of an operator is declared here rather than imported, so this file
+ * depends on nothing but itself.
  */
-
-import type { Operator } from "@/components/site/types";
 
 /** The date a person checked every operator below against its own site. */
 export const OPERATORS_CHECKED = "5 December 2026";
@@ -44,6 +46,22 @@ export type OperatorType =
   | "hire"
   | "charter";
 
+export type OperatorCategory = "stay" | "eat" | "do";
+
+export type Operator = {
+  slug: string;
+  name: string;
+  category: OperatorCategory;
+  /** The place it sits in, in words. */
+  place: string;
+  /** One sentence, and the only description we print. */
+  oneLine: string;
+  /** The operator's own site. */
+  href: string;
+  /** The disclosure that sits under the link. */
+  disclosure: string;
+};
+
 export type OperatorRecord = Operator & {
   /** The kind of thing it is, for the type filter. */
   type: OperatorType;
@@ -64,7 +82,7 @@ function disclosure(name: string): string {
 type Seed = {
   slug: string;
   name: string;
-  category: Operator["category"];
+  category: OperatorCategory;
   place: string;
   placeSlug: string;
   type: OperatorType;
@@ -83,7 +101,7 @@ const SEEDS: Seed[] = [
     placeSlug: "hastings-street",
     type: "hotels-resorts",
     typeLabel: "Hotels and resorts",
-    oneLine: "A beachfront building on Hastings Street with apartments, suites and a ground-floor cafe.",
+    oneLine: "Apartments, suites and a street-level cafe, on the sand side of Hastings Street.",
     href: "https://www.netanyanoosa.com.au/",
     action: "Book direct",
   },
@@ -95,7 +113,7 @@ const SEEDS: Seed[] = [
     placeSlug: "hastings-street",
     type: "apartments",
     typeLabel: "Apartments",
-    oneLine: "Apartments and studios on Hastings Street, a short walk from the sand.",
+    oneLine: "Apartments and studios on Hastings Street, a couple of minutes from the sand.",
     href: "https://tingirana.com.au/",
     action: "Book direct",
   },
@@ -107,7 +125,7 @@ const SEEDS: Seed[] = [
     placeSlug: "hastings-street",
     type: "hotels-resorts",
     typeLabel: "Hotels and resorts",
-    oneLine: "A beachfront resort and apartments at the Hastings Street end of Main Beach.",
+    oneLine: "A beachfront resort and apartments where Hastings Street meets Main Beach.",
     href: "https://www.seahavennoosa.com.au/",
     action: "Book direct",
   },
@@ -119,7 +137,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosa-heads",
     type: "hotels-resorts",
     typeLabel: "Hotels and resorts",
-    oneLine: "A resort and villas near the national park, up the hill from the Hastings Street strip.",
+    oneLine: "A resort and villas up the hill from the strip, with the national park at the end of the road.",
     href: "https://www.peppersnoosa.com.au/",
     action: "Book direct",
   },
@@ -131,7 +149,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosa-heads",
     type: "houses",
     typeLabel: "Houses and holiday letting",
-    oneLine: "A holiday-letting agency in Noosa Heads, with houses and apartments across the shire.",
+    oneLine: "An agency in Noosa Heads letting houses and apartments right across the shire.",
     href: "https://www.noosaluxuryholidays.com.au/",
     action: "See what they let",
   },
@@ -179,7 +197,7 @@ const SEEDS: Seed[] = [
     placeSlug: "hastings-street",
     type: "restaurant",
     typeLabel: "Restaurant and bar",
-    oneLine: "A restaurant and bar at the national park end of Hastings Street.",
+    oneLine: "A restaurant and a long bar at the national park end of Hastings Street.",
     href: "https://www.localenoosa.com.au/",
     action: "See the menu",
   },
@@ -203,7 +221,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosaville",
     type: "restaurant",
     typeLabel: "Restaurant on the water",
-    oneLine: "A restaurant floating on the Noosa River at Noosaville, with its own table bookings.",
+    oneLine: "A restaurant floating on the Noosa River at Noosaville, and it takes its own bookings.",
     href: "https://www.noosaboathouse.com.au/",
     action: "Book a table",
   },
@@ -215,7 +233,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosa-junction",
     type: "cafe",
     typeLabel: "Cafe",
-    oneLine: "A cafe in Noosa Junction, away from the beachfront prices.",
+    oneLine: "A cafe in Noosa Junction, a long way from beachfront prices.",
     href: "https://www.vanillafood.com.au/noosa-junction-cafe",
     action: "See the cafe",
   },
@@ -287,7 +305,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosaville",
     type: "hire",
     typeLabel: "Boat, kayak and board hire",
-    oneLine: "Boat, jet ski, kayak and paddle-board hire at 256 Gympie Terrace in Noosaville.",
+    oneLine: "Boat, jet ski, kayak and paddle-board hire on the Noosa River at Noosaville.",
     href: "https://www.noosawatersports.com/",
     action: "See what they hire",
   },
@@ -323,7 +341,7 @@ const SEEDS: Seed[] = [
     placeSlug: "noosaville",
     type: "market",
     typeLabel: "Farmers market",
-    oneLine: "A farmers market on Weyba Road in Noosaville. The market's own page carries the day and the hours.",
+    oneLine: "A farmers market on Weyba Road in Noosaville, and their own page has the day and the hours.",
     href: "https://noosafarmersmarket.com.au/",
     action: "See the market",
   },
@@ -386,7 +404,7 @@ export function filterOperators(
   });
 }
 
-export function operatorsInCategory(category: Operator["category"]): OperatorRecord[] {
+export function operatorsInCategory(category: OperatorCategory): OperatorRecord[] {
   return OPERATORS.filter((operator) => operator.category === category);
 }
 

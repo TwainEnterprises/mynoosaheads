@@ -1,23 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Byline } from "@/components/site/Byline";
-import { PageShell } from "@/components/site/PageShell";
-import { Photo } from "@/components/site/Photo";
-import { SectionTitle } from "@/components/site/SectionTitle";
-import { SourceList } from "@/components/site/SourceList";
-import { LocalNote, SummaryCard } from "@/components/practical/blocks";
+import {
+  Breadcrumbs,
+  Byline,
+  Hero,
+  LocalNote,
+  PageShell,
+  Photo,
+  SectionTitle,
+  SourceList,
+  type Source,
+} from "@/components/site";
 import { PRACTICAL_SUMMARY } from "@/data/practical";
+import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
 import { SITE } from "@/data/site";
-import type { Source } from "@/components/site/types";
 
 /**
  * /plan — the practical hub.
  *
- * The section exists because practical information is the content most
- * likely to be wrong and the one no reference site maintains. Every child
- * page carries the date a person last checked it, the date the next check is
- * due, and a link to the authority that owns the answer.
+ * Nine answers, each one dated and each one owned by an authority we link.
+ * The hub's job is to say what the section is for and then get out of the
+ * way, so it is an index with the check dates on it rather than a second
+ * copy of the pages.
+ *
+ * The one script accent is the hero kicker, so the note below it is plain.
  */
 
 export const metadata: Metadata = {
@@ -39,7 +46,10 @@ const HERO =
 
 const SOURCES: Source[] = [
   { label: "Noosa Shire Council", href: "https://www.noosa.qld.gov.au/" },
-  { label: "Queensland Parks and Wildlife Service — park alerts", href: "https://parks.qld.gov.au/park-alerts" },
+  {
+    label: "Queensland Parks and Wildlife Service — park alerts",
+    href: "https://parks.qld.gov.au/park-alerts",
+  },
   { label: "Translink — plan your journey", href: "https://translink.com.au/plan-your-journey" },
   { label: "Bureau of Meteorology — Queensland", href: "https://www.bom.gov.au/qld/" },
   {
@@ -48,127 +58,127 @@ const SOURCES: Source[] = [
   },
 ];
 
-const THREE_THINGS = [
+const WORTH_KNOWING = [
   {
-    heading: "The school holidays decide the crowd",
-    body: "The Queensland Department of Education sets the dates, and they are the busiest weeks of the year here. Read the calendar before you book rather than after.",
+    q: "The school holidays decide the crowd",
+    a: "The Queensland Department of Education sets the dates, and they are the busiest weeks of the year here. Read the calendar before you book rather than after.",
   },
   {
-    heading: "The shire is bigger than Noosa Heads",
-    body: "The river towns, the hinterland villages and the park bays are all inside it, and they are a drive apart. The walkable part is Noosa Heads itself.",
+    q: "The shire is bigger than Noosa Heads",
+    a: "The river towns, the hinterland villages and the park bays are all inside it, and they are a drive apart. The walkable part is Noosa Heads itself.",
   },
   {
-    heading: "The authority is always someone else",
-    body: "The council, the parks service, marine safety and the bureau each own a piece of the answer. We link them rather than paraphrase them.",
+    q: "The authority is always someone else",
+    a: "The council, the parks service, marine safety and the bureau each own a piece of the answer. We link them rather than paraphrase them.",
   },
 ];
+
+function photo(key: string): LibraryPhoto {
+  const record = ALL_PHOTOS[key];
+  if (!record) throw new Error(`plan: unknown photograph key "${key}"`);
+  return record;
+}
 
 export default function PlanIndexPage() {
   return (
     <PageShell
-      pattern="P01"
-      kicker="Practical"
-      title="Plan"
-      standfirst="The practical questions, answered once and dated. Where a fare, a fee or a timetable would sit, we link the authority that publishes it."
-      hero={<Photo photo={HERO} ratio="wide" priority caption={false} credit={false} />}
-      heroCredit={
-        <p className="type-c2">
-          {HERO.caption} Photograph:{" "}
-          <a href={HERO.commonsPage} target="_blank" rel="noopener noreferrer">
-            {HERO.author}
-          </a>
-          , {HERO.licence}
-        </p>
+      head={
+        <Hero
+          photo={HERO}
+          kicker="Practical"
+          title="Plan"
+          line="The practical questions, answered once and dated. Where a fare, a fee or a timetable would sit, we link the authority that publishes it."
+          above={
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Plan" }]} />
+          }
+        />
       }
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Plan" }]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            <p className="type-b1">
-              These are the pages most likely to be wrong, and the ones nobody else maintains. Each
-              one carries the date a person last checked it, the date the next check is due, and a
-              link to the authority that owns the information.
+      {/* ── What this section is ───────────────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">
+          These are the pages most likely to be wrong, and the ones nobody else maintains. Each one
+          carries the date a person last checked it, the date the next check is due, and a link to
+          the authority that owns the information.
+        </p>
+        <p className="s-lede" style={{ marginTop: "1rem" }}>
+          We print no fares, no fees, no timetables and no opening hours. Those change, and the body
+          that sets them publishes them. A page past its next-check date is flagged rather than
+          quietly left to rot.
+        </p>
+      </section>
+
+      {/* ── The nine pages ─────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle
+          title="Nine practical answers"
+          intro={
+            <p className="s-lede">
+              Each page names the authority, quotes the rule rather than paraphrasing it, and
+              carries the date a person last read it against its sources.
             </p>
-            <p className="type-b2">
-              We do not print fares, fees, timetables or opening hours. Those change, and the body
-              that sets them publishes them. Our job is to tell you which body to ask, and to say
-              plainly when we have not verified something.
-            </p>
-            <p className="type-b2">
-              A page past its next-check date is flagged rather than quietly left to rot. Safety and
-              access are checked every ninety days, parking every six months, and the seasons page
-              once a year.
-            </p>
-            <Byline author={SITE.editor.name} checked="5 December 2026" />
-            <SourceList sources={SOURCES} retrieved="5 December 2026" />
-          </div>
-          <div style={{ marginTop: "40px", maxWidth: "var(--v4-wide)" }}>
-            <LocalNote accent="Where a fare would sit">
-              <p className="type-b2">
-                A fare printed in a guide is out of date the day the operator changes it. We link the
-                operator instead, and we say which one to ask.
+          }
+        />
+        <div className="s-faq" style={{ marginTop: "1.5rem" }}>
+          {PRACTICAL_SUMMARY.map((entry) => (
+            <div className="s-faq__item" key={entry.slug}>
+              <p className="s-faq__q">
+                <Link href={`/plan/${entry.slug}`}>{entry.name}</Link>
               </p>
-            </LocalNote>
-          </div>
+              <p className="s-faq__a">{entry.standfirst}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: "1.75rem" }}>
+          <LocalNote plain>
+            Safety and access are checked every ninety days, parking every six months, and the
+            seasons page once a year.
+          </LocalNote>
         </div>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="The pages"
-            title="Eight practical answers"
-            intro={
-              <p>
-                Each page names the authority, quotes the rule rather than paraphrasing it, and
-                carries the date it was last checked.
-              </p>
-            }
-          />
-          <ul className="image-grid image-grid--4">
-            {PRACTICAL_SUMMARY.map((entry) => (
-              <li key={entry.slug}>
-                <SummaryCard
-                  href={`/plan/${entry.slug}`}
-                  photo={entry.heroPhoto}
-                  meta="Practical"
-                  title={entry.name}
-                  line={entry.standfirst}
-                />
-              </li>
-            ))}
-          </ul>
+      {/* ── Three things worth knowing ─────────────────────────────── */}
+      <section className="s-band s-band--wash">
+        <div className="s-pair">
+          <div>
+            <SectionTitle title="Before you read on" />
+            <div className="s-faq" style={{ marginTop: "1rem" }}>
+              {WORTH_KNOWING.map((item) => (
+                <div className="s-faq__item" key={item.q}>
+                  <p className="s-faq__q">{item.q}</p>
+                  <p className="s-faq__a">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Photo photo={photo("townNoosaBusStation")} ratio="portrait" sizes="(max-width: 900px) 100vw, 34vw" />
         </div>
       </section>
 
-      <section className="pat-pair">
-        <div className="page">
-          <SectionTitle kicker="Before you read on" title="Three things worth knowing" />
-          <div className="pat-pair__grid">
-            {THREE_THINGS.map((item) => (
-              <div key={item.heading} className="stack-12">
-                <h3 className="type-h2">{item.heading}</h3>
-                <p className="type-b3">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* ── Start ──────────────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle title="The first decision is how you arrive" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          The turn-off at Eumundi, the airport you fly into and the last leg from the station are
+          the three things worth settling before anything else.
+        </p>
+        <p style={{ marginTop: "1.25rem" }}>
+          <Link className="s-link" href="/plan/getting-here">
+            Getting here
+          </Link>
+        </p>
       </section>
 
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Start here</p>
-            <h2 className="type-d2">The first decision is how you arrive</h2>
-            <p className="type-b2">
-              The turn-off at Eumundi, the airport you fly into and the last leg from the station are
-              the three things worth settling before anything else.
-            </p>
-            <Link className="button button--primary" href="/plan/getting-here">
-              Getting here
-            </Link>
-          </div>
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight">
+        <Byline
+          author={SITE.editor.name}
+          role={SITE.editor.role}
+          written="5 December 2026"
+          next="5 June 2027"
+        />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={SOURCES} />
         </div>
       </section>
     </PageShell>

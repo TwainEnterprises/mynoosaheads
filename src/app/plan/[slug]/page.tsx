@@ -1,32 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
 import { notFound } from "next/navigation";
 
-import { Byline } from "@/components/site/Byline";
-import { Figure } from "@/components/site/Figure";
-import { PageShell } from "@/components/site/PageShell";
-import { Photo } from "@/components/site/Photo";
-import { SectionTitle } from "@/components/site/SectionTitle";
-import { SourceList } from "@/components/site/SourceList";
 import {
-  AlertLink,
-  Checklist,
-  FactTable,
+  Breadcrumbs,
+  Byline,
+  Hero,
+  IndexList,
   LocalNote,
-  RuledRow,
-  SummaryCard,
-} from "@/components/practical/blocks";
-import { PRACTICAL_SLUGS, getPractical, otherPractical } from "@/data/practical";
+  PageShell,
+  Photo,
+  SectionTitle,
+  SourceList,
+} from "@/components/site";
+import { PRACTICAL_SLUGS, getPractical, otherPractical, type Practical } from "@/data/practical";
 import { SITE } from "@/data/site";
 
 /**
  * /plan/[slug] — one practical answer.
  *
- * Five patterns, each used once: hero, the answer, the three things people
- * get wrong, the other practical questions, and the closing call. The page
- * carries the date a person last checked it and the date the next check is
- * due, because practical information is the content most likely to be wrong.
+ * The page is a table, a checklist and a list, because a practical page that
+ * reads as an essay is a practical page nobody finds the answer in. Every
+ * page names the authority that owns the information, the date a person last
+ * read it against that authority, and the date the next check is due.
+ *
+ * The one script accent is the hero kicker, so the hand-written note below
+ * is the plain version of the same component.
  */
 
 export function generateStaticParams() {
@@ -49,142 +48,154 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
+/** The authority line. It is the point of the page, so it sits first. */
+function Authority({ alert }: { alert: Practical["alert"] }) {
+  return (
+    <p className="s-lede" style={{ marginTop: "1rem" }}>
+      {alert.authority} publishes {alert.what}. We read it on {alert.looked}:{" "}
+      <a href={alert.href} rel="noreferrer noopener" target="_blank">
+        open the current page
+      </a>
+      .
+    </p>
+  );
+}
+
 export default function PracticalPage({ params }: { params: { slug: string } }) {
   const entry = getPractical(params.slug);
   if (!entry) notFound();
 
-  const others = otherPractical(entry.slug, 4);
+  const others = otherPractical(entry.slug, 4).map((other) => ({
+    label: other.name,
+    href: `/plan/${other.slug}`,
+  }));
+  const figure = entry.figures[0];
 
   return (
     <PageShell
-      pattern="P01"
-      kicker={entry.eyebrow}
-      title={entry.title}
-      standfirst={entry.standfirst}
-      hero={<Photo photo={entry.heroPhoto} ratio="wide" priority caption={false} credit={false} />}
-      heroCredit={
-        <p className="type-c2">
-          {entry.heroPhoto.caption} Photograph:{" "}
-          <a href={entry.heroPhoto.commonsPage} target="_blank" rel="noopener noreferrer">
-            {entry.heroPhoto.author}
-          </a>
-          , {entry.heroPhoto.licence}
-        </p>
-      }
-      breadcrumbs={[
-        { label: "Home", href: "/" },
-        { label: "Plan", href: "/plan" },
-        { label: entry.name },
-      ]}
-    >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            {entry.answer.map((paragraph, index) => (
-              <Fragment key={paragraph.slice(0, 32)}>
-                <p className="type-b2">{paragraph}</p>
-                {index === 1 && entry.figures[0] ? (
-                  <Figure photo={entry.figures[0]} ratio="wide" />
-                ) : null}
-              </Fragment>
-            ))}
-            {entry.faqs?.map((faq) => (
-              <RuledRow key={faq.q} heading={faq.q}>
-                <p>{faq.a}</p>
-                {faq.source ? (
-                  <p>
-                    <a
-                      className="link"
-                      href={faq.source.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {faq.source.label}
-                    </a>
-                  </p>
-                ) : null}
-              </RuledRow>
-            ))}
-            <FactTable title={entry.facts.title} rows={entry.facts.rows} />
-            <Checklist title={entry.checklist.title} items={entry.checklist.items} />
-            <AlertLink
-              authority={entry.alert.authority}
-              href={entry.alert.href}
-              what={entry.alert.what}
-              looked={entry.alert.looked}
+      head={
+        <Hero
+          photo={entry.heroPhoto}
+          kicker={entry.eyebrow}
+          title={entry.title}
+          line={entry.standfirst}
+          above={
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Plan", href: "/plan" },
+                { label: entry.name },
+              ]}
             />
-            <Byline author={SITE.editor.name} checked={entry.checked} next={entry.nextCheck} />
-            <SourceList sources={entry.sources} retrieved={entry.checked} />
+          }
+        />
+      }
+    >
+      {/* ── The answer, and who owns it ────────────────────────────── */}
+      <section className="s-band">
+        <div className={figure ? "s-lead" : undefined}>
+          <div>
+            <p className="s-standfirst">{entry.lede}</p>
+            <Authority alert={entry.alert} />
           </div>
-          <div style={{ marginTop: "40px", maxWidth: "var(--v4-wide)" }}>
-            <LocalNote accent={entry.note.accent}>
-              <p className="type-b2">{entry.note.body}</p>
-            </LocalNote>
+          {figure ? (
+            <Photo photo={figure} ratio="portrait" sizes="(max-width: 900px) 100vw, 34vw" />
+          ) : null}
+        </div>
+      </section>
+
+      {/* ── The facts ──────────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle as="h2" title={entry.facts.title} />
+        <table className="s-table" style={{ marginTop: "1.25rem" }}>
+          <tbody>
+            {entry.facts.rows.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}</th>
+                <td>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      {/* ── The checklist ──────────────────────────────────────────── */}
+      <section className="s-band s-band--wash">
+        <div className="s-pair">
+          <div>
+            <SectionTitle as="h2" title={entry.checklist.title} />
+            <ul className="s-checklist" style={{ marginTop: "1.25rem" }}>
+              {entry.checklist.items.map((item) => (
+                <li key={item.slice(0, 40)}>{item}</li>
+              ))}
+            </ul>
+            <div style={{ marginTop: "1.75rem" }}>
+              <LocalNote plain>{`${entry.note.accent}. ${entry.note.body}`}</LocalNote>
+            </div>
+          </div>
+          <div>
+            <SectionTitle as="h2" title="Where it goes wrong" />
+            <div className="s-faq" style={{ marginTop: "1rem" }}>
+              {entry.wrong.map((item) => (
+                <div className="s-faq__item" key={item.heading}>
+                  <p className="s-faq__q">{item.heading}</p>
+                  <p className="s-faq__a">{item.body}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="pat-pair">
-        <div className="page">
-          <SectionTitle
-            kicker="Where it goes wrong"
-            title="Three things people get wrong"
-            intro={
-              <p>
-                Each of these is a mistake we can point at rather than a worry. The authority is
-                named in every case.
-              </p>
-            }
-          />
-          <div className="pat-pair__grid">
-            {entry.wrong.map((item) => (
-              <div key={item.heading} className="stack-12">
-                <h3 className="type-h2">{item.heading}</h3>
-                <p className="type-b3">{item.body}</p>
+      {/* ── The questions, on the page that is a list of questions ─── */}
+      {entry.faqs?.length ? (
+        <section className="s-band s-band--rule">
+          <SectionTitle as="h2" title="The questions we are asked" />
+          <div className="s-faq" style={{ marginTop: "1.25rem" }}>
+            {entry.faqs.map((faq) => (
+              <div className="s-faq__item" key={faq.q}>
+                <p className="s-faq__q">{faq.q}</p>
+                <p className="s-faq__a">
+                  {faq.a}
+                  {faq.source ? (
+                    <>
+                      {" "}
+                      <a href={faq.source.href} rel="noreferrer noopener" target="_blank">
+                        {faq.source.label}
+                      </a>
+                    </>
+                  ) : null}
+                </p>
               </div>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight">
+        <Byline
+          author={SITE.editor.name}
+          role={SITE.editor.role}
+          written={entry.checked}
+          next={entry.nextCheck}
+        />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={entry.sources} />
         </div>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="Other practical questions"
-            title="What else you will need to know"
-            intro={<p>Every page here is dated, sourced and owned by an authority we link.</p>}
-          />
-          <ul className="image-grid image-grid--4">
-            {others.map((other) => (
-              <li key={other.slug}>
-                <SummaryCard
-                  href={`/plan/${other.slug}`}
-                  photo={other.heroPhoto}
-                  meta="Practical"
-                  title={other.name}
-                  line={other.standfirst}
-                />
-              </li>
-            ))}
-          </ul>
+      {/* ── The other practical pages ──────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle as="h2" title="The other practical questions" />
+        <div style={{ marginTop: "1.25rem" }}>
+          <IndexList items={others} columns={3} />
         </div>
-      </section>
-
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Dated, and due a check</p>
-            <h2 className="type-d2">A page past its date is flagged, not left to rot</h2>
-            <p className="type-b2">
-              Safety and access are checked every ninety days, parking every six months, and the
-              seasons page once a year. The live numbers sit on the surf and weather page, with the
-              source and the time of the fetch beside each one.
-            </p>
-            <Link className="button button--primary" href="/surf-and-weather">
-              Surf and weather
-            </Link>
-          </div>
-        </div>
+        <p style={{ marginTop: "1.5rem" }}>
+          <Link className="s-link" href="/surf-and-weather">
+            The live numbers are on the surf and weather page
+          </Link>
+        </p>
       </section>
     </PageShell>
   );

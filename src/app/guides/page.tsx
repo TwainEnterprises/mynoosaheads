@@ -3,25 +3,28 @@ import Link from "next/link";
 
 import {
   Byline,
-  Figure,
+  Hero,
   IndexList,
   LocalNote,
   PageShell,
   Photo,
-  PhotoCredit,
   PhotoStrip,
   SectionTitle,
   SourceList,
 } from "@/components/site";
-import { GUIDES, GUIDES_CHECKED } from "@/data/guides";
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
+import { GUIDES, GUIDES_CHECKED, GUIDES_NEXT } from "@/data/guides";
 import { SITE } from "@/data/site";
 
 /**
- * /guides — the index, on the T3c index template.
+ * /guides — the hub.
  *
- * Four long-form pieces, the photographs that go with them, and the rules the
- * guides are written under. Seven patterns, each used once.
+ * A hero, a short introduction, the four guides each with its own photograph,
+ * a row of photographs, an index of what is inside, and two short sections.
+ *
+ * The page's one script accent is the hero kicker, so the note is set plain and
+ * there is no newsletter band: the band's own note is in the script face and
+ * would make two.
  */
 
 export const metadata: Metadata = {
@@ -29,12 +32,19 @@ export const metadata: Metadata = {
   description:
     "Four long-form guides to the Noosa Shire: the coastal walk, a first week, the river and the hinterland. Each one is dated, sourced and written from here.",
   alternates: { canonical: "/guides" },
+  openGraph: {
+    title: `The guides · ${SITE.brand}`,
+    description:
+      "The long version of the walk, the week, the river and the country. Each one dated and sourced.",
+    url: "/guides",
+    type: "website",
+  },
 };
 
 function photo(key: string): LibraryPhoto {
   const record = ALL_PHOTOS[key];
   if (!record) {
-    throw new Error(`Guides index: ${key} is not in the photograph library`);
+    throw new Error(`Guides hub: ${key} is not in the photograph library`);
   }
   return record;
 }
@@ -49,6 +59,7 @@ const GUIDE_KEYS = [
   "wildCooroyPostOffice",
 ];
 
+/** What each guide is for, in the order the section lists them. */
 const GUIDE_LINES = [
   "What the last kilometre is like, and the two ways to finish the walk.",
   "Seven days, built around the water, and the three things worth booking early.",
@@ -56,6 +67,11 @@ const GUIDE_LINES = [
   "Two towns, a mountain, a lake, and the point where the shire stops.",
 ];
 
+if (GUIDE_KEYS.length !== GUIDES.length || GUIDE_LINES.length !== GUIDES.length) {
+  throw new Error(`Guides hub: ${GUIDES.length} guides and ${GUIDE_LINES.length} lines`);
+}
+
+/** A run of the subjects, none of them the hero and none a guide's own picture. */
 const STRIP = [
   "beachNoosaHeadlandbeach",
   "wildCooroyWarMemorial",
@@ -63,9 +79,19 @@ const STRIP = [
   "beachWalkinNoosa",
   "wildQueenslandStateArchives6",
   "waterNoosaNorthShore4",
-  "beachPebbledbeachon",
-  "wildCooloolaRegionGreat4",
 ];
+
+/** One credit line for the run, each author named with their licence. */
+function credits(photos: LibraryPhoto[]): string {
+  const seen = new Set<string>();
+  for (const p of photos) seen.add(`${p.author} / Wikimedia Commons — ${p.licence}`);
+  return `Photographs: ${[...seen].join("; ")}`;
+}
+
+const INDEX = GUIDES.map((guide) => ({
+  label: guide.name,
+  href: `/guides/${guide.slug}`,
+}));
 
 const SOURCES = [
   { label: "QPWS — Noosa National Park", href: "https://parks.qld.gov.au/parks/noosa" },
@@ -83,196 +109,105 @@ const SOURCES = [
 export default function GuidesPage() {
   return (
     <PageShell
-      pattern="P01"
-      kicker="Long-form, and dated"
-      title="The guides"
-      standfirst="Four pieces on the walk, the week, the river and the country, each one checked against the authority that publishes the rules."
-      hero={
-        <Photo photo={photo(HERO)} ratio="wide" priority caption={false} credit={false} sizes="100vw" />
+      head={
+        <Hero
+          photo={photo(HERO)}
+          kicker="Long-form, and dated"
+          title="The guides"
+          line="Four pieces on the walk, the week, the river and the country, each one checked against the authority that publishes the rules."
+        />
       }
-      heroCredit={<PhotoCredit photo={photo(HERO)} />}
-      breadcrumbs={[{ label: "Guides" }]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            <p className="type-b2">
-              The rest of the site answers a question. These four pages are the long version of
-              it. What the coastal walk is actually like, how to spend a first week, what the river
-              is from the bar to the lake, and what is behind the coast. They are the pages to read
-              before you book anything.
-            </p>
-            <p className="type-b2">
-              Each one carries the date a person last read it against its sources. Each one
-              links the authority that publishes the rules, rather than repeating a number that
-              will be wrong by summer. Where we hold no photograph or no verified figure, the page
-              says so.
-            </p>
-            <p className="type-b2">
-              The coastal walk is the one to read if you have a morning and a pair of shoes. A
-              first week is the one to read if you are planning the whole trip. The river is the
-              one to read if you are hiring a boat or crossing to the North Shore.
-            </p>
-            <p className="type-b2">
-              The hinterland is the one to read if you have a car and a day to spare. None of them
-              repeats what the place pages and the activity pages already say, and each of them
-              links the authority that holds the rules.
-            </p>
-            <Byline author={SITE.editor.name} role={SITE.editor.role} checked={GUIDES_CHECKED} />
-            <SourceList sources={SOURCES} retrieved={GUIDES_CHECKED} />
-          </div>
-        </div>
+      {/* ── The introduction ───────────────────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">
+          The rest of the site answers a question. These four pages are the long version of it.
+          What the coastal walk is actually like, how to spend a first week, what the river is
+          from the bar to the lake, and what is behind the coast. They are the pages to read
+          before you book anything.
+        </p>
+        <p className="s-lede" style={{ marginTop: "1rem" }}>
+          Each one carries the date it was last read against its sources, and the date to read it
+          again. Where we hold no verified figure, the page says so.
+        </p>
       </section>
 
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="The four"
-            title="Four guides, and what each one is for"
-            intro={
-              <p>
-                The order runs from the walk to the week to the water to the country. No guide is
-                ranked, and none is paid for.
+      {/* ── The four, each with its own picture ────────────────────── */}
+      {GUIDES.map((guide, index) => (
+        <section
+          key={guide.slug}
+          className={`s-band ${index % 2 === 0 ? "s-band--rule" : "s-band--wash"}`}
+        >
+          <div className={index % 2 === 0 ? "s-lead" : "s-pair"}>
+            <Photo
+              photo={photo(GUIDE_KEYS[index])}
+              ratio={index % 2 === 0 ? "wide" : "photo"}
+              sizes={index % 2 === 0 ? "(max-width: 900px) 100vw, 62vw" : "(max-width: 900px) 100vw, 40vw"}
+            />
+            <div>
+              <SectionTitle as="h2" title={guide.name} />
+              <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+                {GUIDE_LINES[index]}
               </p>
-            }
-          />
-          <ul className="collection">
-            {GUIDES.map((guide, index) => (
-              <li key={guide.slug} className="collection__cell">
-                <p className="collection__label type-l1">
-                  <span className="collection__num num">{String(index + 1).padStart(2, "0")}</span>
-                  <Link href={`/guides/${guide.slug}`}>{guide.name}</Link>
-                </p>
-                <Figure photo={photo(GUIDE_KEYS[index])} ratio="card" zoom />
-                <p className="collection__line type-b3">{GUIDE_LINES[index]}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="pat-strip">
-        <div className="page">
-          <PhotoStrip label="The subjects of the four guides" photos={STRIP.map(photo)} ratio="photo" />
-        </div>
-      </section>
-
-      <section className="pat-pair">
-        <div className="page">
-          <SectionTitle
-            kicker="How they are written"
-            title="Three rules the guides keep"
-            intro={<p>They are the same rules the rest of the site keeps, applied to longer copy.</p>}
-          />
-          <div className="pat-pair__grid">
-            <div className="stack-12">
-              <h3 className="type-h2">Every one carries a date</h3>
-              <p className="type-b3">
-                Each guide says when a person last read it against its sources. The park&apos;s rules,
-                the council&apos;s rules and the operators&apos; terms all change, and the date is how you
-                tell whether a page is current. A page with no date is a page you cannot trust.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">They link the authority, not the number</h3>
-              <p className="type-b3">
-                Where a distance, a fare or a limit would sit, the guide links the page that
-                publishes it. A number that is out of date is worse than no number at all.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">They say what they do not know</h3>
-              <p className="type-b3">
-                Where we hold no photograph, no operator or no verified figure, the guide says so in
-                a sentence. A gap that is named is a gap a reader can work around.
+              <p style={{ marginTop: "1.25rem" }}>
+                <Link className="s-link" href={`/guides/${guide.slug}`}>
+                  Read the guide
+                </Link>
               </p>
             </div>
           </div>
+        </section>
+      ))}
+
+      {/* ── The row ────────────────────────────────────────────────── */}
+      <section className="s-band s-band--tight s-band--rule">
+        <PhotoStrip photos={STRIP.map(photo)} />
+        <p className="s-shot__cap">
+          <span className="s-shot__credit">{credits(STRIP.map(photo))}</span>
+        </p>
+      </section>
+
+      {/* ── What is inside ─────────────────────────────────────────── */}
+      <section className="s-band s-band--wash">
+        <SectionTitle title="How the four are written" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          Every one carries a date, links the authority instead of the number, and says what it
+          does not know.
+        </p>
+        <div style={{ marginTop: "1.25rem" }}>
+          <IndexList items={INDEX} columns={2} />
         </div>
       </section>
 
-      <section className="pat-index">
-        <div className="page">
-          <SectionTitle
-            kicker="The whole guide"
-            title="Every page these four sit among"
-            tight
-          />
-          <IndexList
-            groups={[
-              {
-                heading: "The guides",
-                links: GUIDES.map((guide) => ({
-                  label: guide.name,
-                  href: `/guides/${guide.slug}`,
-                })),
-              },
-              {
-                heading: "See & Do",
-                links: [
-                  { label: "The beaches", href: "/see-do/beaches" },
-                  { label: "Noosa National Park", href: "/see-do/national-park" },
-                  { label: "Walks", href: "/see-do/walks" },
-                  { label: "On the water", href: "/see-do/water" },
-                  { label: "Surf", href: "/see-do/surf" },
-                  { label: "Fishing", href: "/see-do/fishing" },
-                  { label: "With kids", href: "/see-do/with-kids" },
-                  { label: "When it rains", href: "/see-do/rainy-day" },
-                ],
-              },
-              {
-                heading: "Eat & Drink",
-                links: [
-                  { label: "Hastings Street", href: "/eat-drink/hastings-street" },
-                  { label: "Noosa Junction", href: "/eat-drink/noosa-junction" },
-                  { label: "Noosaville", href: "/eat-drink/noosaville" },
-                  { label: "Coffee and breakfast", href: "/eat-drink/coffee-and-breakfast" },
-                ],
-              },
-              {
-                heading: "Places",
-                links: [
-                  { label: "Noosa Heads", href: "/destinations/noosa-heads" },
-                  { label: "Hastings Street", href: "/destinations/hastings-street" },
-                  { label: "Noosa Junction", href: "/destinations/noosa-junction" },
-                  { label: "Noosaville", href: "/destinations/noosaville" },
-                  { label: "Sunshine Beach", href: "/destinations/sunshine-beach" },
-                  { label: "Peregian Beach", href: "/destinations/peregian-beach" },
-                  { label: "The park bays and the Spit", href: "/destinations/other-beaches" },
-                  { label: "Tewantin", href: "/destinations/tewantin" },
-                  { label: "Noosa Country", href: "/destinations/noosa-country" },
-                  { label: "Noosa Surrounds", href: "/destinations/noosa-surrounds" },
-                ],
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      <section className="pat-note">
-        <div className="page pat-note__grid">
-          <LocalNote accent="Read the place before the plan.">
-            <p>
-              The guides are written for the week you are planning. The place pages say what each
-              base is like, and the practical pages say how to get around it.
-            </p>
+      {/* ── Before you plan ────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle title="Read the place before the plan" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          The place pages say what each base is like. Swell, wind and tide change through the day,
+          so read the conditions page on the morning.
+        </p>
+        <div style={{ marginTop: "1.5rem" }}>
+          <LocalNote plain>
+            The coastal walk for a morning and a pair of shoes. A first week for the whole trip.
           </LocalNote>
         </div>
+        <p style={{ marginTop: "1.5rem" }}>
+          <Link className="s-link" href="/surf-and-weather">
+            What the water is doing today
+          </Link>
+        </p>
       </section>
 
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Before you plan</p>
-            <h2 className="type-d2">The conditions are the one thing that changes by the hour</h2>
-            <p className="type-b2">
-              Swell, wind, tide and UV update through the day, and the fishing report is the local
-              view of the water. Both are worth reading before you fix the plan.
-            </p>
-            <Link className="button button--primary" href="/surf-and-weather">
-              See the surf and weather page
-            </Link>
-          </div>
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      <section className="s-band s-band--tight s-band--wash">
+        <Byline
+          author={SITE.editor.name}
+          role={SITE.editor.role}
+          written={GUIDES_CHECKED}
+          next={GUIDES_NEXT}
+        />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={SOURCES} />
         </div>
       </section>
     </PageShell>

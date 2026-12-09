@@ -22,9 +22,33 @@
  */
 
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
-import type { Event, Source } from "@/components/site/types";
 
-export type { Event, Source };
+/** A source: a label, and the page that publishes it. */
+export type Source = { label: string; href?: string };
+
+/**
+ * One dated event, in the shape the shared EventCard consumes.
+ *
+ * `date` is an ISO date so a sort is a string comparison, and the label a
+ * reader sees is built from it in the page. `checked` is the date a person
+ * read the event against the organiser's own page.
+ */
+export type Event = {
+  slug: string;
+  name: string;
+  /** ISO date of the first day. */
+  date: string;
+  /** The organiser. The organiser is the only authority (E-2). */
+  organiser: string;
+  place: string;
+  photo: LibraryPhoto;
+  oneLine: string;
+  href: string;
+  /** The date a person last read this event against the organiser's page. */
+  checked: string;
+};
+
+export type { Event as EventBase };
 
 function photo(key: string): LibraryPhoto {
   const record = ALL_PHOTOS[key];

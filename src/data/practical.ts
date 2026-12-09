@@ -1,6 +1,6 @@
 /**
  * The practical pages: getting here, getting around, parking, access, dogs,
- * safety, seasons and the live views.
+ * safety, seasons, the questions and the live views.
  *
  * These are the pages most likely to be wrong and the ones no reference site
  * maintains. Each one carries the date a person last checked it, the date the
@@ -12,12 +12,13 @@
  *   - no live alert restated; the authority holds the current part
  *   - every photograph is referenced by key, so a caption change in the
  *     library changes the page
+ *   - the body is a table, a checklist and a list, never an essay
  */
 
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
-import type { Source } from "@/components/site/types";
 
-export type { Source };
+/** A source: a label, and the page that publishes it. */
+export type Source = { label: string; href?: string };
 
 function photo(key: string): LibraryPhoto {
   const record = ALL_PHOTOS[key];
@@ -31,20 +32,21 @@ export type Practical = {
   slug: string;
   /** The short label an index or a navigation uses. */
   name: string;
+  /** The script line above the title. The one accent on the page. */
   eyebrow: string;
   /** The h1. */
   title: string;
-  /** One sentence, set at B1. */
+  /** One sentence, set under the title. */
   standfirst: string;
+  /** Two sentences at most, before the lists start. */
+  lede: string;
   heroPhoto: LibraryPhoto;
-  /** The answer, in paragraphs. */
-  answer: string[];
   /** One or two photographs that show the thing itself. */
   figures: LibraryPhoto[];
   facts: { title: string; rows: PracticalFact[] };
   checklist: { title: string; items: string[] };
   alert: { authority: string; href: string; what: string; looked: string };
-  /** Three things people get wrong. */
+  /** Three things people get wrong, each one sentence. */
   wrong: { heading: string; body: string }[];
   /** Question and answer pairs, where a page is a list of questions. */
   faqs?: { q: string; a: string; source?: Source }[];
@@ -70,18 +72,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "getting-here",
     name: "Getting here",
-    eyebrow: "Plan",
+    eyebrow: "The drive up",
     title: "Getting here",
     standfirst:
       "Noosa is the last stop on the Bruce Highway north of Brisbane. The turn-off at Eumundi is the one to know.",
+    lede:
+      "By road it is the Bruce Highway north, then the Eumundi–Noosa road down to the coast. By air it is Sunshine Coast Airport at Marcoola, or Brisbane for a longer drive. Neither airport is in Noosa, so the last leg is always by road.",
     heroPhoto: photo("wildMountTinbeerwah"),
-    answer: [
-      "By road the route is the Bruce Highway north from Brisbane, then the Eumundi–Noosa road down to the coast. Queensland publishes road closures and conditions live, and that page is the one to check before you leave.",
-      "By air, Sunshine Coast Airport at Marcoola is the closest, and Brisbane Airport is the bigger gateway with the longer drive behind it. Neither airport sits in Noosa, so the last part of the trip is always by road.",
-      "By rail, the North Coast line stops at Nambour and Cooroy, and buses carry you the rest of the way. Translink plans the train and bus legs together, which is the part people get wrong when they book them separately.",
-      "We publish no fares and no timetables. Both change, and the operator that runs the service is the only authority on them. Where a fare would sit, this page links the place that publishes it.",
-      "School holidays are set by the Queensland Department of Education, and they decide how busy the road is. If you are driving in on the first day of a holiday, the calendar is worth reading before you choose a departure time.",
-    ],
     figures: [photo("townNoosaBusStation")],
     facts: {
       title: "The shape of the trip",
@@ -99,6 +96,7 @@ export const PRACTICAL: Practical[] = [
         "Check the live road conditions rather than a route you remember.",
         "Check the Queensland school-holiday dates before you pick a day.",
         "Plan the last leg from the airport or the station before you book the first one.",
+        "Leave the fares to the operator. They change, and the operator publishes them.",
       ],
     },
     alert: {
@@ -110,15 +108,15 @@ export const PRACTICAL: Practical[] = [
     wrong: [
       {
         heading: "Treating Noosa as a suburb of Brisbane",
-        body: "It is a shire of its own, with the river, the headland and the hinterland villages inside it. The drive is the part you book time for.",
+        body: "It is a shire of its own, and the drive is the part you book time for.",
       },
       {
         heading: "Expecting a train to the beach",
-        body: "The line stops inland at Nambour and Cooroy. The last part of the trip is a bus or a car, and the connection is the part to plan.",
+        body: "The line stops inland at Nambour and Cooroy, and the connection is the part to plan.",
       },
       {
         heading: "Arriving with a fare in mind",
-        body: "Fares and timetables change. The operator's page holds the current ones, and we link it rather than copy it.",
+        body: "We hold no fares and no timetables. The operator's page holds the current ones.",
       },
     ],
     note: {
@@ -140,18 +138,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "getting-around",
     name: "Getting around",
-    eyebrow: "Plan",
+    eyebrow: "Once you are here",
     title: "Getting around",
     standfirst:
       "The shire is spread along the river and the coast. A car does most of the work, and the ferry and the bus do the rest.",
+    lede:
+      "The Noosa Ferry crosses between the marina at Tewantin and Hastings Street, and it is the one piece of public transport here that feels like part of the visit. The bus station sits at the top of town, a short walk from Hastings Street, which is why the bus works for the beach and not for the hinterland.",
     heroPhoto: photo("townNoosaFerryon"),
-    answer: [
-      "The Noosa Ferry crosses the river between the marina at Tewantin and Hastings Street. It is the one piece of public transport here that feels like part of the visit rather than a commute, and the operator publishes its own timetable and fares.",
-      "Translink runs the Sunshine Coast bus network, including the route up the hill out of Noosa Heads. The bus station sits at the top of town, a short walk from Hastings Street, which is why the bus works for the beach and not for the hinterland.",
-      "On foot, Hastings Street, Main Beach and the boardwalk behind it are one continuous walk. The coastal walk in Noosa National Park starts at the headland end of the beach, and it is the reason most people leave the car behind for a morning.",
-      "A car is still the practical answer for the river towns and the hinterland villages. Parking is the constraint rather than the driving, and the parking page covers the part that goes wrong.",
-      "We publish no fares, no timetables and no hire rates. Each belongs to the operator that sets it, and each changes without notice.",
-    ],
     figures: [photo("townNoosaFerryon2")],
     facts: {
       title: "How the shire connects",
@@ -180,15 +173,15 @@ export const PRACTICAL: Practical[] = [
     wrong: [
       {
         heading: "Assuming you can walk the shire",
-        body: "The villages are a drive apart. The walkable part is Noosa Heads itself, from the river to the headland.",
+        body: "The villages are a drive apart. The walkable part is Noosa Heads itself.",
       },
       {
         heading: "Treating the ferry as a bus",
-        body: "It is a small passenger ferry with its own timetable and its own fares. Check it before you plan a day around it.",
+        body: "It is a small passenger ferry with its own timetable and its own fares.",
       },
       {
         heading: "Driving between Hastings Street and Main Beach",
-        body: "They are a short walk apart, and the car parks at both ends are the ones that fill first.",
+        body: "They are a short walk apart, and the car parks at both ends fill first.",
       },
     ],
     note: {
@@ -206,18 +199,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "parking",
     name: "Parking",
-    eyebrow: "Plan",
+    eyebrow: "The part that goes wrong",
     title: "Parking",
     standfirst:
       "Parking is the part of the day most likely to go wrong. The council sets the time limits and the fees, and it publishes both.",
+    lede:
+      "On-street parking on Hastings Street is minimal and time-limited, and the sign at the bay is the authority. We print no fees, because a fee copied into a guide is out of date the day the council changes it.",
     heroPhoto: photo("townHastingsStreetNoosa"),
-    answer: [
-      "On-street parking on Hastings Street is minimal and time-limited, and the sign at the bay is the authority. Noosa Shire Council publishes the parking regulations and the car parks it runs, including the time limits that apply to each.",
-      "The car parks in Noosa Heads are signed for a maximum stay, and the council states that the restrictions are enforced. Read the sign at the bay rather than the one at the entrance, because the two do not always agree.",
-      "The fees and the time limits change. We do not print them, because a fee copied into a guide is out of date the day the council changes it. The council's fees and charges register holds the current figures.",
-      "If you are staying more than a day, the practical answer is to leave the car where you are staying and walk. Hastings Street, Main Beach and the boardwalk are a few minutes apart on foot.",
-      "The river towns and the hinterland villages have their own parking, and the council's car park list covers the whole shire rather than Noosa Heads alone.",
-    ],
     figures: [photo("townHastingsStreetNoosa2")],
     facts: {
       title: "Who decides what",
@@ -246,7 +234,7 @@ export const PRACTICAL: Practical[] = [
     wrong: [
       {
         heading: "Assuming the first car park you see is the right one",
-        body: "The car parks in Noosa Heads carry different limits. The sign at the bay is the one that counts.",
+        body: "The car parks in Noosa Heads carry different limits, and the sign at the bay is the one that counts.",
       },
       {
         heading: "Expecting a fee printed here",
@@ -281,18 +269,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "accessibility",
     name: "Access",
-    eyebrow: "Plan",
-    title: "Access and mobility",
+    eyebrow: "Name the thing",
+    title: "Access",
     standfirst:
       "The word accessible is not standardised, so this page names the specific things: the beach mat, the beach wheelchair, and the questions worth asking a property.",
+    lede:
+      "Noosa Main Beach has an all-abilities mat, and a beach wheelchair is available for hire through the Noosa Visitor Information Centre on Hastings Street. Both are worth confirming before you rely on them, because hire arrangements change.",
     heroPhoto: photo("beachNoosaHeadsMain4"),
-    answer: [
-      "Noosa Main Beach has an all-abilities beach mat, and a beach wheelchair is available for hire through the Noosa Visitor Information Centre on Hastings Street. Both are worth confirming before you rely on them, because hire arrangements change.",
-      "The beach wheelchair comes with a second set of wheels for off-road ground, which is what makes the national park tracks possible rather than the sand alone.",
-      "The word accessible is not standardised. Ask for the specific thing you need: step-free entry, door and bathroom clearances, whether the lift reaches your floor, and the width and surface of the path from the car park.",
-      "The boardwalk behind Main Beach is the flat way to see the bay, and it is the part of the foreshore most people can use without a step.",
-      "Where a page says accessible without naming the thing, treat it as an unanswered question. We say what we have not verified rather than guess at it.",
-    ],
     figures: [photo("townNoosaHeadsboardwalk")],
     facts: {
       title: "What exists, and who runs it",
@@ -354,18 +337,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "pets",
     name: "Dogs",
-    eyebrow: "Plan",
+    eyebrow: "One hard boundary",
     title: "Dogs",
     standfirst:
       "Noosa is a dog-friendly shire with one hard boundary: the national park. The council sets the leash rules and publishes the off-leash areas.",
+    lede:
+      "The council's rule is that dogs must be leashed in public areas, except in the shire's designated off-leash areas, where owners must still supervise them. Dogs are not permitted in Noosa National Park at all, and assistance dogs are the exception.",
     heroPhoto: photo("townHastingsStreetNoosa2"),
-    answer: [
-      "Noosa Shire Council's rule is that dogs must be leashed in public areas, except in the shire's designated off-leash areas, where owners must still supervise them. The council publishes the list and the maps, and it has installed new signs along the eastern beaches.",
-      "Dogs are not permitted in Noosa National Park. That is a Queensland Parks and Wildlife Service rule rather than a council one, and it covers the coastal walk, the bays and the inland tracks. Assistance dogs are the exception.",
-      "The beach rules differ along the coast, and the sign at each access is the authority. The council's local law sets the designated areas, and the maps are part of that law rather than a guide to it.",
-      "We do not list the off-leash areas here. The council publishes them, and a list copied into a guide goes stale the moment it changes.",
-      "If you are booking accommodation with a dog, ask the property directly. Pet-friendly is not a standard, and the conditions differ from one property to the next.",
-    ],
     figures: [photo("beachWalkalongWallum")],
     facts: {
       title: "The rules, and who sets them",
@@ -403,7 +381,7 @@ export const PRACTICAL: Practical[] = [
       },
       {
         heading: "Assuming pet-friendly means the same thing everywhere",
-        body: "It does not. Ask the property about fencing, bedding, the number of dogs and the cleaning fee.",
+        body: "It does not. Ask about fencing, bedding, the number of dogs and the cleaning fee.",
       },
     ],
     note: {
@@ -428,19 +406,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "safety",
     name: "Safety",
-    eyebrow: "Plan",
+    eyebrow: "The flags win",
     title: "Safety",
     standfirst:
       "The flags on the beach are the authority, not this page. Here is what each authority publishes, and where to read it today.",
+    lede:
+      "Swim between the red and yellow flags on a patrolled beach. The flags move with the conditions, and the patrol standing on the sand is the authority on the day.",
     heroPhoto: photo("beachNoosaHeadsSLSC2"),
-    answer: [
-      "Swim between the red and yellow flags on a patrolled beach. The flags move with the conditions, and the patrol standing on the beach is the authority on the day.",
-      "Surf Life Saving Queensland publishes the patrol status, and Beachsafe publishes the hazards and the facilities for each patrolled beach. Both are worth reading before you swim rather than after.",
-      "The Noosa River bar is a separate decision. Marine Safety Queensland publishes the bar-crossing conditions, and that bulletin is the one to read before you take a boat out.",
-      "The national park has its own alerts. Queensland Parks and Wildlife Service publishes the closures and the conditions, and a closed track is closed for a reason.",
-      "Sun and heat are the everyday risk. The UV index sits on our surf and weather page beside its source and the time of the fetch, and the Cancer Council's SunSmart thresholds are the ones the authorities use.",
-      "This page does not restate a live alert. An alert copied into a guide is wrong by the time you read it, and the authority holds the current one.",
-    ],
     figures: [photo("beachNoosaHeadsSLSC")],
     facts: {
       title: "Who owns which answer",
@@ -502,18 +474,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "seasons",
     name: "Seasons",
-    eyebrow: "Plan",
+    eyebrow: "Two calendars",
     title: "Seasons",
     standfirst:
       "The school holidays decide how busy Noosa is. The weather decides what you do with the day. They are two different calendars.",
+    lede:
+      "The Queensland Department of Education sets the school-holiday dates, and they are the single biggest driver of how busy the shire is. The wetter half of the year here is the warmer one, and winter is the dry, clear season with the coldest water.",
     heroPhoto: photo("beachSunsetoverNoosa"),
-    answer: [
-      "The Queensland Department of Education sets the school-holiday dates, and they are the single biggest driver of how busy the shire is. Read the calendar before you book rather than after.",
-      "The wetter half of the year here is the warmer one, and the Bureau of Meteorology publishes the rainfall and temperature averages that show it. We do not copy the numbers, because the averages are revised and the season you are in is the one that matters.",
-      "Winter is the dry, clear season, with the coldest water of the year and the shortest days. The sun and moon times are on our surf and weather page, computed for Noosa Heads.",
-      "Summer is the storm season, and the river can rise quickly after heavy rain. The Bureau of Meteorology publishes the flood warnings for the Noosa River, and that page is the one to check on a wet day.",
-      "If you want the shire at its quietest, the weeks outside the school holidays in the middle of the year are the ones. That is a pattern rather than a promise, and the calendar is the authority.",
-    ],
     figures: [photo("waterNoosaRiverupstream")],
     facts: {
       title: "The two calendars",
@@ -570,17 +537,14 @@ export const PRACTICAL: Practical[] = [
   },
   {
     slug: "faq",
-    name: "Questions we get asked",
-    eyebrow: "Plan",
-    title: "Questions we get asked",
+    name: "Questions",
+    eyebrow: "Ask the authority",
+    title: "Questions",
     standfirst:
       "The questions that arrive most often, each answered by the authority that owns the answer rather than by us.",
+    lede:
+      "Most of these questions have an authority behind them, so where a fee, a fare or a date would sit we link the body that publishes it.",
     heroPhoto: photo("beachNoosaHeadsMain3"),
-    answer: [
-      "Most of the questions that arrive here are practical ones, and most of them have an authority behind them. This page collects the ones that come up most, with the page that holds the current answer.",
-      "Where a fee, a fare or a date would sit, we link the body that publishes it. A number copied into a guide is out of date the day it changes, and a reader cannot tell which day that was.",
-      "If your question is not here, the contact page takes it. A question that arrives twice usually belongs on this page.",
-    ],
     figures: [photo("beachNoosaHeadsSLSC5")],
     facts: {
       title: "Where each answer lives",
@@ -596,7 +560,6 @@ export const PRACTICAL: Practical[] = [
       title: "Before you ask us",
       items: [
         "Check whether the answer is a fee, a fare or a date. Those live with the authority.",
-        "Look at the page's own sources, which are listed at the foot of every page here.",
         "Send the page address with the question, so we can fix the page and not just the reply.",
       ],
     },
@@ -609,39 +572,32 @@ export const PRACTICAL: Practical[] = [
     wrong: [
       {
         heading: "Asking a guide for a price",
-        body: "A price is the authority's to set and to change. The council, the operator and the government each publish their own, and ours would be a copy.",
-      },
-      {
-        heading: "Assuming a rule is the same everywhere",
-        body: "The beach rules change along the coast and the park rules are different again. The sign at the access is the authority.",
+        body: "A price is the authority's to set and to change, and ours would be a copy.",
       },
       {
         heading: "Trusting a date without a year",
-        body: "A day and a month with no year goes stale silently. Every date on this site carries a year and a check stamp.",
+        body: "A day and a month with no year goes stale silently. Every date here carries a year.",
       },
     ],
     faqs: [
       {
         q: "Do I need a visa?",
-        a: "Everyone except Australian and New Zealand citizens needs one, and the requirements depend on your nationality and the length of the stay. The Australian Government publishes the current list, and the airline will ask for it before you board.",
-        source: {
-          label: "Australian Government — visas",
-          href: "https://immi.homeaffairs.gov.au/visas",
-        },
+        a: "Everyone except Australian and New Zealand citizens needs one. The requirements depend on your nationality and the length of the stay.",
+        source: { label: "Australian Government — visas", href: "https://immi.homeaffairs.gov.au/visas" },
       },
       {
         q: "How do I stay safe at the beach?",
-        a: "Swim between the red and yellow flags on a patrolled beach. The flags move with the conditions, and the patrol on the sand is the authority on the day. Beachsafe publishes the hazards and the facilities for each patrolled beach.",
+        a: "Swim between the red and yellow flags on a patrolled beach. The flags move with the conditions, and the patrol on the sand is the authority on the day.",
         source: { label: "Beachsafe", href: "https://beachsafe.org.au/" },
       },
       {
         q: "Where do I check road conditions?",
-        a: "Queensland publishes closures, incidents and conditions live, and the Bureau of Meteorology publishes the warnings. Check both before a long drive rather than relying on a route you remember.",
+        a: "Queensland publishes closures and incidents live, and the Bureau of Meteorology publishes the warnings.",
         source: { label: "QLD Traffic", href: "https://qldtraffic.qld.gov.au/" },
       },
       {
         q: "Can I take my dog to the beach?",
-        a: "The council's rule is that dogs must be leashed in public areas, except in the shire's designated off-leash areas, where owners must still supervise them. Dogs are not permitted in Noosa National Park at all, and assistance dogs are the exception. The dogs page holds both authorities.",
+        a: "Dogs must be leashed in public areas, except in the designated off-leash areas. Dogs are not permitted in Noosa National Park at all, and assistance dogs are the exception.",
         source: {
           label: "Noosa Shire Council — dogs",
           href: "https://www.noosa.qld.gov.au/Community/Animals-and-Pets/Dogs",
@@ -649,7 +605,7 @@ export const PRACTICAL: Practical[] = [
       },
       {
         q: "Where are the current parking fees?",
-        a: "Noosa Shire Council publishes the parking regulations, the car parks it runs and a fees and charges register. We do not print the fees, because a fee in a guide is out of date the day the council changes it.",
+        a: "The council publishes the regulations, the car parks it runs and a fees register. We print no fees, because a fee in a guide is out of date the day the council changes it.",
         source: {
           label: "Noosa Shire Council — fees and charges register",
           href: "https://www.noosa.qld.gov.au/About-Council/Fees-and-charges-register",
@@ -664,10 +620,7 @@ export const PRACTICAL: Practical[] = [
       { label: "Australian Government — visas", href: "https://immi.homeaffairs.gov.au/visas" },
       { label: "Beachsafe", href: "https://beachsafe.org.au/" },
       { label: "QLD Traffic", href: "https://qldtraffic.qld.gov.au/" },
-      {
-        label: "Noosa Shire Council — dogs",
-        href: "https://www.noosa.qld.gov.au/Community/Animals-and-Pets/Dogs",
-      },
+      { label: "Noosa Shire Council — dogs", href: "https://www.noosa.qld.gov.au/Community/Animals-and-Pets/Dogs" },
       { label: "QPWS — dogs and pets", href: "https://parks.qld.gov.au/before-you-visit/dogs-and-pets" },
     ],
     checked: "5 December 2026",
@@ -676,18 +629,13 @@ export const PRACTICAL: Practical[] = [
   {
     slug: "webcams",
     name: "Webcams",
-    eyebrow: "Plan",
-    title: "Webcams and live views",
+    eyebrow: "Ask who runs it",
+    title: "Webcams",
     standfirst:
       "We do not re-host a feed we have no rights to. Each view below belongs to the operator who runs it, and the link goes to them.",
+    lede:
+      "The public coastal cameras on this coast are run by the councils and the surf life saving movement, not by us. Each one is linked to its operator, with the operator's name beside it. Sunshine Coast Council publishes the coastal views for the beaches south of Noosa, and the camera positions change with the council's own program.",
     heroPhoto: photo("beachNoosaHeadsbeach2"),
-    answer: [
-      "The public coastal cameras on this coast are run by the councils and the surf life saving movement, not by us. Each one is linked to its operator, with the operator's name beside it.",
-      "Sunshine Coast Council publishes the coastal camera views for the beaches south of Noosa. The council's page is the source, and the camera positions change with the council's own program.",
-      "Surf Life Saving Queensland publishes the patrol status, and Beachsafe publishes the hazards and the facilities for each patrolled beach. Neither is a camera, and both are more useful than one.",
-      "The Bureau of Meteorology publishes the rainfall and the river heights for the Noosa River. On a wet day that page tells you more than a beach camera does.",
-      "The live surf, tide, wind and UV numbers sit on our own surf and weather page, with the source and the time of the fetch beside each one.",
-    ],
     figures: [photo("beachNoosaHeadsSLSC4")],
     facts: {
       title: "Who runs what",
@@ -705,6 +653,7 @@ export const PRACTICAL: Practical[] = [
         "The beach camera for the sand and the flags.",
         "Beachsafe for the hazards on the beach you are going to.",
         "The river heights after rain.",
+        "The park alerts if you are walking in the national park, because there is no camera in there.",
         "Our surf and weather page for the numbers, with their sources.",
       ],
     },
@@ -717,7 +666,7 @@ export const PRACTICAL: Practical[] = [
     wrong: [
       {
         heading: "Expecting a Noosa Council camera on Main Beach",
-        body: "The coastal cameras on this coast are published by Sunshine Coast Council. Check the operator rather than the beach.",
+        body: "The coastal cameras on this coast are published by Sunshine Coast Council.",
       },
       {
         heading: "Reading a still frame as the current conditions",

@@ -44,6 +44,9 @@ export function Hero({
           <h1 className="s-hero__title">{title}</h1>
           {line ? <p className="s-hero__line">{line}</p> : null}
         </div>
+        <p className="s-hero__credit">
+          Photo: {photo.author} / Wikimedia Commons — {photo.licence}
+        </p>
       </section>
     </>
   );

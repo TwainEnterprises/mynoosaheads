@@ -3,39 +3,53 @@ import Link from "next/link";
 
 import {
   Byline,
-  Figure,
-  LocalNote,
+  Hero,
+  OperatorCard,
   PageShell,
-  Photo,
-  PhotoCredit,
   PhotoStrip,
   SectionTitle,
   SourceList,
 } from "@/components/site";
-import { OperatorDirectory } from "@/app/_components/OperatorDirectory";
-import { NO_AGREEMENT_DISCLOSURE } from "@/data/commercial";
-import { OPERATORS_CHECKED, operatorsInCategory } from "@/data/operators";
+import {
+  OPERATORS_CHECKED,
+  filterOperators,
+  operatorsInCategory,
+  placeFacets,
+  typeFacets,
+  type Facet,
+} from "@/data/operators";
 import { ALL_PHOTOS, type LibraryPhoto } from "@/data/photo-index";
 import { SITE } from "@/data/site";
 
 /**
- * /stay — where to stay, on the T3c index template with the operator list.
+ * /stay — where to stay, as a directory.
  *
- * The page is a category page first: six ways to stay, the places they sit
- * in, and the honest notes about booking. Under that is the list of operators
- * we hold, filtered by place and by type through the query string.
+ * The filters are plain GET forms, so they work with no script at all:
+ * `/stay?type=apartments`, `/stay?place=hastings-street`, or both. The
+ * navigation and the place pages already link here that way, so the page
+ * answers those URLs rather than inventing its own.
  *
- * It does not call itself a booking directory, because it is not one. We hold
- * no operator photographs, no prices, no ratings and no signed agreements, so
- * the cards carry none of those things and every link goes to the operator's
- * own site.
+ * The cards carry a photograph, the name, the place and one honest line.
+ * Nothing here shows a price, a rating or availability, because we cannot
+ * verify any of them and a wrong number is worse than no number. Nothing is
+ * paid for, so nothing is flagged Sponsored, and the page says so in its last
+ * line.
+ *
+ * The page's one script accent is the hero kicker.
  */
 
 export const metadata: Metadata = {
   title: "Where to stay",
   description:
-    "Six ways to stay in the Noosa Shire, the places each one sits in, and the operators we have checked against their own sites. No prices, no ratings, no availability.",
+    "Every place to stay we hold in the Noosa Shire, by place and by type. No prices, no ratings, no availability, and no booking agreements yet.",
   alternates: { canonical: "/stay" },
+  openGraph: {
+    title: `Where to stay · ${SITE.brand}`,
+    description:
+      "The places to stay we hold in the Noosa Shire, by place and by type, with no price and no rating.",
+    url: "/stay",
+    type: "website",
+  },
 };
 
 function photo(key: string): LibraryPhoto {
@@ -46,56 +60,50 @@ function photo(key: string): LibraryPhoto {
 
 const HERO = "townBeachfronthotelHastings3";
 
-/** The six ways to stay, as the IA names them. */
-const TYPES = [
-  {
-    slug: "hotels-resorts",
-    label: "Hotels and resorts",
-    key: "townBeachfronthotelHastings2",
-    line: "The beachfront strip and the hill above it. Walk to the sand and to dinner.",
-  },
-  {
-    slug: "apartments",
-    label: "Apartments",
-    key: "townNoosaQuays",
-    line: "Self-contained, on the river or a street back from the beach. The usual week-long base.",
-  },
-  {
-    slug: "houses",
-    label: "Houses and holiday letting",
-    key: "waterHousesinNoosa",
-    line: "A whole house through an agency, with a kitchen and a street to park in.",
-  },
-  {
-    slug: "caravan-camping",
-    label: "Caravan and camping",
-    key: "beachScolou",
-    line: "The river bank, the North Shore and the northern beaches, where the sand is the road.",
-  },
-  {
-    slug: "retreats-bed-breakfast",
-    label: "Retreats and bed and breakfast",
-    key: "wildMountTinbeerwah",
-    line: "The hinterland towns and the quiet water. We hold no operator of this kind yet.",
-  },
-  {
-    slug: "unique-stays",
-    label: "Unique stays",
-    key: "waterNoosaHarbourResort",
-    line: "Waterfront, hinterland and the hard to categorise. We hold no operator of this kind yet.",
-  },
-];
-
-/** Where you might wake up. Eight slides, so the run is a run. */
+/**
+ * The photo row. It shows the kinds of place people sleep in and names no
+ * business: we hold no photograph of any operator's premises, so none is
+ * printed under a business name.
+ */
 const STRIP = [
   "townBeachfronthotelHastings",
-  "townHotelHastingsStreet",
   "townOceanfronthotel",
-  "townHolidayresorton",
+  "townNoosaQuays",
+  "waterHousesinNoosa",
   "townBoardwalkinNoosa",
-  "beachNoosaHeadsMain4",
-  "townNoosaHeadsboardwalk",
-  "beachCastawaystoLake",
+  "waterNoosaHarbourResort",
+];
+
+/**
+ * One photograph per operator, and each is a photograph of the place the
+ * operator sits in — the street, the beach or the river — never a picture of
+ * somebody else's building under this operator's name. No key is used twice,
+ * so no two cards carry the same picture, and none is used in the row above.
+ */
+const OPERATOR_PHOTOS: Record<string, string> = {
+  "netanya-noosa": "townHastingsStreetNoosa",
+  "tingirana-noosa": "townHastingsStreetNoosa2",
+  "seahaven-noosa": "hastings2",
+  "peppers-noosa": "beachNoosaHeadsMain2",
+  "noosa-luxury-holidays": "townNoosaHeadsMain2",
+  "noosa-lakes-resort": "townGympieTerraceNoosaville",
+  "noosa-river-holiday-park": "waterNoosawaters",
+  "big4-park-lane-noosa-north-shore": "waterNoosaNorthShore2",
+};
+
+/**
+ * The six ways to stay, as the navigation names them. Two of them we hold
+ * nothing in yet, and the rail shows them with a zero rather than hiding
+ * them, so a link from the navigation lands on an answer instead of a
+ * different list.
+ */
+const TYPE_LABELS: Array<[string, string]> = [
+  ["hotels-resorts", "Hotels and resorts"],
+  ["apartments", "Apartments"],
+  ["houses", "Houses and holiday letting"],
+  ["caravan-camping", "Caravan and camping"],
+  ["retreats-bed-breakfast", "Retreats and bed and breakfast"],
+  ["unique-stays", "Unique stays"],
 ];
 
 const SOURCES = [
@@ -104,169 +112,237 @@ const SOURCES = [
     label: "Noosa Council — parking and transport",
     href: "https://www.noosa.qld.gov.au/Services-and-Facilities/Parking-and-Transport",
   },
-  {
-    label: "Noosa Council — dog friendly areas",
-    href: "https://www.noosa.qld.gov.au/Community/About-Noosa/Animals-and-Pets/Dog-Friendly-Areas",
-  },
-  { label: "QPWS — Cooloola Recreation Area", href: "https://parks.qld.gov.au/parks/cooloola" },
 ];
+
+/* Every place to stay carries a photograph. An operator added to the data
+   without one fails here rather than rendering a card with a hole in it. */
+for (const operator of operatorsInCategory("stay")) {
+  if (!OPERATOR_PHOTOS[operator.slug]) {
+    throw new Error(`Stay page: no photograph for "${operator.slug}"`);
+  }
+}
+
+/* No key is used twice on this page: not between two cards, and not between
+   a card and the photo row above it. */
+{
+  const used = [HERO, ...STRIP, ...Object.values(OPERATOR_PHOTOS)];
+  const twice = used.filter((key, index) => used.indexOf(key) !== index);
+  if (twice.length) {
+    throw new Error(`Stay page: photograph used twice — ${[...new Set(twice)].join(", ")}`);
+  }
+}
+
+/** The credit for a run of photographs, each author named with their licence. */
+function credits(keys: string[]): string {
+  const seen = new Set<string>();
+  for (const key of keys) {
+    const p = photo(key);
+    seen.add(`${p.author} / Wikimedia Commons — ${p.licence}`);
+  }
+  return `Photographs: ${[...seen].join("; ")}`;
+}
+
+/**
+ * One rail of filters. Each chip is a submit button in a GET form, so a
+ * reader with no script still gets a filtered page, and the other rail's
+ * choice rides along in a hidden field.
+ */
+function FilterRail({
+  param,
+  facets,
+  active,
+  other,
+  label,
+  clearLabel,
+}: {
+  param: "type" | "place";
+  facets: Facet[];
+  active?: string;
+  other?: string;
+  label: string;
+  clearLabel: string;
+}) {
+  const otherParam = param === "type" ? "place" : "type";
+  const clearHref = other ? `/stay?${otherParam}=${other}` : "/stay";
+  return (
+    <>
+      {/* The stylesheet's one small-caps label rule, reused rather than added to. */}
+      <p className="s-foot__head">{label}</p>
+      <form className="s-filters" method="get" action="/stay" aria-label={label}>
+        {other ? <input type="hidden" name={otherParam} value={other} /> : null}
+        {facets.map((facet) => (
+          <button
+            key={facet.key}
+            className="s-filter"
+            type="submit"
+            name={param}
+            value={facet.key}
+            aria-pressed={active === facet.key}
+          >
+            {facet.label} · {facet.count}
+          </button>
+        ))}
+        {active ? (
+          <Link className="s-filter" href={clearHref} scroll={false}>
+            {clearLabel}
+          </Link>
+        ) : null}
+      </form>
+    </>
+  );
+}
 
 export default function StayPage({
   searchParams,
 }: {
   searchParams?: { place?: string; type?: string };
 }) {
-  const stay = operatorsInCategory("stay");
-  const active = {
+  const all = operatorsInCategory("stay");
+  const held = typeFacets(all);
+  const places = placeFacets(all);
+
+  /* The rail shows the six types the navigation links, counted from what we
+     hold. A type with no operator is shown with a zero, not hidden. */
+  const types: Facet[] = TYPE_LABELS.map(([key, label]) => ({
+    key,
+    label,
+    count: held.find((facet) => facet.key === key)?.count ?? 0,
+  }));
+
+  const asked = {
     place: typeof searchParams?.place === "string" ? searchParams.place : undefined,
     type: typeof searchParams?.type === "string" ? searchParams.type : undefined,
   };
 
+  /* A place we hold nothing in falls back to every place, so a stale link or
+     a hand-typed URL never lands on an empty page with no way out. A type is
+     always answered, because the navigation links all six. */
+  const known = {
+    place: places.some((facet) => facet.key === asked.place) ? asked.place : undefined,
+    type: types.some((facet) => facet.key === asked.type) ? asked.type : undefined,
+  };
+
+  const shown = filterOperators(all, known);
+  const filtered = Boolean(known.place || known.type);
+  const noun = shown.length === 1 ? "place to stay" : "places to stay";
+  const where = [
+    known.place ? places.find((facet) => facet.key === known.place)?.label : null,
+    known.type ? types.find((facet) => facet.key === known.type)?.label : null,
+  ].filter(Boolean);
+
+  /* The card photographs are place photographs, so the page names whoever
+     took each one. The kit's card prints the picture and no credit. */
+  const cardKeys = shown
+    .map((operator) => OPERATOR_PHOTOS[operator.slug])
+    .filter((key): key is string => Boolean(key));
+
   return (
     <PageShell
-      pattern="P01"
-      kicker="Where to stay"
-      title="Where to stay"
-      standfirst="Six ways to sleep in the shire, and the honest difference between them. Pick the base before the room."
-      hero={
-        <Photo photo={photo(HERO)} ratio="wide" priority caption={false} credit={false} sizes="100vw" />
+      head={
+        <Hero
+          photo={photo(HERO)}
+          kicker="Where to stay"
+          title="Where to stay"
+          line="Pick the base before the room."
+        />
       }
-      heroCredit={<PhotoCredit photo={photo(HERO)} />}
-      breadcrumbs={[{ label: "Stay" }]}
     >
-      <section className="pat-intro">
-        <div className="page">
-          <div className="pat-intro__body copy stack-24">
-            <p className="type-b2">
-              The shire is not one place to sleep. Hastings Street is the beachfront strip, Noosa
-              Junction is the bus hub and the bars, Noosaville is the river, and the hinterland is
-              quiet. The base decides the week: how far the sand is, whether you need a car, and
-              what the street sounds like at eleven at night.
-            </p>
-            <p className="type-b2">
-              We do not print prices, ratings or availability, because we cannot verify any of them
-              and a wrong number is worse than no number. Every operator below was checked against
-              its own site on the date shown, and every link goes to that site.
-            </p>
-            <Byline author={SITE.editor.name} role={SITE.editor.role} checked={OPERATORS_CHECKED} />
-            <SourceList sources={SOURCES} retrieved={OPERATORS_CHECKED} />
+      {/* ── The introduction, and what it rests on ─────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">
+          The shire is not one place to sleep. Hastings Street is the beachfront strip, Noosa
+          Junction is the bus hub and the bars, Noosaville is the river, and Tewantin is the ferry
+          and the marina. The base decides the week: how far the sand is, whether you need a car,
+          and what the street sounds like at eleven at night.
+        </p>
+        <div style={{ marginTop: "1.5rem" }}>
+          <Byline author={SITE.editor.name} role={SITE.editor.role} written={OPERATORS_CHECKED} />
+        </div>
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={SOURCES} />
+        </div>
+      </section>
+
+      {/* ── The photo row ──────────────────────────────────────────── */}
+      <section className="s-band s-band--tight">
+        <PhotoStrip photos={STRIP.map(photo)} columns={6} ratio="portrait" />
+        <p className="s-shot__cap">
+          <span className="s-shot__credit">{credits(STRIP)}</span>
+        </p>
+      </section>
+
+      {/* ── The directory ──────────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle title="The places to stay we hold" />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          Every operator below was checked against its own site on the date above, and every link
+          goes to that site. We print no price, no rating and no availability. The photograph on a
+          card is the place the operator sits in, not the premises.
+        </p>
+
+        <div style={{ marginTop: "1.75rem" }}>
+          <FilterRail
+            param="type"
+            facets={types}
+            active={known.type}
+            other={known.place}
+            label="By type"
+            clearLabel="All types"
+          />
+          <FilterRail
+            param="place"
+            facets={places}
+            active={known.place}
+            other={known.type}
+            label="By place"
+            clearLabel="All places"
+          />
+        </div>
+
+        <p className="s-list__meta" style={{ marginBottom: "1.25rem" }}>
+          {filtered
+            ? `${shown.length} ${noun} in ${where.join(", ")}.`
+            : `${shown.length} ${noun}, in ${places.length} places and ${
+                held.length
+              } of the six types.`}
+        </p>
+
+        {shown.length ? (
+          <div className="s-stay">
+            {shown.map((operator) => {
+              const key = OPERATOR_PHOTOS[operator.slug];
+              return (
+                <OperatorCard
+                  key={operator.slug}
+                  name={operator.name}
+                  line={operator.oneLine}
+                  place={operator.place}
+                  photo={key ? photo(key) : undefined}
+                  href={operator.href}
+                  note={operator.disclosure}
+                />
+              );
+            })}
           </div>
-        </div>
-      </section>
-
-      <section className="pat-grid">
-        <div className="page">
-          <SectionTitle
-            kicker="By type"
-            title="Six ways to stay, and what each one is for"
-            intro={
-              <p>
-                Each of these is a different week. The filter under the list shows the operators we
-                hold in that type.
-              </p>
-            }
-          />
-          <ul className="collection">
-            {TYPES.map((type, index) => (
-              <li key={type.slug} className="collection__cell">
-                <p className="collection__label type-l1">
-                  <span className="collection__num num">{String(index + 1).padStart(2, "0")}</span>
-                  <Link href={`/stay?type=${type.slug}`}>{type.label}</Link>
-                </p>
-                <Figure photo={photo(type.key)} ratio="card" zoom />
-                <p className="collection__line type-b3">{type.line}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="pat-strip">
-        <div className="page">
-          <PhotoStrip label="Where you might wake up" photos={STRIP.map(photo)} ratio="photo" />
-        </div>
-      </section>
-
-      <section className="pat-directory">
-        <div className="page">
-          <SectionTitle
-            kicker="The operators we hold"
-            title="Every place to stay we have checked, by place and by type"
-            intro={
-              <p>
-                We hold no photographs of these businesses, so the cards carry none. We hold no
-                commercial relationship with any of them, so no link here earns us anything.
-              </p>
-            }
-          />
-          <OperatorDirectory operators={stay} basePath="/stay" active={active} noun="places to stay" />
-          <p className="type-c2" style={{ marginTop: "24px", maxWidth: "var(--v4-text)" }}>
-            {NO_AGREEMENT_DISCLOSURE}
+        ) : (
+          <p className="s-lede">
+            We hold nothing in that combination yet. Clear a filter above, or{" "}
+            <Link href="/destinations">read the ten places</Link> for what each base is actually
+            like.
           </p>
-        </div>
-      </section>
+        )}
 
-      <section className="pat-pair">
-        <div className="page">
-          <SectionTitle
-            kicker="Before you book"
-            title="Three things worth knowing"
-            intro={<p>None of these is a rule. All of them change what a week here costs.</p>}
-          />
-          <div className="pat-pair__grid">
-            <div className="stack-12">
-              <h3 className="type-h2">The school holidays are the calendar</h3>
-              <p className="type-b3">
-                The Queensland school holiday weeks are the busiest of the year, and the minimum
-                stay rises with them. The Department of Education publishes the dates; the
-                operators publish their own terms.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">Dogs are a rule, not a preference</h3>
-              <p className="type-b3">
-                The beaches and the park have dog restrictions, and the council publishes the map.
-                Ask the operator in writing before you book, because a pet-friendly room is not the
-                same as a dog-friendly beach.
-              </p>
-            </div>
-            <div className="stack-12">
-              <h3 className="type-h2">Getting around decides the base</h3>
-              <p className="type-b3">
-                If you are not driving, the Junction is the bus hub and the ferry crosses from
-                Tewantin. If you are driving, the car parks at the headland fill early in summer.
-                The council publishes both.
-              </p>            </div>
-          </div>
-        </div>
-      </section>
+        {cardKeys.length ? (
+          <p className="s-shot__cap" style={{ marginTop: "1.25rem" }}>
+            <span className="s-shot__credit">{credits(cardKeys)}</span>
+          </p>
+        ) : null}
 
-      <section className="pat-note">
-        <div className="page pat-note__grid">
-          <LocalNote accent="Ask the operator, not the listing.">
-            <p>
-              A third-party listing is a copy of what the operator said once. The operator&apos;s own
-              page is the current version, and it is the one we link. If the two disagree, the
-              operator is right.
-            </p>
-          </LocalNote>
-        </div>
-      </section>
-
-      <section className="pat-cta">
-        <div className="page">
-          <div className="stack-16" style={{ maxWidth: "var(--v4-wide)" }}>
-            <p className="kicker type-l1">Before you commit</p>
-            <h2 className="type-d2">Read the place before you read the room</h2>
-            <p className="type-b2">
-              The ten place pages say what each base is actually like, what it is close to and
-              what it is not. It takes five minutes and it is the cheapest part of the booking.
-            </p>
-            <Link className="button button--primary" href="/destinations">
-              See the ten places
-            </Link>
-          </div>
-        </div>
+        {/* The one plain line the page ends on. */}
+        <p className="s-lede" style={{ marginTop: "1.75rem" }}>
+          We have no booking agreements yet, so nothing here earns us a commission. The price you
+          pay is the price the operator shows you.
+        </p>
       </section>
     </PageShell>
   );

@@ -27,6 +27,9 @@ export function PlacesRow({ places }: { places: PlaceCard[] }) {
           </span>
           <span className="s-place__name">{place.name}</span>
           <span className="s-place__line">{place.line}</span>
+          <span className="s-place__credit">
+            Photo: {place.photo.author} / Wikimedia Commons — {place.photo.licence}
+          </span>
         </Link>
       ))}
     </div>

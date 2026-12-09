@@ -1,27 +1,31 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
+  Breadcrumbs,
   Byline,
-  Figure,
-  LocalNote,
+  Hero,
+  IndexList,
   PageShell,
   Photo,
-  PhotoCredit,
-  PhotoStrip,
   SectionTitle,
   SourceList,
+  SubscribeBand,
 } from "@/components/site";
-import { PLACE_SLUGS, getPlace, type PlaceSection } from "@/data/places";
+import { PLACE_SLUGS, getPlace, type PlaceBand, type PlaceSection } from "@/data/places";
 import { SITE } from "@/data/site";
 
 /**
- * /destinations/[slug] — one place, on the T2 template.
+ * /destinations/[slug] — one place.
  *
- * The section order comes from the data, so two places can have different
- * rhythms while every page uses the same named patterns and none twice. The
- * page's only h1 is the place's name, set over the hero photograph.
+ * The page is the same set of questions in the same order for all ten places:
+ * what it is, four things worth knowing, where to eat, where to stay, how to
+ * get there, and what to read next. The rhythm is not the same: each section
+ * carries its photograph in a different shape, and the bands alternate between
+ * a rule and a wash so no two neighbours look alike.
+ *
+ * The page's one script accent is the hero kicker. The only serif is nowhere:
+ * there is no pull quote here, so the photographs carry the emphasis.
  */
 
 export function generateStaticParams() {
@@ -33,268 +37,162 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   if (!place) return { title: "Destinations" };
   return {
     title: place.name,
-    description: place.standfirst,
+    description: place.line,
     alternates: { canonical: `/destinations/${place.slug}` },
     openGraph: {
       title: `${place.name} · ${SITE.brand}`,
-      description: place.standfirst,
+      description: place.line,
       url: `/destinations/${place.slug}`,
       type: "article",
     },
   };
 }
 
-/** The label above a guide card, from the guide's own section. */
-function guideSection(href: string): string {
-  if (href.startsWith("/see-do")) return "See & Do";
-  if (href.startsWith("/eat-drink")) return "Eat & Drink";
-  if (href.startsWith("/plan")) return "Plan";
-  return "Guide";
+/** The ground a section sits on. Neighbours never share one. */
+const GROUNDS = ["", "s-band--rule", "s-band--wash", "s-band--rule"];
+
+function Words({ section }: { section: PlaceSection }) {
+  return (
+    <>
+      <SectionTitle as="h2" title={section.heading} />
+      <div style={{ marginTop: "0.75rem" }}>
+        {section.body.map((paragraph) => (
+          <p className="s-lede" key={paragraph.slice(0, 48)}>
+            {paragraph}
+          </p>
+        ))}
+      </div>
+    </>
+  );
 }
 
-function Section({ section }: { section: PlaceSection }) {
-  switch (section.kind) {
-    case "intro":
-      return null; // rendered by the page, because it carries the byline
-    case "strip":
-      return (
-        <section className="pat-strip">
-          <div className="page">
-            <PhotoStrip label={section.label} photos={section.photos} ratio="photo" />
+/**
+ * One editorial section. The photograph's place in the flow comes from the
+ * data, so a place can lead with a picture, sit one beside the words, or let
+ * it land under them.
+ */
+function Editorial({ section, index }: { section: PlaceSection; index: number }) {
+  const picture = section.photo ? (
+    <Photo
+      photo={section.photo}
+      ratio={section.ratio ?? "photo"}
+      sizes={
+        section.layout === "lead"
+          ? "(max-width: 900px) 100vw, 62vw"
+          : section.layout === "pair"
+            ? "(max-width: 900px) 100vw, 40vw"
+            : "(max-width: 900px) 100vw, 70vw"
+      }
+    />
+  ) : null;
+
+  return (
+    <section className={`s-band ${GROUNDS[index % GROUNDS.length]}`}>
+      {section.layout === "lead" && picture ? (
+        <div className="s-lead">
+          {picture}
+          <div>
+            <Words section={section} />
           </div>
-        </section>
-      );
-    case "lead":
-      return (
-        <section className="pat-lead">
-          <div className="page pat-lead__grid">
-            <div>
-              <Figure photo={section.photo} ratio="wide" sizes="(max-width: 1023px) 100vw, 856px" />
-            </div>
-            <div className="pat-lead__text">
-              <p className="kicker type-l1">{section.kicker}</p>
-              <h2 className="type-d3">{section.title}</h2>
-              {section.body.map((paragraph) => (
-                <p className="type-b2" key={paragraph.slice(0, 32)}>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+        </div>
+      ) : section.layout === "pair" && picture ? (
+        <div className="s-pair">
+          <div>
+            <Words section={section} />
           </div>
-        </section>
-      );
-    case "three-up":
-      return (
-        <section className="pat-pair">
-          <div className="page">
-            <SectionTitle
-              kicker={section.kicker}
-              title={section.title}
-              intro={section.intro ? <p>{section.intro}</p> : undefined}
-            />
-            <div className="pat-pair__grid">
-              {section.items.map((item) => (
-                <div key={item.heading} className="stack-12">
-                  <h3 className="type-h2">{item.heading}</h3>
-                  <p className="type-b3">{item.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      );
-    case "band":
-      return (
-        <section className="pat-data">
-          <div className="page">
-            {section.photo ? (
-              <div className="pat-lead__grid">
-                <div>
-                  <Figure photo={section.photo} ratio="card" sizes="(max-width: 1023px) 100vw, 856px" />
-                </div>
-                <div className="pat-lead__text">
-                  <p className="kicker type-l1">{section.kicker}</p>
-                  <h2 className="type-d3">{section.title}</h2>
-                  <p className="type-b2">{section.body}</p>
-                  <a className="link type-b3" href={section.action.href} target="_blank" rel="noopener noreferrer">
-                    {section.action.label}
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <div className="stack-16" style={{ maxWidth: "var(--v4-text)" }}>
-                <p className="kicker type-l1">{section.kicker}</p>
-                <h2 className="type-d3">{section.title}</h2>
-                <p className="type-b2">{section.body}</p>
-                <a className="link type-b3" href={section.action.href} target="_blank" rel="noopener noreferrer">
-                  {section.action.label}
-                </a>
-              </div>
-            )}
-          </div>
-        </section>
-      );
-    case "guides":
-      return (
-        <section className="pat-list">
-          <div className="page">
-            <SectionTitle kicker={section.kicker} title={section.title} />
-            <ul className="guide-list">
-              {section.items.map((item, index) => (
-                <li key={item.href} className="guide-item">
-                  <div>
-                    <Figure
-                      photo={item.photo}
-                      ratio="card"
-                      zoom
-                      sizes="(max-width: 639px) 100vw, 200px"
-                    />
-                  </div>
-                  <div className="guide-item__text">
-                    <p className="type-l2 num">
-                      {String(index + 1).padStart(2, "0")} · {guideSection(item.href)}
-                    </p>
-                    <h3 className="type-h1">
-                      <Link href={item.href}>{item.label}</Link>
-                    </h3>
-                    <p className="type-b3">{item.line}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      );
-    case "stay":
-      return (
-        <section className="pat-grid">
-          <div className="page">
-            <SectionTitle kicker={section.kicker} title={section.title} />
-            <ul className="image-grid image-grid--4">
-              {section.items.map((item) => (
-                <li key={item.name} className="stack-12">
-                  <Figure photo={item.photo} ratio="card" zoom />
-                  <h3 className="type-h2">{item.name}</h3>
-                  <p className="type-b3">{item.line}</p>
-                  <Link className="link type-b3" href={item.href}>
-                    See where to stay
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      );
-    case "note":
-      return (
-        <section className="pat-note">
-          <div className="page pat-note__grid">
-            <LocalNote accent={section.accent}>
-              <p>{section.body}</p>
-            </LocalNote>
-          </div>
-        </section>
-      );
-    case "close":
-      return null; // rendered by the page, because it carries the practical links
-    default:
-      return null;
-  }
+          {picture}
+        </div>
+      ) : (
+        <>
+          <Words section={section} />
+          {picture ? <div style={{ marginTop: "1.5rem" }}>{picture}</div> : null}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Where to eat, where to stay, how to get there: a line and the links. */
+function Band({ band, wash = false }: { band: PlaceBand; wash?: boolean }) {
+  const links = band.links.flatMap((link) =>
+    link.href ? [{ label: link.label, href: link.href }] : [],
+  );
+  return (
+    <section className={`s-band ${wash ? "s-band--wash" : "s-band--rule"}`}>
+      <SectionTitle as="h2" title={band.heading} />
+      <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+        {band.line}
+      </p>
+      {links.length ? (
+        <div style={{ marginTop: "1.25rem" }}>
+          <IndexList items={links} columns={3} />
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 export default function PlacePage({ params }: { params: { slug: string } }) {
   const place = getPlace(params.slug);
   if (!place) notFound();
 
-  const intro = place.sections.find((section) => section.kind === "intro");
-  const close = place.sections.find((section) => section.kind === "close");
-  const [focalX = 0.5, focalY = 0.5] = place.heroFocal ?? [];
+  const guideLinks = place.guides.links.flatMap((link) =>
+    link.href ? [{ label: link.label, href: link.href }] : [],
+  );
 
   return (
     <PageShell
-      pattern="P01"
-      kicker={place.eyebrow}
-      title={place.name}
-      standfirst={place.standfirst}
-      hero={
-        <Photo
+      head={
+        <Hero
           photo={place.heroPhoto}
-          ratio="wide"
-          priority
-          caption={false}
-          credit={false}
-          sizes="100vw"
-          focalX={focalX}
-          focalY={focalY}
+          kicker={place.kicker}
+          title={place.name}
+          line={place.line}
+          above={
+            <Breadcrumbs
+              items={[{ label: "Destinations", href: "/destinations" }, { label: place.name }]}
+            />
+          }
         />
       }
-      heroCredit={<PhotoCredit photo={place.heroPhoto} />}
-      breadcrumbs={[
-        { label: "Destinations", href: "/destinations" },
-        { label: place.name },
-      ]}
     >
-      {intro && intro.kind === "intro" ? (
-        <section className="pat-intro">
-          <div className="page">
-            <div className="pat-intro__body copy stack-24">
-              {intro.paragraphs.map((paragraph, index) => (
-                <p className="type-b2" key={paragraph.slice(0, 32)}>
-                  {paragraph}
-                </p>
-              ))}
-              {intro.figures?.map((figure) => (
-                <Figure
-                  key={figure.commonsPage}
-                  photo={figure}
-                  ratio="wide"
-                  sizes="(max-width: 1023px) 100vw, 640px"
-                />
-              ))}
-              <Byline author={SITE.editor.name} role={SITE.editor.role} checked={place.checked} />
-              <SourceList sources={place.sources} retrieved={place.checked} />
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {/* ── The introduction ───────────────────────────────────────── */}
+      <section className="s-band">
+        <p className="s-standfirst">{place.intro}</p>
+      </section>
 
+      {/* ── Four things worth knowing ──────────────────────────────── */}
       {place.sections.map((section, index) => (
-        <Section key={`${section.kind}-${index}`} section={section} />
+        <Editorial key={section.heading} section={section} index={index} />
       ))}
 
-      {close && close.kind === "close" ? (
-        <section className="pat-cta">
-          <div className="page">
-            <div className="stack-24" style={{ maxWidth: "var(--v4-wide)" }}>
-              <p className="kicker type-l1">{close.kicker}</p>
-              <h2 className="type-d2">{close.title}</h2>
-              <p className="type-b2">{close.body}</p>
-              <div>
-                <a
-                  className="button button--primary"
-                  href={close.action.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {close.action.label}
-                </a>
-              </div>
-              <nav aria-label="Practical information" className="stack-12">
-                <p className="kicker type-l1">Before you go</p>
-                <ul className="index-list__items" style={{ display: "flex", flexWrap: "wrap", gap: "24px" }}>
-                  {place.practical.map((item) => (
-                    <li key={item.href}>
-                      <Link className="link type-b3" href={item.href}>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {/* ── Eat, stay, get there ───────────────────────────────────── */}
+      <Band band={place.eat} wash />
+      <Band band={place.stay} />
+      <Band band={place.getting} wash />
+
+      {/* ── What to read next ──────────────────────────────────────── */}
+      <section className="s-band s-band--rule">
+        <SectionTitle as="h2" title={place.guides.heading} />
+        <p className="s-lede" style={{ marginTop: "0.75rem" }}>
+          {place.guides.line}
+        </p>
+        <div style={{ marginTop: "1.25rem" }}>
+          <IndexList items={guideLinks} columns={3} />
+        </div>
+      </section>
+
+      {/* ── Who checked it, and against what ───────────────────────── */}
+      {/* The rule above already separates this band, so it takes no rule of
+          its own: a rule under a rule reads as a mistake. */}
+      <section className="s-band s-band--tight">
+        <Byline author={SITE.editor.name} role={SITE.editor.role} written={place.checked} />
+        <div style={{ marginTop: "1rem" }}>
+          <SourceList sources={place.sources} />
+        </div>
+      </section>
+
+      <SubscribeBand />
     </PageShell>
   );
 }
